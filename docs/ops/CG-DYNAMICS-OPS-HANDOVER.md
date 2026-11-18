@@ -1,3 +1,14 @@
+## 18 November — workbook-only isolation, LOCAL ONLY
+
+Existing PR #990 integrated preview includes held frontend work (#1001, #984).
+Separate local release branch starts from exact live 89b2083 and carries only
+workbook/read dependencies; no push, deployment, SQL, provider or spending action.
+Needs You remains inactive and its write implementation is excluded. Existing
+source screens remain editable through their normal authorization. Read
+NOLAN-ISOLATED-RELEASE-2026-11-18.md for scope, tests and genuine release blockers.
+Other worktrees and the authenticated preview session are preserved.
+Zero-spend instruction prevents assuming new hosted build/upload is free.
+
 ## 16 November — client opening crop follow-up
 
 CA's new screenshot confirms #993 reached the phone but the opening view still
