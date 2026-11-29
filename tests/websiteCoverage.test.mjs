@@ -27,8 +27,11 @@ test('coverage rejects duplicate or malformed rows and never forwards unexpected
   assert.deepEqual(Object.keys(row), ['websiteId', 'name', 'canonicalHost', 'state', 'clientId'])
 })
 
-test('the actual Edge handler denies broad staff inventory before calling the Builder', async () => {
+test('the Edge handler enforces active roles and exact client identity before and after Builder reads', async () => {
   let role = 'staff'
+  let isActive = true
+  let clientAssignment = client
+  let duringRead = () => {}
   let handler
   let requests = 0
   const coverageUrl = new URL('../supabase/functions/website-performance-report/coverage.ts', import.meta.url)
@@ -47,17 +50,22 @@ test('the actual Edge handler denies broad staff inventory before calling the Bu
   }
   globalThis.websiteCoverageFixture = { createClient: () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'fixture-user' } } }) },
-    from: (table) => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: table === 'profiles' ? { role, client_id: client, is_active: true } : { active: true } }) }) }) }),
+    from: (table) => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: table === 'profiles' ? { role, client_id: clientAssignment, is_active: isActive } : { active: true } }) }) }) }),
   }) }
   globalThis.fetch = async (url, options) => {
     requests += 1
     assert.equal(options.redirect, 'error')
+    duringRead()
     if (url.searchParams.get('view') === 'recent-traffic') {
       assert.equal(url.pathname, '/api/reporting/websites/7')
       assert.equal(url.searchParams.get('clientId'), client)
       const { from, to } = Object.fromEntries(url.searchParams)
       assert.equal(Date.parse(to) - Date.parse(from), 30 * 86_400_000)
       return Response.json({ version: 1, websiteId: 7, clientId: client, canonicalHost: 'example.test', from, to, coverageFrom: from, sourceReadAt: new Date().toISOString(), visitors: 0, pageviews: 0, privateRecord: 'internal', series: [{ date: from, visitors: 0, pageviews: 0, privateRecord: 'internal' }] })
+    }
+    if (url.pathname === '/api/reporting/websites/7') {
+      const { from, to } = Object.fromEntries(url.searchParams)
+      return Response.json({ version: 1, websiteId: 7, identity: { dynamicsClientId: client, environment: 'production' }, period: { from, to }, dataQuality: { state: 'available' } })
     }
     assert.equal(String(url), 'https://builder.invalid/api/reporting/websites')
     return Response.json(roster(site))
@@ -88,6 +96,22 @@ test('the actual Edge handler denies broad staff inventory before calling the Bu
     assert.equal(recent.traffic.privateRecord, undefined)
     assert.deepEqual(recent.traffic.series, [{ date: recent.traffic.coverageFrom, visitors: 0, pageviews: 0 }])
     assert.equal(requests, 2)
+
+    duringRead = () => { clientAssignment = other }
+    const reassigned = await handler(live({ action: 'recent_traffic' }))
+    assert.equal(reassigned.status, 403)
+    assert.deepEqual(await reassigned.json(), { error: 'Forbidden' })
+
+    role = 'manager'
+    duringRead = () => { role = 'staff' }
+    assert.equal((await handler(request())).status, 403)
+
+    const preview = () => live({ action: 'preview', clientId: client, from: '2026-11-01', to: '2026-12-01' })
+    duringRead = () => { isActive = false }
+    assert.equal((await handler(preview())).status, 403)
+    assert.equal(requests, 5)
+    assert.equal((await handler(preview())).status, 403)
+    assert.equal(requests, 5)
   } finally {
     globalThis.Deno = globals.Deno
     globalThis.fetch = globals.fetch

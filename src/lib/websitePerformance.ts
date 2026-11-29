@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 
 export interface WebsiteReport {
@@ -49,8 +50,9 @@ export type RecentWebsiteTraffic = {
   series: { date: string; visitors: number; pageviews: number }[]
 }
 
-export async function getRecentWebsiteTraffic(clientId: string): Promise<RecentWebsiteTraffic | null> {
+export async function getRecentWebsiteTraffic(clientId: string): Promise<RecentWebsiteTraffic | 'access_denied' | null> {
   const { data, error } = await supabase.functions.invoke('website-performance-report', { body: { action: 'recent_traffic' } })
+  if (error instanceof FunctionsHttpError && [401, 403].includes(error.context.status)) return 'access_denied'
   const row = data?.traffic
   if (error || row?.clientId !== clientId || typeof row.canonicalHost !== 'string' ||
     typeof row.sourceReadAt !== 'string' || !Number.isFinite(Date.parse(row.sourceReadAt)) ||

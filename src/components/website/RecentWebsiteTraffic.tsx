@@ -22,7 +22,9 @@ export function RecentWebsiteTraffic({ clientId, children, fallback }: { clientI
       running = true
       try {
         const data = await getRecentWebsiteTraffic(clientId)
-        if (active && data) setObservation(previous => previous?.clientId === clientId && Date.parse(previous.sourceReadAt) > Date.parse(data.sourceReadAt) ? previous : data)
+        if (!active) return
+        if (data === 'access_denied') setObservation(null)
+        else if (data) setObservation(previous => previous?.clientId === clientId && Date.parse(previous.sourceReadAt) > Date.parse(data.sourceReadAt) ? previous : data)
       } catch { /* Keep the last verified figures and their date. */ }
       finally { running = false }
     }
