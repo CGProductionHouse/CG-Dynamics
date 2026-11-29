@@ -128,3 +128,29 @@ For each client, check approved work in its actual medium and resolve scope,
 type, logo, palette and file permission gaps before staff save a pack. Prioritise
 active briefs with evidence already in hand. No live profiles or client designs
 were saved during this pass.
+
+## Visual verification of seven pilot clients
+
+Read the actual retained artwork for Cape Lumber, Central Canvas, Piek Group,
+PSG Bloemfontein, Wiseman Group and Bloem Marble & Granite. Reviewed selected
+historical Red Oak Canva previews on the exact team designs. The private
+`visual-verification/brand-application-notes.md` links the source images,
+native evidence and limits for each client. Published material, historical
+Canva pages and queue captures carry distinct evidence of use.
+
+- Confirmed the anniversary mark in six published Central Canvas posts. Its
+  official duration and the role/weight assignments for all kit fonts stay open.
+- Compared the national PSG manual's IBM Plex Serif and Sans to actual local
+  Insure posts and prior kit observations. Retain the font discrepancy until
+  local and national scope are confirmed. Derive design behaviour from the
+  local artworks without naming their fonts by eye.
+- Cross-checked Bloem Marble's observed historical Gotham/Inter and palette
+  with actual source imagery. The native observation is reference-only.
+  The Red Oak historical previews show food-led compositions, though the
+  sampled Canva masters did not return editable font elements.
+- Kept Piek umbrella and partner identities, and Wiseman group and franchise
+  identities separate. Historical layouts and queue placement do not grant
+  typography, offer, image-use or publication approval.
+
+The notes are working input for the future staff review. No brand packs were
+activated and no design or publication state changed during this pass.

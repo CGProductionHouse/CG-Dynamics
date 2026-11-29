@@ -1,3 +1,12 @@
+## 29 November — PICASSO pilot brand artwork review
+
+Same #948 / draft #956. Seven pilot clients now have evidence-linked working
+visual notes. Checked retained published artwork and exact historical Canva
+references. The PSG local/national font discrepancy remains open. Historical
+font observations and photography examples are scoped to their sources.
+No live profiles, artwork, schedules or approvals changed.
+[Review summary](../ai-workforce/graphic-designer/BRAND-INTAKE-2026-11-29.md#visual-verification-of-seven-pilot-clients)
+
 ## 29 November — full-roster PICASSO brand source reconciliation
 
 Same #948 / draft #956. A private 63-row audit records live guide readiness,
