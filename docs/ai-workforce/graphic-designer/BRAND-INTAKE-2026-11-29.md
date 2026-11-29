@@ -9,7 +9,7 @@
 | Dynamics active client directory and latest guides | 63 active clients. 52 have a ready guide, and 11 have no guide row. Scanned relevant text and headings in the 52 available guides. Retrieved the eight production pilots' exact contexts through the staff connector for deeper review. |
 | Staff brand tables in Dynamics | Base profile and rule tables exist. One active client has a profile, seven colour entries, a linked Canva kit and nine active client rules. There are eight active house rules. The profile has no assigned fonts. |
 | Canva Brand Kits | 88 kits visible to the connector. One-to-one display-name comparison, ignoring case, whitespace and the suffix “Brand Kit”, yielded 28 candidate matches. The remaining 35 active clients need an alias, subsidiary or missing-kit check. This is discovery only. |
-| Company Canva Brand Kit | Signed-in check of the CG Production House team. Its seven swatches match the Dynamics profile. The dedicated Guidelines section is empty. Fonts shows eight uploaded entries and no role assignments. Upload presence does not establish which uses or licences are approved. |
+| Company Canva Brand Kit at intake | Signed-in check of the CG Production House team. Its seven swatches match the Dynamics profile. At intake, Guidelines was empty. Fonts showed eight uploaded entries and no role assignments. Upload presence does not establish which uses or licences are approved. See the Canva setup update below. |
 | Live staff Dynamics and connector | Signed-in Content operations and the selected company video expose neither PICASSO pack import nor the staff Brand rules editor. The eight ready exact-client contexts do not return the structured PICASSO packet. The profile table has no live `design_pack` column. |
 
 The first eight review notes cover CG Production House, Cape Lumber, Central
@@ -63,3 +63,23 @@ scoped. A still layout may need different treatment. Use the
 No live brand records, approvals, Canva designs or client assets changed during
 this intake. The next pilot is the existing CG Production House profile. Resolve
 exact approved type roles and usage before reviewing its structured pack.
+
+## CG Production House Canva setup
+
+The existing team kit now displays **CG Brand Guide** in Guidelines. It applies
+the current Dynamics brand rules to stills, carousels and video and includes
+three visually inspected examples from the company's Instagram. Brand Voice is
+saved. All seven existing hex values were kept and labelled by use. Default
+font assignments still need exact approval from the brand owner or established
+source files. [Company Canva kit](https://www.canva.com/brand/kAFrnwbT8rQ/guidelines)
+
+Use the company guide for its own agency work. The Securiforce production
+carousel illustrates how a behind-the-scenes opening can lead into subject
+coverage. The golf-day post illustrates how a real team portrait can make an
+event service feel human. The “Your brand” design is a craft reference for a
+physical metaphor that carries a promise across distinct treatments. Native
+insights were checked separately, with the scope and comparisons retained in
+the private intake folder. These references do not establish which visual
+choice caused the observed engagement. [Production carousel](https://www.instagram.com/p/DeL5NRwkV5j/) ·
+[Golf-day post](https://www.instagram.com/p/DgPeAOfhPHR/) ·
+[Your brand design](https://www.instagram.com/p/DgM5NJJBHgl/)

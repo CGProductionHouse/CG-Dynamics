@@ -1,3 +1,12 @@
+## 29 November — company Canva brand guideline linked
+
+Owner approved the existing CG Production House Dynamics rules as the basis
+for Canva. Saved and verified CG Brand Guide in the existing company kit,
+added Brand Voice and labelled seven unchanged swatches by use. Reviewed three
+actual company Instagram creatives with native post insights. The guide is
+linked to the kit. R0 spend. Confirm exact font roles before adding defaults.
+[Canva setup receipt](../ai-workforce/graphic-designer/BRAND-INTAKE-2026-11-29.md#cg-production-house-canva-setup)
+
 ## 29 November — client brand intake and first-profile handoff
 
 Existing #948 / draft #956. Live read found 63 active clients, 52 ready guides,
