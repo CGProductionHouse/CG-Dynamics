@@ -1,3 +1,25 @@
+## 29 November — PICASSO native amendment preservation and current tool research
+
+Same #948/draft#956 ownership, no new lane/agent/app. Current37-tool Canva surface
+actually reads/edits native elements; no export tool exposed. Empty workbench
+dataset means no Autofill path yet. Official export/Autofill/Magic Layers/AI docs
+reconciled with access and credit/source limits. Installed versions refreshed
+read-only; no editor, model, OAuth bridge or paid dependency installed.
+
+Implemented native-amendment-guard.mjs. Exact complete-document hash + stable
+page/locator + scalar before/after fields; rejects undeclared hidden crop/font/
+caption/sibling/order changes and partial success. Live DAHb7sgsbpk temporary
+SHAPE→FORM test: exactly one native field changed, others across4pages/35elements
+preserved; actual480x600 preview inspected. Cancelled, fresh saved hash identical,
+both transactions closed.8.186s edit+native-read, not a full-poster/HD benchmark.
+12new+18existing tests and fresh TypeScript/Vite7.3.6 local build pass (existing
+Browserslist/chunk warnings). Current delivered art/captions intact, nothing sent.
+Evidence/routing/next acceptance in EFFICIENCY-RESEARCH-2026-11-29.md; private raw
+records remain outside Git. Normal company-ChatGPT E2E/export exposure and existing
+pack/source/approval/order gates remain unverified. R0, no deployment, production
+data/SQL/schema, publication, portal-final or Nolan change. Control Centre target
+still ungrounded; no guessed write.
+
 ## 28 November — Picasso feedback check and delivery retry guard
 
 Existing #948/draft#956 lane only. Exact CG Picasso Approvals has no message after

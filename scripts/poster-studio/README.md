@@ -106,6 +106,36 @@ The matcher now caps OpenCV worker threads at two unless already lower. The unca
 
 ## Native Canva scene contract
 
+For an isolated amendment to existing native Canva art, retain complete `read_design`
+before/after records and an explicit private plan, then run:
+
+```powershell
+node scripts/poster-studio/native-amendment-guard.mjs <before.json> <after.json> <plan.json> --out <new-receipt.json>
+node --test tests/nativeAmendmentGuard.test.mjs
+```
+
+The plan is `schemaVersion:1`, exact `designId`, `baselineSha256` from exported
+`nativeDocumentHash(before)`, and nonempty `changes`. Each change declares stable
+`pageId`, full `locatorId`, an element-relative JSON Pointer `path` such as
+`/textRegions/0/characters`, and exact scalar `before`/`after` values. Plans cannot
+replace whole layers/formatting blocks or change element identity/type. Declare
+necessary reflow height/position separately. Complete documents and unique stable
+IDs are required; partial page reads fail. Object key order and transport page
+metadata are ignored, while actual page/element order, notes, native fonts/media
+and hidden imageBox crop remain protected. The baseline hash is a local binding,
+not remote authentication or page-edit authority.
+Capture both reads without page or element filters. Page-count checks can detect
+missing pages; the helper cannot discover fields/elements omitted from both
+caller-supplied snapshots or authenticate the remote capture.
+
+The comparator builds the exact expected document and reports every missing or
+unexpected change. Exit1 on a mismatch; `automaticCommitAllowed` is always false.
+Use the existing lane/ownership check before editing and inspect actual previews
+before save, then genuine HD after export. A native pass does not certify pixels,
+creative quality, brand/source approval or delivery. All file output is exclusive
+creation.29November live unsaved one-word test passed across4pages/35elements;
+cancelling and rereading reproduced the original saved native hash exactly.
+
 `native-safe-area.mjs` checks important native frames against a specified inset.
 Its private specification supplies exact `pageIds`, a visually reviewed inventory
 of `logoElementIds`, and `insetPx`. All nonempty native text on those pages is

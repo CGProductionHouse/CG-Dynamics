@@ -220,6 +220,16 @@ change only requested elements for bounded amendments, verify independent edits
 and the actual resulting composition. Do not blindly apply one client's preferences
 to other clients. Never claim an exported file is fixed based only on geometry.
 
+For native Canva amendments, use the [exact-field preservation guard](../../../scripts/poster-studio/README.md)
+with full unfiltered before/after reads and a plan bound to the baseline hash,
+stable page/locator and explicit scalar changes. It protects exposed fonts,
+sources, hidden crop, notes, ordering and accepted siblings against collateral
+edits. Partial operation success is not completion; repair only failed operations.
+Required reflow must be planned explicitly. The guard cannot authenticate omitted
+state or judge the actual rendering; inspect the real preview and final HD.
+Current tool/access research and the cancelled live proof are recorded in
+[29November efficiency evidence](EFFICIENCY-RESEARCH-2026-11-29.md).
+
 Canva Drafts/Posted/Scheduled and human work stay untouched. Use verified working
 lanes and one official client master/approved continuation. Tool-required exact
 structural approvals remain distinct from routine save authority. Do not disguise

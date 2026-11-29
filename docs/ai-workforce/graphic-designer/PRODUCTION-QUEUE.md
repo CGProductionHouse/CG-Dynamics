@@ -1,5 +1,13 @@
 # Graphic designer production queue
 
+**29November system development:** current Canva interface audited; temporary
+native single-word amendment passed exact-field preservation across4pages/
+35elements, then cancelled and saved baseline verified restored.30focused tests
+and local build pass. No creative revision/send or schedule change. Shared skill
+and native-amendment guard now cover partial tool success and collateral changes;
+see EFFICIENCY-RESEARCH-2026-11-29.md for access limits and craft workflow. No new
+export tool is exposed, and normal company-ChatGPT E2E remains unverified.
+
 **28November feedback check:** exact Picasso Approvals still ends at the
 26November Bloem review note; no later feedback. Note now Delivered with actual
 mentions. No resend/artwork change. New read-only delivery guard exercised on

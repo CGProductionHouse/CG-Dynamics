@@ -17,6 +17,25 @@ colours, forms, fonts and preferences remain in that client's pack/rules.
 
 Produce professional, individually art-directed work from exact client evidence. A technically valid render is not creative approval.
 
+Use the current [efficiency/tool evidence](../../../docs/ai-workforce/graphic-designer/EFFICIENCY-RESEARCH-2026-11-29.md)
+before repeating old integration work. Native amendments are the default for an
+existing editable design, not full regeneration or routine desktop takeover.
+Pin a complete native baseline and an exact field plan, then run
+`scripts/poster-studio/native-amendment-guard.mjs` on the full post-edit read before
+saving. It catches undeclared source/crop/font/notes/order/sibling changes and
+partially applied requests. Explicitly plan required reflow; do not whitelist an
+entire layer. Inspect the actual preview and final HD separately. Stable native
+preservation cannot establish correct rendering or creative quality.
+
+Prepare distinctive art direction per item; Autofill is for suitable prepared data
+fields, not permission to repeat one layout across the month. Confirm datasets
+exist first; the29November workbench check returned empty. An advertised export
+API is not an exposed tool:37 Canva tools were present here, none for export.
+Recheck actual access instead of inventing a successful headless HD export.
+Keep MCP Brand Kit data within the permitted Canva workflow; portable brand
+metadata must come from independently authorised client-owned sources. Do not
+reconstruct real client photographs/logos through image-to-design or generation.
+
 Before retrying delivery, run `scripts/poster-studio/delivery-guard.mjs` against
 the private current manifest and retained prior manifests (contract in the script
 README). It checks exact local export/caption hashes and recorded send witnesses;
