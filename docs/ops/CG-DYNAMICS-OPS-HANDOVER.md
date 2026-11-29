@@ -1,3 +1,13 @@
+## 29 November — full-roster PICASSO brand source reconciliation
+
+Same #948 / draft #956. A private 63-row audit records live guide readiness,
+Canva name/scope candidates, actual kit checks and 62 OneDrive identity listings.
+54 listings had direct items. 11 exact contexts returned `CLIENT_CONTEXT_NOT_READY`.
+Human Auto's separate research gate still applies. Piek's four kits and its
+Creative Assistant folders remain separate. No profiles were saved. Exact
+visual-history, scope and font evidence remain necessary before pack rollout.
+[Audit and limits](../ai-workforce/graphic-designer/BRAND-INTAKE-2026-11-29.md#full-roster-source-reconciliation)
+
 ## 29 November — company Canva brand guideline linked
 
 Owner approved the existing CG Production House Dynamics rules as the basis

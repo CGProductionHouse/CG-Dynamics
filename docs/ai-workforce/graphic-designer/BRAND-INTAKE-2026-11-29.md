@@ -89,3 +89,42 @@ research from Instagram belongs in the separate private intake record.
 Brand Voice and the seven labelled swatches are already saved. Default font
 assignments still need exact approval from the brand owner or established
 source files.
+
+## Full-roster source reconciliation
+
+Continued against the live 63-client roster and 88 visible Canva kits. The
+private client-brand-source-audit.csv has one row per canonical client ID,
+separate from the initial pilot notes. It records source availability, name
+and scope candidates, observed Canva asset fields, OneDrive folder evidence,
+and the next verification. It stays in the existing workstation intake folder.
+
+- Dynamics returned the exact ready guide for 51 clients and
+  `CLIENT_CONTEXT_NOT_READY` for 11. Human Auto has its prior v1 intake result
+  and remains under the separate client-research gate.
+- Normalizing punctuation, spacing and the Brand Kit suffix gave 34 same-name
+  Canva candidates. There are 13 additional alias or scope candidates and
+  15 unmatched names in this pass. Human Auto is tracked separately. A kit
+  display name does not grant use of another branch or franchise identity.
+- Inspected 62 existing OneDrive Brand Identity listings. 54 had at least one
+  direct item and eight were empty. A populated listing may contain only a
+  subfolder or an ambiguous asset. Links to candidate output-history folders
+  identify where to check approved visuals and reuse next.
+- Inspected the written Guidelines surface for 12 additional Canva kits.
+  Each displayed the empty state. Included Piek's four scope-specific kits.
+  Recorded actual swatches and logo labels for Cape Lumber, Central Canvas,
+  Red Oak and Bloem Marble & Granite, alongside the extent of their font
+  evidence. A saved swatch or configured font slot establishes availability
+  in Canva. Font roles, weights, permitted sources and actual application need
+  evidence from the relevant brand's approved work.
+- Located an exact CASE corporate manual and distinct local branch logos.
+  The connector returned access denied for the PDF content. Found Piek's
+  existing four style-reference folders and its empty history folder. The
+  Engen index was listed, but its content also returned access denied.
+  Keep candidate sources, observed assets and approved rules distinct.
+
+This is source reconciliation. Structured packs are still unavailable through
+the current live Dynamics surfaces. Continue on the existing pack rollout lane.
+For each client, check approved work in its actual medium and resolve scope,
+type, logo, palette and file permission gaps before staff save a pack. Prioritise
+active briefs with evidence already in hand. No live profiles or client designs
+were saved during this pass.
