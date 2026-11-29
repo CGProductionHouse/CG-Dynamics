@@ -107,7 +107,7 @@ function TrafficOverview({ traffic }: { traffic: Observation }) {
               const point = indexed.get(date)
               return <div key={date} className="relative flex h-full min-w-0 flex-1 items-end justify-center">
                 {point && <div
-                  className={`w-full max-w-14 rounded-t-sm ${date === selected.date ? 'bg-[#18553b]' : 'bg-[#65a386]'}`}
+                  className={`w-full max-w-14 rounded-t-sm ${date === selected.date ? 'bg-[#18553b]' : 'bg-[#548c71]'}`}
                   style={{ height: `max(2px, ${point[metric.key] / ceiling * 100}%)` }} />}
               </div>
             })}
