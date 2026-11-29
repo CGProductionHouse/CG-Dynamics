@@ -1,0 +1,126 @@
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
+
+const width = 1080
+const height = 1350
+const paper = '#eee8dc'
+const ink = '#182e29'
+const cream = '#fff4db'
+const lime = '#dfed9c'
+const rect = (id, x, y, width, height, fill) => ({ id, type: 'rect', x, y, width, height, fill })
+const path = (id, d, fill, style = {}) => ({ id, type: 'path', d, fill, ...style })
+const type = (id, x, y, lines, fontSize, fill, style = {}) => ({
+  id, type: 'text', x, y, lines: Array.isArray(lines) ? lines : [lines],
+  fontFamily: 'Arial', fontSize, fill, ...style,
+})
+
+function scene(id, title, layers) {
+  return {
+    schemaVersion: 1,
+    document: { id, title, description: 'Studio exercise for a fictional cut-to-size panel workshop.' },
+    canvas: { width, height }, layers,
+  }
+}
+
+function practicalRoute() {
+  return scene('01-odd-corner', 'Start with the odd corner', [
+    rect('background', 0, 0, width, height, paper),
+    type('study-label', 76, 106, 'WORKSHOP STUDY', 30, ink, { fontWeight: 'bold', letterSpacing: 4 }),
+    type('headline', 72, 248, ['Start with the', 'odd corner.'], 110, ink,
+      { fontWeight: 'bold', lineHeight: 103, letterSpacing: -4 }),
+    rect('diagram-field', 76, 411, 928, 683, ink),
+    path('corner-plan', 'M277 568H790V746H601V964H277Z', '#27433a',
+      { stroke: '#a8c5af', strokeWidth: 4 }),
+    path('panel-shadow', 'M309 613H764V715H581V945H309Z', '#13251f'),
+    path('cut-panel', 'M300 601H752V703H569V933H300Z', '#cc9c65',
+      { stroke: '#f1ce92', strokeWidth: 3 }),
+    path('panel-grain', 'M322 634C450 609 564 650 723 623M327 671C430 650 528 679 718 661M324 742C411 694 528 744 543 726M324 830C423 761 460 845 544 796M325 889C415 842 499 891 542 853',
+      'none', { stroke: '#ad7e4c', strokeWidth: 3, opacity: .65 }),
+    path('width-guide', 'M277 533H790M277 521V545M790 521V545', 'none',
+      { stroke: lime, strokeWidth: 3 }),
+    path('notch-guide', 'M601 756V964H665', 'none', { stroke: lime, strokeWidth: 4 }),
+    type('diagram-note', 681, 976, 'CORNER', 29, lime, { fontWeight: 'bold', letterSpacing: 2 }),
+    type('support', 76, 1179, 'Panels cut to your measurements.', 52, ink, { fontWeight: 'bold' }),
+    type('action', 76, 1259, 'Bring the width, depth and corner dimensions.', 38, ink),
+  ])
+}
+
+function gapRoute() {
+  return scene('02-the-gap', 'The gap you notice', [
+    rect('background', 0, 0, width, height, '#8e3026'),
+    type('study-label', 76, 106, 'WORKSHOP STUDY', 30, cream, { fontWeight: 'bold', letterSpacing: 4 }),
+    type('headline', 72, 255, ['The gap', 'you notice.'], 137, cream,
+      { fontWeight: 'bold', letterSpacing: -5, lineHeight: 124 }),
+    path('gap-dark', 'M0 577L1080 466V935L0 1046Z', '#321d19'),
+    path('board-upper', 'M0 488L1080 419V548L0 746Z', '#e6b780'),
+    path('board-lower', 'M0 818L1080 698V953L0 1056Z', '#ca935e'),
+    path('board-edge', 'M0 746L1080 548V581L0 776Z', '#9b603b'),
+    type('support', 76, 1168, 'Panels cut to your measurements.', 50, cream, { fontWeight: 'bold' }),
+    type('action', 76, 1259, 'Bring a sketch and your dimensions.', 39, cream),
+  ])
+}
+
+function memoRoute() {
+  const tiles = [
+    [74, 195], [267, 195], [460, 195], [653, 195], [846, 195],
+    [74, 375], [267, 375], [460, 375], [653, 375], [846, 375],
+    [74, 555], [267, 555], [460, 555], [653, 555], [846, 555],
+  ]
+  return scene('03-the-memo', 'Not every room got the memo', [
+    rect('background', 0, 0, width, height, '#202c40'),
+    type('study-label', 76, 106, 'WORKSHOP STUDY', 30, cream, { fontWeight: 'bold', letterSpacing: 4 }),
+    ...tiles.map(([x, y], i) => rect('tile-' + i, x, y, 162, 150, '#3f5371')),
+    path('odd-piece', 'M459 373H813V526H622V706H459Z', '#f1a074',
+      { stroke: '#202c40', strokeWidth: 8 }),
+    type('headline', 72, 868, ['Not every room', 'got the memo.'], 110, cream,
+      { fontWeight: 'bold', letterSpacing: -4, lineHeight: 104 }),
+    type('support', 76, 1120, 'Panels cut to your measurements.', 49, cream, { fontWeight: 'bold' }),
+    type('action', 76, 1259, 'Bring a sketch and your dimensions.', 39, cream),
+  ])
+}
+
+function refinedRoute() {
+  const draft = practicalRoute()
+  draft.document.id = '04-odd-corner-refined'
+  const layers = new Map(draft.layers.map(layer => [layer.id, layer]))
+  const field = [
+    rect('diagram-field', 76, 465, 928, 635, ink),
+    path('grid', 'M156 560H925M156 650H925M156 740H925M156 830H925M156 920H925M156 1010H925M206 518V1040M316 518V1040M426 518V1040M536 518V1040M646 518V1040M756 518V1040M866 518V1040',
+      'none', { stroke: '#587669', strokeWidth: 2, opacity: .25 }),
+    ...['corner-plan', 'panel-shadow', 'cut-panel', 'panel-grain'].map(id => layers.get(id)),
+    path('width-guide', 'M277 531H790M277 520V542M790 520V542', 'none',
+      { stroke: '#a8c5af', strokeWidth: 3 }),
+    path('depth-guide', 'M236 568V964M225 568H247M225 964H247', 'none',
+      { stroke: '#a8c5af', strokeWidth: 3 }),
+    path('notch-guide', 'M601 746L658 818H850', 'none',
+      { stroke: lime, strokeWidth: 4 }),
+    { id: 'inside-corner', type: 'ellipse', cx: 601, cy: 746, rx: 8, ry: 8, fill: lime },
+    type('diagram-note', 659, 867, ['INSIDE', 'CORNER'], 32, lime,
+      { fontWeight: 'bold', lineHeight: 37, letterSpacing: 2 }),
+  ]
+  draft.layers = [
+    layers.get('background'), layers.get('study-label'), layers.get('headline'),
+    type('support', 76, 415, 'Panels cut to your measurements.', 47, ink),
+    ...field,
+    path('action-rule', 'M76 1172H1004', 'none', { stroke: '#9eaea2', strokeWidth: 2 }),
+    type('action', 76, 1243, 'Bring a sketch with your dimensions.', 49, ink, { fontWeight: 'bold' }),
+  ]
+  return draft
+}
+
+const output = process.argv[2]
+if (!output) throw new Error('Supply a new local directory for the concept study')
+const target = resolve(output)
+mkdirSync(target)
+const renderer = fileURLToPath(new URL('./poster-studio.mjs', import.meta.url))
+const drafts = process.argv.includes('--refined-only') ? [refinedRoute()]
+  : [practicalRoute(), gapRoute(), memoRoute(), refinedRoute()]
+for (const draft of drafts) {
+  const source = resolve(target, draft.document.id + '.scene.json')
+  writeFileSync(source, JSON.stringify(draft, null, 2) + '\n', { flag: 'wx' })
+  console.log(execFileSync(process.execPath, [renderer, 'render', source, '--out', target], {
+    encoding: 'utf8', windowsHide: true, timeout: 90_000,
+  }))
+}

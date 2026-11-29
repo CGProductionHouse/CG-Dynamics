@@ -1,3 +1,13 @@
+## 29 November — applied PICASSO concept study
+
+Existing #948 / draft #956. The fictional foundations brief now has three
+rendered concept alternatives and one refined composition. The comparison
+uses 360 × 450 previews per poster and a full-size review of the revision.
+The selected design moved its service explanation above the illustration,
+marked the actual inside corner and clarified the next action. The source,
+critique and verification are recorded in FOUNDATIONS-CONCEPT-STUDY.md.
+Project scope was a local graphic design exercise with R0 incremental cost.
+
 ## 29 November — owner-requested graphic design curriculum and original practice
 
 Same #948/draft#956 lane. Added FOUNDATIONS-PLAYBOOK.md and curriculum/source

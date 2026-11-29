@@ -111,6 +111,11 @@ originality/reuse clearance or tested advertising performance.
 
 ## Repeated studio loop
 
+The fictional cut-panel brief progressed from written headlines to three original
+poster roughs and a revised selection. The case study includes the phone-size
+comparison, source reading, trade-offs, and the actual edits made after critique.
+[One brief, three poster ideas](FOUNDATIONS-CONCEPT-STUDY.md)
+
 Verification in this run: actual R3 renders and live SVG text inspected; solid
 patch pixels/dimensions and stated unchanged outputs checked; existing output
 folder refusal exercised with prior study-record hash unchanged. Generator syntax,
