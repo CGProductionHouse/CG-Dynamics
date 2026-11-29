@@ -246,6 +246,19 @@ stylistic inspiration.
 
 ## 12. Design for the medium and for time
 
+For brand-specific work, open the owner-selected reference library and inspect
+the actual visuals in the requested format before composing. Record the job
+each reference does and the specific technique worth carrying forward. Use the
+verified brand pack for fonts and colours. For CG Production House carousels,
+start with Dodo's five-frame Wake Up in the
+[company Canva guidelines](https://www.canva.com/brand/kAFrnwbT8rQ/guidelines).
+A recent feed or native insights can support a performance or reuse check.
+
+For a carousel, give the sequence one goal and each frame a distinct job. Use
+a shared visual anchor to organize composition where it serves the story.
+Inspect adjacent export pairs for continuity and every frame at phone size
+for legibility, safe spacing, claim accuracy and a clear final action.
+
 For a social still, inspect the final full-resolution file, a realistic phone-size
 view, and adjacent campaign posts. Check whether the first read survives scale,
 the key factual text remains readable and the crop makes sense. Pixel dimensions

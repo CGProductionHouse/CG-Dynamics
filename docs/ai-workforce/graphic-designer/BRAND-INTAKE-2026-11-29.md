@@ -66,20 +66,26 @@ exact approved type roles and usage before reviewing its structured pack.
 
 ## CG Production House Canva setup
 
-The existing team kit now displays **CG Brand Guide** in Guidelines. It applies
-the current Dynamics brand rules to stills, carousels and video and includes
-three visually inspected examples from the company's Instagram. Brand Voice is
-saved. All seven existing hex values were kept and labelled by use. Default
-font assignments still need exact approval from the brand owner or established
-source files. [Company Canva kit](https://www.canva.com/brand/kAFrnwbT8rQ/guidelines)
+The existing team kit displays **CG Brand Guide** in Guidelines. The creative
+references now come from CA's curated Google Drive library. All five Wake Up
+frames by Dodo, the Digital Marketing / April Fools triptych and the Dreaming
+poster were inspected directly alongside CA's walkthrough and reference board.
+Canva was reloaded to verify the corrected section and its source links.
+[Company Canva kit](https://www.canva.com/brand/kAFrnwbT8rQ/guidelines)
 
-Use the company guide for its own agency work. The Securiforce production
-carousel illustrates how a behind-the-scenes opening can lead into subject
-coverage. The golf-day post illustrates how a real team portrait can make an
-event service feel human. The “Your brand” design is a craft reference for a
-physical metaphor that carries a promise across distinct treatments. Native
-insights were checked separately, with the scope and comparisons retained in
-the private intake folder. These references do not establish which visual
-choice caused the observed engagement. [Production carousel](https://www.instagram.com/p/DeL5NRwkV5j/) ·
-[Golf-day post](https://www.instagram.com/p/DgPeAOfhPHR/) ·
-[Your brand design](https://www.instagram.com/p/DgM5NJJBHgl/)
+Wake Up sets the carousel standard. Open with a sparse hook whose image and
+words land together. Follow one argument from problem through current, sourced
+evidence to solution and call to action. Use a visual anchor to organize the
+sequence, vary composition from frame to frame, and check each export on its
+own and beside its neighbours. The clock carrying across slides 4 and 5 is the
+continuity example. Keep essential content inside each frame's safe area.
+
+The triptych shows how a ribbon can organize three distinct compositions.
+Dreaming shows how a single visual metaphor can give a headline meaning.
+Use the verified kit for typography. CA flagged the type in both pieces as
+off-brand. Reach the private references from the Canva guide. Engagement
+research from Instagram belongs in the separate private intake record.
+
+Brand Voice and the seven labelled swatches are already saved. Default font
+assignments still need exact approval from the brand owner or established
+source files.
