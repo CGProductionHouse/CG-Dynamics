@@ -44,6 +44,21 @@ export async function getWebsiteCoverage(): Promise<WebsiteCoverageRow[]> {
   return data.websites
 }
 
+export type RecentWebsiteTraffic = {
+  clientId: string; canonicalHost: string; coverageFrom: string; to: string; sourceReadAt: string; visitors: number; pageviews: number
+}
+
+export async function getRecentWebsiteTraffic(clientId: string): Promise<RecentWebsiteTraffic | null> {
+  const { data, error } = await supabase.functions.invoke('website-performance-report', { body: { action: 'recent_traffic' } })
+  const row = data?.traffic
+  if (error || row?.clientId !== clientId || typeof row.canonicalHost !== 'string' ||
+    typeof row.sourceReadAt !== 'string' || !Number.isFinite(Date.parse(row.sourceReadAt)) ||
+    typeof row.coverageFrom !== 'string' || !Number.isFinite(Date.parse(row.coverageFrom)) ||
+    typeof row.to !== 'string' || !Number.isFinite(Date.parse(row.to)) || row.coverageFrom >= row.to ||
+    !Number.isSafeInteger(row.visitors) || row.visitors < 0 || !Number.isSafeInteger(row.pageviews) || row.pageviews < 0) return null
+  return row as RecentWebsiteTraffic
+}
+
 async function invokeWebsitePerformance(clientId: string, from: string, to: string, action: 'preview' | 'save_draft') {
   const { data, error } = await supabase.functions.invoke('website-performance-report', { body: { clientId, from, to, action } })
   if (error || !data || typeof data !== 'object' || data.clientId !== clientId || typeof data.state !== 'string') {

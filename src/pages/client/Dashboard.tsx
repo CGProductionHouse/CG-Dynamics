@@ -222,10 +222,12 @@ export default function Dashboard() {
   }
 
   if (loading) {
+    if (requestedTab === 'web') return <ClientPerformanceWithoutReport client={client} tab={requestedTab} onTabChange={handleTabChange} clientWebsiteTraffic />
     return <ClientPortalLoadingState variant="report" />
   }
 
   if (error) {
+    if (requestedTab === 'web') return <ClientPerformanceWithoutReport client={client} tab={requestedTab} onTabChange={handleTabChange} clientWebsiteTraffic />
     return <ClientPortalErrorState title="Performance is temporarily unavailable" message="Your published reporting could not be loaded safely. Please try again shortly." onRetry={() => {
       if (selectedReportId) setReportRevision(value => value + 1)
       else setReportsRevision(value => value + 1)
@@ -235,7 +237,7 @@ export default function Dashboard() {
   if (months.length === 0) {
     return (
       <>
-      <ClientPerformanceWithoutReport client={client} tab={requestedTab} onTabChange={handleTabChange} />
+      <ClientPerformanceWithoutReport client={client} tab={requestedTab} onTabChange={handleTabChange} clientWebsiteTraffic />
       <ClientServiceExpansion surface={requestedTab === 'overview' ? 'overview' : 'performance'} />
       </>
     )
@@ -268,7 +270,9 @@ export default function Dashboard() {
 
       {/* Selection changes render before the loading effect clears old data. */}
       {reportLoading || (report !== null && report.id !== selectedReportId) ? (
-        <ClientPortalLoadingState variant="report" />
+        requestedTab === 'web'
+          ? <ClientPerformanceWithoutReport client={client} tab={requestedTab} onTabChange={handleTabChange} clientWebsiteTraffic />
+          : <ClientPortalLoadingState variant="report" />
       ) : report ? (
         <ClientReportView
           report={report}
@@ -282,6 +286,7 @@ export default function Dashboard() {
           normalizedFactsAttempted={normalizedFactsAttempted}
           monthlyStrategy={monthlyStrategy}
           strategyReadUnavailable={strategyReadUnavailable}
+          clientWebsiteTraffic
           initialTab={requestedTab}
           onTabChange={handleTabChange}
         />

@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { coverageForDynamics } from './coverage.ts'
+import { projectRecentTraffic, recentTrafficWindow } from './recent-traffic.ts'
 
 const json = (body: unknown, status = 200) => Response.json(body, {
   status,
@@ -22,19 +23,41 @@ Deno.serve(async (request) => {
   const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
   const { data: { user }, error: authError } = await supabase.auth.getUser(bearer)
   if (authError || !user) return json({ error: 'Authentication required' }, 401)
-  const { data: profile, error: roleError } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+  const { data: profile, error: roleError } = await supabase.from('profiles').select('role, client_id, is_active').eq('id', user.id).maybeSingle()
   if (roleError) return json({ error: 'Authorization unavailable' }, 503)
-  if (!['admin', 'manager', 'staff', 'team'].includes(profile?.role ?? '')) return json({ error: 'Forbidden' }, 403)
 
   let input: { clientId?: unknown; from?: unknown; to?: unknown; action?: unknown }
   try { input = await request.json() } catch { return json({ error: 'Malformed request' }, 400) }
   if (!input || typeof input !== 'object' || Array.isArray(input)) return json({ error: 'Invalid report request' }, 400)
+  const isRecentTraffic = input.action === 'recent_traffic'
+  if (isRecentTraffic ? profile?.role !== 'client' || profile.is_active !== true : !['admin', 'manager', 'staff', 'team'].includes(profile?.role ?? '')) {
+    return json({ error: 'Forbidden' }, 403)
+  }
   if (input.action === 'coverage' && !['admin', 'manager'].includes(profile?.role ?? '')) return json({ error: 'Manager access required' }, 403)
   let mappings: Record<string, number>
   try {
     mappings = JSON.parse(Deno.env.get('WEBSITE_REPORTING_CLIENT_MAP') ?? '{}')
     if (!mappings || typeof mappings !== 'object' || Array.isArray(mappings)) return json({ error: 'Reporting mapping invalid' }, 503)
   } catch { return json({ error: 'Reporting mapping invalid' }, 503) }
+
+  if (isRecentTraffic) {
+    // Client identity always comes from the authenticated profile. The browser supplies no selector.
+    const clientId = profile?.client_id
+    if (Object.keys(input).length !== 1 || typeof clientId !== 'string' || !uuid.test(clientId)) return json({ error: 'Invalid report request' }, 400)
+    const websiteId = mappings[clientId]
+    if (!Number.isSafeInteger(websiteId) || websiteId < 1 || Object.values(mappings).filter(id => id === websiteId).length !== 1) return json({ traffic: null })
+    const { data: client, error } = await supabase.from('clients').select('active').eq('id', clientId).maybeSingle()
+    if (error || !client?.active) return json({ traffic: null })
+    try {
+      const { from, to } = recentTrafficWindow()
+      const endpoint = new URL(`/api/reporting/websites/${websiteId}`, builderUrl)
+      if (endpoint.protocol !== 'https:') return json({ traffic: null })
+      endpoint.search = new URLSearchParams({ clientId, from, to, view: 'recent-traffic' }).toString()
+      const upstream = await fetch(endpoint, { headers: { Authorization: `Bearer ${builderToken}` }, redirect: 'error', signal: AbortSignal.timeout(8000) })
+      if (upstream.ok) return json({ traffic: projectRecentTraffic(await upstream.json(), { clientId, websiteId, from, to }) })
+    } catch { /* The client portal keeps the last verified observation. */ }
+    return json({ traffic: null })
+  }
 
   if (input.action === 'coverage') {
     try {

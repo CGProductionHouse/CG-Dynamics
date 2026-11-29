@@ -37,13 +37,9 @@ export function WebsitePerformanceDashboard({
   return <div className="space-y-6" aria-label={`Website performance for ${clientName}`}>
     <Hero model={model} clientName={clientName} monthLabel={monthLabel} toolbar={toolbar} />
 
-    {model.kpis.length > 0
-      ? <div className="grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label="Key website metrics">
+    {model.kpis.length > 0 && <div className="grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label="Key website metrics">
           {model.kpis.map((kpi) => <Kpi key={kpi.key} label={kpi.label} value={number(kpi.value)} hint={kpi.hint} accent={kpi.key === 'enquiries' || kpi.key === 'qualified' || kpi.key === 'won'} />)}
-        </div>
-      : <p className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 text-sm text-slate-400">No usable website figures for this month yet. See data confidence below; nothing is shown as zero.</p>}
-
-    {model.actions && !model.actions.tracked && <SetupNote>{model.actions.note}</SetupNote>}
+        </div>}
 
     {model.nextStep && <section className="rounded-2xl border border-teal-300/25 bg-teal-300/[0.055] px-5 py-4" aria-label="Next website action">
       <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-teal-200">Next action</h3>
@@ -53,18 +49,19 @@ export function WebsitePerformanceDashboard({
 
     <LeadPerformance model={model} clientId={clientId} period={period} leadInboxHref={leadInboxHref} />
 
-    {model.traffic && <section aria-label="Traffic" className="grid gap-5 lg:grid-cols-2">
-      <RankedCard eyebrow="Traffic" title="Where visitors came from" rows={model.traffic.sources} unit="visitors" empty="The traffic source breakdown is unavailable for this period." />
-      <RankedCard eyebrow="Traffic" title="Top pages" rows={model.traffic.pages} unit="page views" empty="The page-level breakdown is unavailable for this period." />
+    {model.traffic && (model.traffic.sources.length > 0 || model.traffic.pages.length > 0) && <section aria-label="Traffic" className="grid gap-5 lg:grid-cols-2">
+      <RankedCard eyebrow="Traffic" title="Where visitors came from" rows={model.traffic.sources} unit="visitors" />
+      <RankedCard eyebrow="Traffic" title="Top pages" rows={model.traffic.pages} unit="page views" />
     </section>}
 
-    {model.actions?.tracked && model.actions.byType.length > 0 && <RankedCard eyebrow="Engagement" title="Visitor actions" rows={model.actions.byType} unit="actions" empty="" />}
+    {model.actions?.tracked && <RankedCard eyebrow="Engagement" title="Visitor actions" rows={model.actions.byType} unit="actions" />}
 
     <details className="group rounded-2xl border border-white/10 bg-white/[0.025] px-5 py-4 text-sm text-slate-400">
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
-        <span><span className="font-semibold text-teal-300">Data confidence</span> · {model.confidence.summary}</span>
+        <span className="font-semibold text-teal-300">Measurement details</span>
         {model.confidence.notes.length > 0 && <span className="text-xs text-slate-500 group-open:hidden">{model.confidence.notes.length} measurement note{model.confidence.notes.length === 1 ? '' : 's'}</span>}
       </summary>
+      <p className="mt-3">{model.confidence.summary}</p>
       {model.confidence.notes.length > 0 && <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed">{model.confidence.notes.map((note, index) => <li key={index}>{note}</li>)}</ul>}
     </details>
   </div>
@@ -81,7 +78,7 @@ function Hero({ model, clientName, monthLabel, toolbar }: { model: DashboardMode
         <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-300">
           <span className="font-semibold">{monthLabel}</span>
           {model.host && <span className="break-all text-slate-400">{model.host}</span>}
-          <span className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${TONE[model.status.tone]}`}>{model.status.label}</span>
+          {model.status.tone !== 'warn' && <span className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${TONE[model.status.tone]}`}>{model.status.label}</span>}
         </p>
       </div>
       {toolbar && <div className="flex shrink-0 flex-wrap gap-2">{toolbar}</div>}
@@ -97,15 +94,9 @@ function Kpi({ label, value, hint, accent }: { label: string; value: string; hin
   </div>
 }
 
-function SetupNote({ children }: { children: ReactNode }) {
-  return <p className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-xs leading-relaxed text-slate-400">
-    <span aria-hidden className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-slate-500" />
-    <span><span className="font-semibold text-slate-300">Setup:</span> {children}</span>
-  </p>
-}
-
 function LeadPerformance({ model, clientId, period, leadInboxHref }: { model: DashboardModel; clientId: string | null; period: { from: string; to: string }; leadInboxHref: string | null }) {
   const leads = model.leads
+  if (leads.state !== 'available') return null
   return <section aria-label="Lead performance" className="min-w-0 rounded-[2rem] border border-white/10 bg-[#071311] p-4 sm:p-8">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
@@ -115,9 +106,7 @@ function LeadPerformance({ model, clientId, period, leadInboxHref }: { model: Da
       {leadInboxHref && leads.state === 'available' && !model.nextStep?.openLeadInbox && <Link to={leadInboxHref} className="rounded-xl border border-teal-300/40 px-4 py-2 text-sm font-bold text-teal-200 hover:bg-teal-300/10">Open Lead Inbox</Link>}
     </div>
 
-    {leads.state !== 'available'
-      ? <p className="mt-4 text-sm text-slate-400">{leads.note}</p>
-      : leads.total === 0
+    {leads.total === 0
         ? <p className="mt-4 text-sm text-slate-400">No website enquiries were received this month.</p>
         : <>
             <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -135,9 +124,9 @@ function LeadPerformance({ model, clientId, period, leadInboxHref }: { model: Da
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Lead quality</p>
                 <QualityBar good={leads.quality.good} poor={leads.quality.poor} unreviewed={leads.quality.unreviewed} />
-                <p className="mt-3 text-sm text-slate-300">
-                  {leads.qualificationRate === null ? 'Qualification rate not available yet.' : <>Qualification rate <span className="font-bold text-white">{pct(leads.qualificationRate)}</span> of {number(leads.total)}</>}
-                </p>
+                {leads.qualificationRate !== null && <p className="mt-3 text-sm text-slate-300">
+                  Qualification rate <span className="font-bold text-white">{pct(leads.qualificationRate)}</span> of {number(leads.total)}
+                </p>}
               </div>
             </div>
             <WebsiteLeadBreakdownCard clientId={clientId} from={period.from} to={period.to} />
@@ -162,13 +151,13 @@ function QualityBar({ good, poor, unreviewed }: { good: number; poor: number; un
   </div>
 }
 
-function RankedCard({ eyebrow, title, rows, unit, empty }: { eyebrow: string; title: string; rows: RankedRow[]; unit: string; empty: string }) {
+function RankedCard({ eyebrow, title, rows, unit }: { eyebrow: string; title: string; rows: RankedRow[]; unit: string }) {
+  if (!rows.length) return null
   const max = Math.max(0, ...rows.map((row) => row.value))
   return <div className="min-w-0 rounded-[2rem] border border-white/10 bg-white/[0.025] p-4 sm:p-6">
     <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-300">{eyebrow}</p>
     <h3 className="mt-2 text-lg font-black text-white">{title}</h3>
-    {rows.length
-      ? <ol className="mt-4 space-y-3 text-sm" aria-label={title}>
+    <ol className="mt-4 space-y-3 text-sm" aria-label={title}>
           {rows.slice(0, 8).map((row, index) => <li key={row.label}>
             <div className="flex items-baseline justify-between gap-4">
               <span className="min-w-0 break-words text-slate-200"><span className="mr-2 text-xs font-bold text-slate-500">{index + 1}</span>{row.label}</span>
@@ -177,6 +166,5 @@ function RankedCard({ eyebrow, title, rows, unit, empty }: { eyebrow: string; ti
             <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/5"><div className="h-full rounded-full bg-teal-400/80" style={{ width: `${max > 0 ? (row.value / max) * 100 : 0}%` }} /></div>
           </li>)}
         </ol>
-      : <p className="mt-3 text-sm text-slate-400">{empty}</p>}
   </div>
 }

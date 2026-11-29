@@ -32,10 +32,12 @@ test('the actual Edge handler denies broad staff inventory before calling the Bu
   let handler
   let requests = 0
   const coverageUrl = new URL('../supabase/functions/website-performance-report/coverage.ts', import.meta.url)
+  const trafficUrl = new URL('../supabase/functions/website-performance-report/recent-traffic.ts', import.meta.url)
   const edgeUrl = new URL('../supabase/functions/website-performance-report/index.ts', import.meta.url)
   const source = readFileSync(edgeUrl, 'utf8')
     .replace(/^import .*supabase-js@2'$/m, 'const createClient = globalThis.websiteCoverageFixture.createClient')
     .replace("'./coverage.ts'", JSON.stringify(coverageUrl.href))
+    .replace("'./recent-traffic.ts'", JSON.stringify(trafficUrl.href))
   const globals = {
     Deno: globalThis.Deno, fetch: globalThis.fetch,
   }
@@ -45,12 +47,18 @@ test('the actual Edge handler denies broad staff inventory before calling the Bu
   }
   globalThis.websiteCoverageFixture = { createClient: () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'fixture-user' } } }) },
-    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { role } }) }) }) }),
+    from: (table) => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: table === 'profiles' ? { role, client_id: client, is_active: true } : { active: true } }) }) }) }),
   }) }
   globalThis.fetch = async (url, options) => {
     requests += 1
-    assert.equal(String(url), 'https://builder.invalid/api/reporting/websites')
     assert.equal(options.redirect, 'error')
+    if (url.searchParams.get('view') === 'recent-traffic') {
+      assert.equal(url.pathname, '/api/reporting/websites/7')
+      assert.equal(url.searchParams.get('clientId'), client)
+      const { from, to } = Object.fromEntries(url.searchParams)
+      return Response.json({ version: 1, websiteId: 7, clientId: client, canonicalHost: 'example.test', from, to, coverageFrom: from, sourceReadAt: new Date().toISOString(), visitors: 0, pageviews: 0, privateRecord: 'internal' })
+    }
+    assert.equal(String(url), 'https://builder.invalid/api/reporting/websites')
     return Response.json(roster(site))
   }
   try {
@@ -66,6 +74,18 @@ test('the actual Edge handler denies broad staff inventory before calling the Bu
     assert.equal(response.status, 200)
     assert.equal((await response.json()).websites[0].clientId, client)
     assert.equal(requests, 1)
+    role = 'client'
+    const live = (data) => new Request('https://fixture.invalid', {
+      method: 'POST', headers: { authorization: 'Bearer fixture' }, body: JSON.stringify(data),
+    })
+    assert.equal((await handler(live({ action: 'coverage' }))).status, 403)
+    assert.equal((await handler(live({ action: 'recent_traffic', clientId: other }))).status, 400)
+    assert.equal(requests, 1)
+    const recent = await (await handler(live({ action: 'recent_traffic' }))).json()
+    assert.equal(recent.traffic.pageviews, 0)
+    assert.equal(recent.traffic.clientId, client)
+    assert.equal(recent.traffic.privateRecord, undefined)
+    assert.equal(requests, 2)
   } finally {
     globalThis.Deno = globals.Deno
     globalThis.fetch = globals.fetch

@@ -164,7 +164,7 @@ test('staff panel uses the shared dashboard, canonical leads and a read-only Lea
   assert.match(panel, /websitePerformanceDashboardModel\(/)
   assert.match(panel, /leadInboxHref=\{`\/admin\/website-leads\?client=\$\{clientId\}`\}/)
   assert.match(dashboard, /Open Lead Inbox/)
-  assert.match(dashboard, /Data confidence/)
+  assert.match(dashboard, /Measurement details/)
   assert.match(dashboard, /Next action/)
   // Staff route behind RequireStaff; preview is read-only and inert.
   assert.match(app, /<Route path="\/admin\/website-leads" element=\{<WebsiteLeadsPreviewPage \/>\} \/>/)

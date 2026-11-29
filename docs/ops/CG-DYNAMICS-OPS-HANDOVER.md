@@ -1,3 +1,9 @@
+## 29 November — Client Website Performance recent traffic (#405/#679)
+
+The actual client Website tab in the existing Performance experience reads a seven-day traffic view for qualified mapped sites when opened, and checks every 15 minutes while visible. The Edge Function selects the exact client from the active authenticated profile. It rejects caller-supplied selectors, verifies client activity and uses the existing one-to-one Builder mapping. The server exposes only host, dates and two verified traffic totals. A failed refresh preserves the last verified dated figures in the open tab. The approved monthly report stays separate and empty measurement cards are omitted. Staff can still review setup and confidence details in Performance.
+
+Test evidence includes direct Builder route tests, an Edge handler fixture with cross-client request rejection and real Chrome checks against mocked traffic for a refresh, a subsequent failure and a client switch at mobile and desktop widths. Real provider freshness and completeness are release acceptance items. The source is hosted only after the Builder endpoint, Edge Function and UI are approved together under the existing release controls. No new paid service, polling job or client data write was introduced.
+
 ## 29 November — Managed website coverage in Performance (#405/#679)
 
 Draft PR #1004 extends the existing Website Performance panel. Managers open Managed website coverage to see the Editor's Website records, including missing domains, identity conflicts and connections still needed. The Edge bridge verifies the Editor response against the existing exact Dynamics client map. The lookup remains read-only and manager-scoped. Traffic refresh shows the source read time and labels the sum of daily visitors. Canonical website enquiries and visitor actions remain separately sourced. An empty provider breakdown displays as unavailable.
