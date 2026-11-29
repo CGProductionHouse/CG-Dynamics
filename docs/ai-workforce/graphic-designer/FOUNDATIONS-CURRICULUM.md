@@ -116,6 +116,11 @@ poster roughs and a revised selection. The case study includes the phone-size
 comparison, source reading, trade-offs, and the actual edits made after critique.
 [One brief, three poster ideas](FOUNDATIONS-CONCEPT-STUDY.md)
 
+The selected concept was then laid out for square and landscape canvases. The
+exercise shows how line breaks, illustration scale and reading order change
+when the same idea has to work at a different aspect ratio.
+[One idea across three formats](FOUNDATIONS-FORMAT-STUDY.md)
+
 Verification in this run: actual R3 renders and live SVG text inspected; solid
 patch pixels/dimensions and stated unchanged outputs checked; existing output
 folder refusal exercised with prior study-record hash unchanged. Generator syntax,

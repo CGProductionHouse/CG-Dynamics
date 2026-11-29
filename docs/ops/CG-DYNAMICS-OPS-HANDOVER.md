@@ -1,3 +1,12 @@
+## 29 November — PICASSO format adaptation study
+
+Existing #948 / draft #956. The fictional workshop poster was recomposed at
+1080 × 1080 and 1440 × 810. Compared with the portrait at 360 px display
+width, the wide layout benefits from reflowed copy and still gives the
+smallest space to the diagram label. The study records the critique and
+the separate editable source files. R0 additional spend.
+[Applied format study](../ai-workforce/graphic-designer/FOUNDATIONS-FORMAT-STUDY.md)
+
 ## 29 November — applied PICASSO concept study
 
 Existing #948 / draft #956. The fictional foundations brief now has three

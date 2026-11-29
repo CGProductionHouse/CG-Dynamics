@@ -36,6 +36,12 @@ Keep the promise visible in each option and vary how the imagery supports it.
 Record why the selected route serves the brief and one remaining weakness.
 [Worked concept comparison](../../../docs/ai-workforce/graphic-designer/FOUNDATIONS-CONCEPT-STUDY.md)
 
+When adapting to a different aspect ratio, lay out the headline, illustration
+and action for that canvas and inspect the export at intended display size.
+Keep the illustration in proportion and adjust its framing and annotations
+where the smaller reading area calls for it.
+[Worked format comparison](../../../docs/ai-workforce/graphic-designer/FOUNDATIONS-FORMAT-STUDY.md)
+
 Use the current [efficiency/tool evidence](../../../docs/ai-workforce/graphic-designer/EFFICIENCY-RESEARCH-2026-11-29.md)
 before repeating old integration work. Native amendments are the default for an
 existing editable design, not full regeneration or routine desktop takeover.

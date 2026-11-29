@@ -16,11 +16,11 @@ const type = (id, x, y, lines, fontSize, fill, style = {}) => ({
   fontFamily: 'Arial', fontSize, fill, ...style,
 })
 
-function scene(id, title, layers) {
+function scene(id, title, layers, canvas = { width, height }) {
   return {
     schemaVersion: 1,
     document: { id, title, description: 'Studio exercise for a fictional cut-to-size panel workshop.' },
-    canvas: { width, height }, layers,
+    canvas, layers,
   }
 }
 
@@ -81,12 +81,8 @@ function memoRoute() {
   ])
 }
 
-function refinedRoute() {
-  const draft = practicalRoute()
-  draft.document.id = '04-odd-corner-refined'
-  const layers = new Map(draft.layers.map(layer => [layer.id, layer]))
-  const field = [
-    rect('diagram-field', 76, 465, 928, 635, ink),
+function refinedDiagram(layers) {
+  return [
     path('grid', 'M156 560H925M156 650H925M156 740H925M156 830H925M156 920H925M156 1010H925M206 518V1040M316 518V1040M426 518V1040M536 518V1040M646 518V1040M756 518V1040M866 518V1040',
       'none', { stroke: '#587669', strokeWidth: 2, opacity: .25 }),
     ...['corner-plan', 'panel-shadow', 'cut-panel', 'panel-grain'].map(id => layers.get(id)),
@@ -100,14 +96,67 @@ function refinedRoute() {
     type('diagram-note', 659, 867, ['INSIDE', 'CORNER'], 32, lime,
       { fontWeight: 'bold', lineHeight: 37, letterSpacing: 2 }),
   ]
+}
+
+function refinedRoute() {
+  const draft = practicalRoute()
+  draft.document.id = '04-odd-corner-refined'
+  const layers = new Map(draft.layers.map(layer => [layer.id, layer]))
   draft.layers = [
     layers.get('background'), layers.get('study-label'), layers.get('headline'),
     type('support', 76, 415, 'Panels cut to your measurements.', 47, ink),
-    ...field,
+    rect('diagram-field', 76, 465, 928, 635, ink),
+    ...refinedDiagram(layers),
     path('action-rule', 'M76 1172H1004', 'none', { stroke: '#9eaea2', strokeWidth: 2 }),
     type('action', 76, 1243, 'Bring a sketch with your dimensions.', 49, ink, { fontWeight: 'bold' }),
   ]
   return draft
+}
+
+// Keep the proof illustration in proportion. The surrounding field and text
+// are laid out separately for each format.
+function placedDiagram(x, y, scale, labelSize) {
+  const layers = new Map(practicalRoute().layers.map(layer => [layer.id, layer]))
+  const illustration = refinedDiagram(layers).map(layer => {
+    if (layer.id === 'grid') return { ...layer, opacity: .16 }
+    if (layer.id === 'diagram-note') {
+      return { ...layer, y: 882, fontSize: labelSize, lineHeight: labelSize + 6, letterSpacing: 1 }
+    }
+    return layer
+  })
+  return {
+    id: 'measurement-diagram', type: 'group',
+    transform: `translate(${x} ${y}) scale(${scale}) translate(-156 -518)`,
+    layers: illustration,
+  }
+}
+
+function squareRoute() {
+  return scene('05-odd-corner-square', 'Odd corner, square layout', [
+    rect('background', 0, 0, 1080, 1080, paper),
+    type('study-label', 76, 93, 'WORKSHOP STUDY', 30, ink, { fontWeight: 'bold', letterSpacing: 4 }),
+    type('headline', 72, 190, ['Start with the', 'odd corner.'], 99, ink,
+      { fontWeight: 'bold', lineHeight: 93, letterSpacing: -3 }),
+    type('support', 76, 343, 'Panels cut to your measurements.', 46, ink),
+    rect('diagram-field', 76, 392, 928, 499, ink),
+    placedDiagram(198, 411, .88, 43),
+    type('action', 76, 996, 'Bring a sketch with your dimensions.', 49, ink, { fontWeight: 'bold' }),
+  ], { width: 1080, height: 1080 })
+}
+
+function wideRoute() {
+  return scene('06-odd-corner-wide', 'Odd corner, wide layout', [
+    rect('background', 0, 0, 1440, 810, paper),
+    type('study-label', 76, 94, 'WORKSHOP STUDY', 32, ink, { fontWeight: 'bold', letterSpacing: 4 }),
+    type('headline', 72, 245, ['Start with the', 'odd corner.'], 93, ink,
+      { fontWeight: 'bold', lineHeight: 90, letterSpacing: -3 }),
+    type('support', 76, 437, ['Panels cut to', 'your measurements.'], 53, ink, { lineHeight: 60 }),
+    path('action-rule', 'M76 583H645', 'none', { stroke: '#9eaea2', strokeWidth: 2 }),
+    type('action', 76, 660, ['Bring a sketch', 'with your dimensions.'], 49, ink,
+      { fontWeight: 'bold', lineHeight: 55 }),
+    rect('diagram-field', 735, 0, 705, 810, ink),
+    placedDiagram(774, 195, .81, 49),
+  ], { width: 1440, height: 810 })
 }
 
 const output = process.argv[2]
@@ -115,8 +164,9 @@ if (!output) throw new Error('Supply a new local directory for the concept study
 const target = resolve(output)
 mkdirSync(target)
 const renderer = fileURLToPath(new URL('./poster-studio.mjs', import.meta.url))
-const drafts = process.argv.includes('--refined-only') ? [refinedRoute()]
-  : [practicalRoute(), gapRoute(), memoRoute(), refinedRoute()]
+const drafts = process.argv.includes('--format-study') ? [squareRoute(), wideRoute()]
+  : process.argv.includes('--refined-only') ? [refinedRoute()]
+    : [practicalRoute(), gapRoute(), memoRoute(), refinedRoute()]
 for (const draft of drafts) {
   const source = resolve(target, draft.document.id + '.scene.json')
   writeFileSync(source, JSON.stringify(draft, null, 2) + '\n', { flag: 'wx' })
