@@ -1,3 +1,11 @@
+## 29 November — PICASSO colour and value study
+
+Existing #948 / draft #956. The fictional workshop comparison changes only
+the accent on the corner pointer, dot and label. Inspect the colour and
+greyscale exports at 360 px and verify small text against its immediate
+backing. The learning is in the shared playbook and curriculum. R0 spend.
+[Applied colour study](../ai-workforce/graphic-designer/FOUNDATIONS-COLOUR-STUDY.md)
+
 ## 29 November — PICASSO typography and copy change study
 
 Existing #948 / draft #956. The square workshop exercise compares two type

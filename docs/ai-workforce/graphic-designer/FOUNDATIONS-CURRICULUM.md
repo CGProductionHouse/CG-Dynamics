@@ -125,6 +125,10 @@ The square version then served as a typography exercise. It compares two type
 treatments and shows how a longer headline and action affect the layout at
 phone width. [Typography under a copy change](FOUNDATIONS-TYPE-STUDY.md)
 
+The colour exercise isolates the diagram callout. It compares two warm
+accents on dark green and checks the same pair without hue at phone width.
+[A callout that holds up in greyscale](FOUNDATIONS-COLOUR-STUDY.md)
+
 Verification in this run: actual R3 renders and live SVG text inspected; solid
 patch pixels/dimensions and stated unchanged outputs checked; existing output
 folder refusal exercised with prior study-record hash unchanged. Generator syntax,

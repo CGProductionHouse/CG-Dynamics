@@ -187,6 +187,11 @@ the actual displayed scale. Sample the text's immediate background; a gradient o
 photo cannot be reduced to its average colour. Logo exceptions do not remove the
 need for a visible brand mark. Check actual small-screen rendering separately.
 
+Review small annotations in colour and greyscale at the intended display size.
+Check that the label and pointer still identify the subject together. If the
+accent moves, measure it against its new immediate backing.
+[Worked colour and value comparison](FOUNDATIONS-COLOUR-STUDY.md)
+
 ## 9. Make photography and depth believable
 
 Select for meaning, expression, focus, action and useful crop before retouching.

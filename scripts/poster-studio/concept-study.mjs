@@ -198,6 +198,19 @@ function longerCopyRoute(reflow) {
   return base
 }
 
+function colourRoute(id, title, accent) {
+  const base = squareRoute()
+  base.document.id = id
+  base.document.title = title
+  const diagram = base.layers.find(layer => layer.id === 'measurement-diagram')
+  diagram.layers = diagram.layers.map(layer => {
+    if (layer.id === 'notch-guide') return { ...layer, stroke: accent }
+    if (layer.id === 'inside-corner' || layer.id === 'diagram-note') return { ...layer, fill: accent }
+    return layer
+  })
+  return base
+}
+
 const output = process.argv[2]
 if (!output) throw new Error('Supply a new local directory for the concept study')
 const target = resolve(output)
@@ -208,6 +221,12 @@ if (process.argv.includes('--format-study')) drafts = [squareRoute(), wideRoute(
 if (process.argv.includes('--refined-only')) drafts = [refinedRoute()]
 if (process.argv.includes('--type-study')) {
   drafts = [squareRoute(), editorialTypeRoute(), longerCopyRoute(false), longerCopyRoute(true)]
+}
+if (process.argv.includes('--colour-study')) {
+  drafts = [
+    colourRoute('10-odd-corner-terracotta', 'Odd corner, terracotta callout', '#a85137'),
+    colourRoute('11-odd-corner-amber', 'Odd corner, light amber callout', '#f4bc72'),
+  ]
 }
 for (const draft of drafts) {
   const source = resolve(target, draft.document.id + '.scene.json')
