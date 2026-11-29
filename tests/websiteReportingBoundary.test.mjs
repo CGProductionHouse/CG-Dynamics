@@ -11,7 +11,7 @@ const clientReport = readFileSync(new URL('../src/pages/client/ClientReportView.
 test('website reporting is a server-only, exact-client bridge', () => {
   assert.match(edge, /Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info'/)
   assert.match(edge, /supabase\.auth\.getUser\(bearer\)/)
-  assert.match(edge, /\.from\('profiles'\).*\.select\('role'\)/)
+  assert.match(edge, /\.from\('profiles'\).*\.select\('role, client_id, is_active'\)/)
   assert.match(edge, /\.from\('clients'\).*\.eq\('id', input\.clientId\)/)
   assert.match(edge, /Object\.values\(mappings\).*\.length !== 1/)
   assert.match(edge, /report\.websiteId !== websiteId/)
@@ -44,10 +44,11 @@ test('website snapshots reuse the existing draft-review-publish path and stay ex
   assert.doesNotMatch(migration, /grant .*website_report_snapshots.*authenticated/i)
 })
 
-test('the client website tab renders only the published report snapshot', () => {
+test('the client website tab keeps the approved snapshot separate from authenticated recent traffic', () => {
   assert.match(clientReport, /PublishedWebsitePerformance report=\{report\.website_report \?\? null\}/)
-  assert.match(clientReport, /No approved website snapshot was published/)
-  assert.match(clientReport, /Nothing is being reported as zero|No figures are inferred or shown as zero/)
+  assert.match(clientReport, /<RecentWebsiteTraffic[^>]+>\{historical\}<\/RecentWebsiteTraffic>/)
+  assert.match(edge, /const clientId = profile\?\.client_id/)
+  assert.match(edge, /Object\.keys\(input\)\.length !== 1/)
 })
 
 test('an existing inclusive monthly row is linked by half-open start without rewriting its period', () => {

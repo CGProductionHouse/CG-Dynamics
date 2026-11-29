@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 
 export interface WebsiteReport {
@@ -30,12 +31,48 @@ export interface WebsitePerformanceResult {
   saved?: { reportId: string; snapshotId: string; revision: number }
 }
 
+export type WebsiteCoverageRow = {
+  websiteId: number
+  name: string
+  canonicalHost: string | null
+  state: 'inactive' | 'domain_required' | 'identity_conflict' | 'reporting_setup_required' | 'identity_ready' | 'dynamics_link_required'
+  clientId: string | null
+}
+
+export async function getWebsiteCoverage(): Promise<WebsiteCoverageRow[]> {
+  const { data, error } = await supabase.functions.invoke('website-performance-report', { body: { action: 'coverage' } })
+  if (error || data?.version !== 1 || !Array.isArray(data.websites)) throw new Error('Website coverage unavailable')
+  return data.websites
+}
+
+export type RecentWebsiteTraffic = {
+  clientId: string; canonicalHost: string; coverageFrom: string; to: string; sourceReadAt: string; visitors: number; pageviews: number
+  series: { date: string; visitors: number; pageviews: number }[]
+}
+
+export async function getRecentWebsiteTraffic(clientId: string): Promise<RecentWebsiteTraffic | 'access_denied' | null> {
+  const { data, error } = await supabase.functions.invoke('website-performance-report', { body: { action: 'recent_traffic' } })
+  if (error instanceof FunctionsHttpError && [401, 403].includes(error.context.status)) return 'access_denied'
+  const row = data?.traffic
+  if (error || row?.clientId !== clientId || typeof row.canonicalHost !== 'string' ||
+    typeof row.sourceReadAt !== 'string' || !Number.isFinite(Date.parse(row.sourceReadAt)) ||
+    typeof row.coverageFrom !== 'string' || !Number.isFinite(Date.parse(row.coverageFrom)) ||
+    typeof row.to !== 'string' || !Number.isFinite(Date.parse(row.to)) || row.coverageFrom >= row.to ||
+    !Number.isSafeInteger(row.visitors) || row.visitors < 0 || !Number.isSafeInteger(row.pageviews) || row.pageviews < 0 ||
+    !Array.isArray(row.series) || !row.series.length || row.series.length > 30 || !row.series.every((point: RecentWebsiteTraffic['series'][number]) =>
+      point && typeof point.date === 'string' && Number.isFinite(Date.parse(point.date)) &&
+      point.date >= row.coverageFrom && point.date < row.to && Number.isSafeInteger(point.visitors) && point.visitors >= 0 &&
+      Number.isSafeInteger(point.pageviews) && point.pageviews >= 0)) return null
+  return row as RecentWebsiteTraffic
+}
+
 async function invokeWebsitePerformance(clientId: string, from: string, to: string, action: 'preview' | 'save_draft') {
   const { data, error } = await supabase.functions.invoke('website-performance-report', { body: { clientId, from, to, action } })
   if (error || !data || typeof data !== 'object' || data.clientId !== clientId || typeof data.state !== 'string') {
     throw new Error('Website performance is unavailable for this client.')
   }
-  if (data.report && (data.report.version !== 1 || data.report.identity?.dynamicsClientId !== clientId)) {
+  if (data.report && (data.report.version !== 1 || data.report.identity?.dynamicsClientId !== clientId ||
+    data.report.identity?.environment !== 'production' || data.report.period?.from !== from || data.report.period?.to !== to)) {
     throw new Error('Website reporting identity mismatch.')
   }
   return data as WebsitePerformanceResult
