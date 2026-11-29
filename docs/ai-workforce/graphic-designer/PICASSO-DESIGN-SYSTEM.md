@@ -89,6 +89,12 @@ as evidence for a real client. Its fields are validated by
 - Photo authority, current claims/contacts, approved artwork and feedback locators.
 - Pack revision, named reviewer, review time/due date and source hash.
 
+Verify the client and scope on each cited page, including brief and asset pages
+inside a correctly named Canva design. Keep co-brand variants, internal
+templates and campaign boards tied to their placement. Exclude brief text or
+assets belonging to a different client. Preserve the page locator and reason in
+the audit. Use a verified source for that field before reviewing the pack.
+
 Piek Group/Engen/Sasol/Get Together, for example, require distinct scopes. A parent
 using a subsidiary photo needs a reviewed source-scope permission in the existing
 creative ledger; that does not permit using the subsidiary's kit as the parent's.

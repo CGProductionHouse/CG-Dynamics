@@ -154,3 +154,29 @@ Canva pages and queue captures carry distinct evidence of use.
 
 The notes are working input for the future staff review. No brand packs were
 activated and no design or publication state changed during this pass.
+
+## Extended artwork and brand-source review across the roster
+
+The private `client-brand-artwork-review.csv` covers the same 63 canonical
+client names as the source audit. It adds 53 exact or candidate Canva sources
+with page-level visual notes and receipts, references the seven earlier pilot
+reviews and existing company guide, and records two unresolved scopes. No
+isolated Agri-Secure artwork was verified. Human Auto remains under its
+separate inquiry gate. All 209 retained previews match their recorded SHA-256.
+
+The separate private `extended-visual-review/documented-brand-rules.md` records
+explicit type, colour and mark evidence from the Braize and JFJ direction
+documents and from Mimosa Mall's 5K campaign. Keep event logo and campaign
+colour roles separate from the parent identity. Treat proposal alternatives
+and observed typography as source evidence until a reviewer verifies adoption,
+rights, scope and use. The native CASE manual is still inaccessible.
+
+Two unrelated brief pages were verified within named client designs. Both
+contain a different client's business brief. Use page-level source scopes and
+exclude the mismatched pages. Distinct local and partner lockups also remain
+separate for CASE, Supa Quick, Toyota and the Student Village/Block pair.
+Standalone anchors, draft dividers and feed-look boards do not establish
+publication or clearance.
+
+The structured Brand Pack workflow remains a separate rollout. No profiles or
+campaign artifacts were edited, and no client work was published or scheduled.

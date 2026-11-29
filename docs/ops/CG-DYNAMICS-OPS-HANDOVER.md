@@ -1,3 +1,13 @@
+## 29 November — extended PICASSO artwork review
+
+Same #948 / draft #956. Private artwork review covers the full 63-client roster.
+Added 53 page-level Canva source reviews and 209 checked preview hashes. Carried
+seven pilot reviews and the company guide forward. Agri-Secure is still
+unresolved and Human Auto retains its existing gate. Flagged two foreign briefs
+inside correctly named client files and added a shared page-level source check.
+Source observations did not activate packs, edit artwork or publish content.
+[Review summary](../ai-workforce/graphic-designer/BRAND-INTAKE-2026-11-29.md#extended-artwork-and-brand-source-review-across-the-roster)
+
 ## 29 November — PICASSO pilot brand artwork review
 
 Same #948 / draft #956. Seven pilot clients now have evidence-linked working
