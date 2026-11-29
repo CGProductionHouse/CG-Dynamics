@@ -1,3 +1,12 @@
+## 29 November — PICASSO typography and copy change study
+
+Existing #948 / draft #956. The square workshop exercise compares two type
+treatments of the same message and two layouts of the same longer copy.
+Reflowing the action and reducing the diagram field preserves a larger
+headline and action at 360 px preview width. The study records the type
+decision, trade-off and reference material. R0 additional spend.
+[Applied typography study](../ai-workforce/graphic-designer/FOUNDATIONS-TYPE-STUDY.md)
+
 ## 29 November — PICASSO format adaptation study
 
 Existing #948 / draft #956. The fictional workshop poster was recomposed at

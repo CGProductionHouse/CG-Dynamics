@@ -42,6 +42,12 @@ Keep the illustration in proportion and adjust its framing and annotations
 where the smaller reading area calls for it.
 [Worked format comparison](../../../docs/ai-workforce/graphic-designer/FOUNDATIONS-FORMAT-STUDY.md)
 
+When revised copy outgrows the original text area, try breaks at phrase
+boundaries and reallocate space around the text. Compare the longer wording
+at its intended display width and check that the action and supporting image
+still carry their parts of the message.
+[Worked typography comparison](../../../docs/ai-workforce/graphic-designer/FOUNDATIONS-TYPE-STUDY.md)
+
 Use the current [efficiency/tool evidence](../../../docs/ai-workforce/graphic-designer/EFFICIENCY-RESEARCH-2026-11-29.md)
 before repeating old integration work. Native amendments are the default for an
 existing editable design, not full regeneration or routine desktop takeover.

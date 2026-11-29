@@ -159,14 +159,56 @@ function wideRoute() {
   ], { width: 1440, height: 810 })
 }
 
+function editorialTypeRoute() {
+  const base = squareRoute()
+  base.document.id = '07-odd-corner-editorial'
+  base.document.title = 'Odd corner, editorial typography'
+  base.layers = base.layers.map(layer => {
+    if (layer.id === 'headline') {
+      return { ...layer, y: 192, fontFamily: 'Georgia', fontSize: 92,
+        fontWeight: 'normal', lineHeight: 95, letterSpacing: -2 }
+    }
+    if (layer.id === 'action') return { ...layer, fontSize: 45 }
+    return layer
+  })
+  return base
+}
+
+function longerCopyRoute(reflow) {
+  const base = squareRoute()
+  const headline = ['For the corner that', 'never quite fits.']
+  const action = ['Bring a sketch with the width,', 'depth and inside-corner dimensions.']
+  base.document.id = reflow ? '09-odd-corner-reflow' : '08-odd-corner-shrink'
+  base.document.title = reflow ? 'Odd corner, longer copy with reflow' : 'Odd corner, longer copy scaled to one line'
+  base.layers = base.layers.map(layer => {
+    if (layer.id === 'headline') {
+      return reflow
+        ? { ...layer, lines: headline, y: 183, fontSize: 89, lineHeight: 89, letterSpacing: -2 }
+        : { ...layer, lines: [headline.join(' ')], y: 226, fontSize: 50, letterSpacing: -1 }
+    }
+    if (layer.id === 'action') {
+      return reflow
+        ? { ...layer, lines: action, y: 935, fontSize: 45, lineHeight: 52 }
+        : { ...layer, lines: [action.join(' ')], fontSize: 28 }
+    }
+    if (reflow && layer.id === 'diagram-field') return { ...layer, height: 458 }
+    if (reflow && layer.id === 'measurement-diagram') return placedDiagram(230, 410, .8, 43)
+    return layer
+  })
+  return base
+}
+
 const output = process.argv[2]
 if (!output) throw new Error('Supply a new local directory for the concept study')
 const target = resolve(output)
 mkdirSync(target)
 const renderer = fileURLToPath(new URL('./poster-studio.mjs', import.meta.url))
-const drafts = process.argv.includes('--format-study') ? [squareRoute(), wideRoute()]
-  : process.argv.includes('--refined-only') ? [refinedRoute()]
-    : [practicalRoute(), gapRoute(), memoRoute(), refinedRoute()]
+let drafts = [practicalRoute(), gapRoute(), memoRoute(), refinedRoute()]
+if (process.argv.includes('--format-study')) drafts = [squareRoute(), wideRoute()]
+if (process.argv.includes('--refined-only')) drafts = [refinedRoute()]
+if (process.argv.includes('--type-study')) {
+  drafts = [squareRoute(), editorialTypeRoute(), longerCopyRoute(false), longerCopyRoute(true)]
+}
 for (const draft of drafts) {
   const source = resolve(target, draft.document.id + '.scene.json')
   writeFileSync(source, JSON.stringify(draft, null, 2) + '\n', { flag: 'wx' })

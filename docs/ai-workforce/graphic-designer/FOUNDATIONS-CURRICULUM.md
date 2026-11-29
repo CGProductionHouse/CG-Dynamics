@@ -121,6 +121,10 @@ exercise shows how line breaks, illustration scale and reading order change
 when the same idea has to work at a different aspect ratio.
 [One idea across three formats](FOUNDATIONS-FORMAT-STUDY.md)
 
+The square version then served as a typography exercise. It compares two type
+treatments and shows how a longer headline and action affect the layout at
+phone width. [Typography under a copy change](FOUNDATIONS-TYPE-STUDY.md)
+
 Verification in this run: actual R3 renders and live SVG text inspected; solid
 patch pixels/dimensions and stated unchanged outputs checked; existing output
 folder refusal exercised with prior study-record hash unchanged. Generator syntax,
