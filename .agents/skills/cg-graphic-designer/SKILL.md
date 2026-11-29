@@ -48,6 +48,12 @@ at its intended display width and check that the action and supporting image
 still carry their parts of the message.
 [Worked typography comparison](../../../docs/ai-workforce/graphic-designer/FOUNDATIONS-TYPE-STUDY.md)
 
+When developing a campaign, identify which identity anchors need to recur
+and what each piece must help its reader do. Review the exports side by side
+at delivery size. Critique recognition and hierarchy before repeating a
+composition across pieces.
+[Professional examples and worked campaign](../../../docs/ai-workforce/graphic-designer/FOUNDATIONS-IDENTITY-STUDY.md)
+
 Use the current [efficiency/tool evidence](../../../docs/ai-workforce/graphic-designer/EFFICIENCY-RESEARCH-2026-11-29.md)
 before repeating old integration work. Native amendments are the default for an
 existing editable design, not full regeneration or routine desktop takeover.

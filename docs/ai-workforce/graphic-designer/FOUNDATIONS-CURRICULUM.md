@@ -129,6 +129,11 @@ The colour exercise isolates the diagram callout. It compares two warm
 accents on dark green and checks the same pair without hue at phone width.
 [A callout that holds up in greyscale](FOUNDATIONS-COLOUR-STUDY.md)
 
+A new fictional mending brief applies Paula Scher's sample lesson, real
+identity work from Pentagram and Gretel, and the GOV.UK type-scale tutorial.
+The invitation and companion card keep recurring identity anchors while their
+composition changes with the reader's task. [Professional reference study](FOUNDATIONS-IDENTITY-STUDY.md)
+
 Verification in this run: actual R3 renders and live SVG text inspected; solid
 patch pixels/dimensions and stated unchanged outputs checked; existing output
 folder refusal exercised with prior study-record hash unchanged. Generator syntax,

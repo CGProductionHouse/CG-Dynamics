@@ -1,3 +1,12 @@
+## 29 November — PICASSO professional identity study
+
+Existing #948 / draft #956. Studied Paula Scher's public lesson, selected
+Pentagram and Gretel work and the GOV.UK type scale. The fictional mending
+invitation and companion bring-list are rendered and revised in a private
+practice folder. The shared skill records how to review recognition and
+distinct reading jobs across campaign pieces. R0 incremental spend.
+[Identity study](../ai-workforce/graphic-designer/FOUNDATIONS-IDENTITY-STUDY.md)
+
 ## 29 November — PICASSO colour and value study
 
 Existing #948 / draft #956. The fictional workshop comparison changes only
