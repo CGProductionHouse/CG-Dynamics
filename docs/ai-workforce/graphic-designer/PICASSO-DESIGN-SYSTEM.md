@@ -69,6 +69,11 @@ brand profile; the familiar profile/rule editor remains available to video staff
 No profile is silently created or backfilled. Save uses the loaded profile's
 `updated_at` fence; reload/reconcile if another editor changes it.
 
+Use the [client brand intake and rollout](BRAND-INTAKE-2026-11-29.md) for the
+current live coverage, source hierarchy and first-profile setup. On a successful
+base-profile save, the PICASSO panel reloads its separate pack read. Import and
+save the pack explicitly against that fresh revision.
+
 Use `design-brand-pack.example.json` only as a **synthetic draft structure**, never
 as evidence for a real client. Its fields are validated by
 `validateDesignBrandPack`. Each scope separately records:

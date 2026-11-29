@@ -14,6 +14,7 @@ export default function PicassoDesignSystemPanel() {
   const manager = isManagerRole(profile?.role)
   const [clients, setClients] = useState<ClientOption[]>([])
   const [clientId, setClientId] = useState('')
+  const [profileReceipt, setProfileReceipt] = useState<{ clientId: string; updatedAt: string } | null>(null)
   const [format, setFormat] = useState<DesignFormat>('still_poster')
   const [error, setError] = useState('')
   useEffect(() => {
@@ -30,8 +31,13 @@ export default function PicassoDesignSystemPanel() {
         <label className="text-sm text-white/70">Format<br /><select aria-label="Format" className={INPUT} value={format} onChange={e => setFormat(e.target.value as DesignFormat)}>{DESIGN_FORMATS.map(f => <option key={f} value={f}>{f.replaceAll('_',' ')}</option>)}</select></label>
       </div>
       {error && <p role="alert" className="text-sm text-amber-200">{error}</p>}
-      {clientId && <ClientPack key={clientId} clientId={clientId} manager={manager} />}
-      {clientId && <ClientBrandPanel key={`profile-${clientId}`} clientId={clientId} clientName={clients.find(c => c.id === clientId)?.name ?? 'Selected client'} />}
+      {clientId && <ClientPack key={`${clientId}:${profileReceipt?.clientId === clientId ? profileReceipt.updatedAt : ''}`} clientId={clientId} manager={manager} />}
+      {clientId && <ClientBrandPanel
+        key={`profile-${clientId}`}
+        clientId={clientId}
+        clientName={clients.find(c => c.id === clientId)?.name ?? 'Selected client'}
+        onProfileSaved={saved => setProfileReceipt({ clientId: saved.client_id, updatedAt: saved.updated_at })}
+      />}
       <p className="text-xs text-white/45">Standard v{PICASSO_VERSION} · Every applicable item needs a result, reason and evidence for the exact current artwork, caption, pack and rules. These are standards, not pre-ticked approvals.</p>
       <ol className="grid gap-3 lg:grid-cols-2">{PICASSO_CHECKS.map(check => {
         const applies = applicableCheck(check, { format, hasAudio: format !== 'still_poster', isPrint: false, stage: 'internal_review' } as Parameters<typeof applicableCheck>[1])
@@ -58,7 +64,10 @@ function ClientPack({ clientId, manager }: { clientId: string; manager: boolean 
     void getDesignBrandPack(clientId).then(result => {
       if (!active) return
       setPack(result.pack); setUpdatedAt(result.updatedAt)
-      setMessage(result.error ?? (result.pack ? '' : 'No structured Brand Pack yet. Discovery notes alone do not clear production.'))
+      const setupMessage = result.updatedAt
+        ? 'No structured Brand Pack yet. Discovery notes alone do not clear production.'
+        : 'No brand profile yet. A manager can create the exact-client profile in Brand rules below.'
+      setMessage(result.error ?? (result.pack ? '' : setupMessage))
       setScopeKey('')
     }).catch(() => { if (active) setMessage('Brand Pack could not be verified. Production remains on hold.') })
     return () => { active = false }

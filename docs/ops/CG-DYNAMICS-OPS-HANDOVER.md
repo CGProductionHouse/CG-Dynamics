@@ -1,3 +1,13 @@
+## 29 November — client brand intake and first-profile handoff
+
+Existing #948 / draft #956. Live read found 63 active clients, 52 ready guides,
+one populated staff profile and no structured pack column. Signed-in live
+Content operations and selected company video do not expose the new editors.
+Canva discovery covered 88 kits. Private roster and eight pilot intake notes
+are retained on the workstation. Local PICASSO profile creation now refreshes
+pack import against the saved revision. No production writes, migrations,
+hosting changes or client publication. [Intake and exact rollout gaps](../ai-workforce/graphic-designer/BRAND-INTAKE-2026-11-29.md)
+
 ## 29 November — PICASSO professional identity study
 
 Existing #948 / draft #956. Studied Paula Scher's public lesson, selected

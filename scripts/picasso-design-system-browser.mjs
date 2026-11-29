@@ -19,10 +19,31 @@ const fixture={name:'picasso-local-ui-fixture',enforce:'pre',
     const path=moduleId.replaceAll('\\','/')
     if(path.endsWith('/contexts/AuthContext.tsx'))return `export function useAuth(){return {profile:{role:new URLSearchParams(location.search).get('role')??'manager'}}}`
     if(path.endsWith('/lib/commandCentre.ts'))return `export async function listActiveClients(){return {data:[{id:'${id}',name:'Synthetic Client'}],error:null}}`
-    if(path.endsWith('/lib/db/designBrandPack.ts'))return `export async function getDesignBrandPack(){return window.picassoFixture.missing?{pack:null,error:'Structured Brand Packs are not available on this database yet.'}:{pack:structuredClone(window.picassoFixture.pack),updatedAt:'fixture-version',error:null}};export async function saveDesignBrandPack(clientId,pack,expected){if(window.picassoFixture.conflict)return {error:'Profile changed. Reload and reconcile before saving.'};window.picassoFixture.saves.push({clientId,pack,expected});window.picassoFixture.pack=structuredClone(pack);return {error:null}}`
-    if(path.endsWith('/lib/db/clientBrand.ts'))return `export async function getBrandProfile(){return {data:null,error:null,tableMissing:false}};export async function listActiveBrandRules(){return {data:[],error:null,tableMissing:false}};export async function addBrandRule(){return {error:null}};export async function retireBrandRule(){return {error:null}};export async function saveBrandProfile(){return {data:null,error:'Fixture does not save legacy profiles'}}`
+    if(path.endsWith('/lib/db/designBrandPack.ts'))return `
+      export async function getDesignBrandPack(){
+        const fixture=window.picassoFixture
+        if(fixture.missing) return {pack:null,error:'Structured Brand Packs are not available on this database yet.'}
+        return {pack:structuredClone(fixture.pack),updatedAt:fixture.brandProfile?.updated_at,error:null}
+      }
+      export async function saveDesignBrandPack(clientId,pack,expected){
+        const fixture=window.picassoFixture
+        if(fixture.conflict || expected!==fixture.brandProfile?.updated_at) return {error:'Profile changed. Reload and reconcile before saving.'}
+        fixture.saves.push({clientId,pack,expected})
+        fixture.pack=structuredClone(pack)
+        return {error:null}
+      }`
+    if(path.endsWith('/lib/db/clientBrand.ts'))return `
+      export async function getBrandProfile(){return {data:window.picassoFixture.brandProfile,error:null,tableMissing:false}}
+      export async function listActiveBrandRules(){return {data:[],error:null,tableMissing:false}}
+      export async function addBrandRule(){return {error:null}}
+      export async function retireBrandRule(){return {error:null}}
+      export async function saveBrandProfile(clientId,patch){
+        const data={...patch,client_id:clientId,updated_at:'new-profile-version'}
+        window.picassoFixture.brandProfile=data
+        return {data,error:null,tableMissing:false}
+      }`
   },
-  load(id){if(id==='\0virtual:picasso-fixture')return `import React from 'react';import {createRoot} from 'react-dom/client';import Panel from '/src/components/content/PicassoDesignSystemPanel.tsx';import '/src/index.css';window.picassoFixture={pack:${JSON.stringify(pack)},saves:[],missing:new URLSearchParams(location.search).has('missing'),conflict:false};createRoot(document.getElementById('root')).render(React.createElement('main',{className:'mx-auto max-w-6xl p-4'},React.createElement('p',null,'SYNTHETIC LOCAL UI TEST — no live client data'),React.createElement(Panel)));`},
+  load(moduleId){if(moduleId==='\0virtual:picasso-fixture')return `import React from 'react';import {createRoot} from 'react-dom/client';import Panel from '/src/components/content/PicassoDesignSystemPanel.tsx';import '/src/index.css';const query=new URLSearchParams(location.search);const blank=query.has('blank');window.picassoFixture={pack:blank?null:${JSON.stringify(pack)},brandProfile:blank?null:{client_id:'${id}',updated_at:'fixture-version',colours:[],fonts:[]},saves:[],missing:query.has('missing'),conflict:false};createRoot(document.getElementById('root')).render(React.createElement('main',{className:'mx-auto max-w-6xl p-4'},React.createElement('p',null,'SYNTHETIC LOCAL UI TEST — no live client data'),React.createElement(Panel)));`},
   configureServer(server){server.middlewares.use((req,res,next)=>{if(!req.url.startsWith('/__picasso'))return next();res.setHeader('Content-Type','text/html');res.end('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="background:#060d0c"><div id="root"></div><script type="module" src="/@id/virtual:picasso-fixture"></script></body></html>')})},
 }
 const server=await createServer({configFile:false,plugins:[fixture,react()],cacheDir:join(tmpdir(),'cg-picasso-ui-fixture-cache'),optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-dev-runtime']},server:{host:'127.0.0.1',port:0,hmr:false}})
@@ -61,6 +82,20 @@ try{
     await page.getByText('Revision fixture-1',{exact:false}).waitFor();assert.equal(await page.getByLabel('Import Brand Pack JSON').count(),0,'Staff cannot import profile changes')
     await page.goto(`${origin}/__picasso?missing`);await page.getByText('PICASSO · Design standards and Brand Packs',{exact:true}).click();await page.getByLabel('Client',{exact:true}).selectOption(id)
     await page.getByText('Structured Brand Packs are not available on this database yet.',{exact:true}).waitFor();assert.equal(await page.getByLabel('Import Brand Pack JSON').count(),0)
-    assert.deepEqual(errors,[]);await page.close();console.log(`PASS ${width}px: actual panel, exact scope, motion, explicit manager save, conflict hold, staff read-only, missing-schema hold, no overflow/network`)
+    await page.goto(`${origin}/__picasso?blank`)
+    await page.getByText('PICASSO · Design standards and Brand Packs',{exact:true}).click()
+    await page.getByLabel('Client',{exact:true}).selectOption(id)
+    await page.getByText('No brand profile yet. A manager can create the exact-client profile in Brand rules below.',{exact:true}).waitFor()
+    assert.equal(await page.getByLabel('Import Brand Pack JSON').count(),0)
+    await page.getByRole('button',{name:'Add brand profile'}).click()
+    await page.getByLabel('Voice',{exact:true}).fill('Synthetic first profile')
+    await page.getByRole('button',{name:'Save profile',exact:true}).click()
+    await page.getByLabel('Import Brand Pack JSON').waitFor()
+    assert.equal(await page.evaluate(()=>window.picassoFixture.saves.length),0,'Creating a profile does not save a pack')
+    await page.getByLabel('Import Brand Pack JSON').setInputFiles({name:'fixture-pack.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(replacement))})
+    await page.getByRole('button',{name:'Save Brand Pack revision fixture-2'}).click()
+    await page.getByText('Revision fixture-2',{exact:false}).waitFor()
+    assert.equal(await page.evaluate(()=>window.picassoFixture.saves[0].expected),'new-profile-version')
+    assert.deepEqual(errors,[]);await page.close();console.log(`PASS ${width}px: actual panel, exact scope, motion, explicit manager save, first profile handoff, conflict hold, staff read-only, missing-schema hold, no overflow/network`)
   }
 }finally{await browser?.close();await server.close()}
