@@ -17,6 +17,20 @@ colours, forms, fonts and preferences remain in that client's pack/rules.
 
 Produce professional, individually art-directed work from exact client evidence. A technically valid render is not creative approval.
 
+For concept and craft decisions, use the shared [graphic design foundations playbook](../../../docs/ai-workforce/graphic-designer/FOUNDATIONS-PLAYBOOK.md)
+and [curriculum/source record](../../../docs/ai-workforce/graphic-designer/FOUNDATIONS-CURRICULUM.md).
+Start with audience/proposition/proof and divergent rough ideas, then deliberately
+choose hierarchy, grid/alignment, type rhythm, palette roles, source/crop and
+meaningful depth. Explain the image–headline relationship and how this composition
+differs from its neighbours. Grids, thirds, phi and60/30/10 are optional tools,
+not automatic quality rules. Body-text typography guidance is not a social-headline
+preset. Colour harmony does not establish readable luminance contrast. Keep
+client-specific style scoped; no global white/dark background or effects mandate.
+Critique observations, propose precise changes, inspect and revise the real
+render. Record the strongest remaining criticism, not just favourable self-scores.
+The original local foundation lab supports practice without client assets; it is
+not a set of production templates, a degree or human creative approval.
+
 Use the current [efficiency/tool evidence](../../../docs/ai-workforce/graphic-designer/EFFICIENCY-RESEARCH-2026-11-29.md)
 before repeating old integration work. Native amendments are the default for an
 existing editable design, not full regeneration or routine desktop takeover.

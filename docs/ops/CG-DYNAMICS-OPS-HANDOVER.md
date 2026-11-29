@@ -1,3 +1,25 @@
+## 29 November — owner-requested graphic design curriculum and original practice
+
+Same #948/draft#956 lane. Added FOUNDATIONS-PLAYBOOK.md and curriculum/source
+record, linked from official PICASSO standard and shared skill. Covers concepts,
+headlines, perception, grids/proportion, typography, colour, source/lighting/depth,
+identity/history/culture, motion/production and critique; existing27checks remain
+authority.11book references verified; only documented public chapters/selected
+author/publisher samples read, no whole-library or mastery claim/purchase.
+
+Original foundations-lab.mjs reuses local renderer,4synthetic1600x1000 editable
+JSON/SVG/PNG studies plus overview. Actual visual review caught side-rail type
+overflow (R2 repair) and detached shadow (R3 repair). Current R3 inspected; first
+three plates' decoded pixels equal R2, identical-grey colour pixels verified.
+Private book samples/previews/outputs remain outsideGit. No client/Canva/WhatsApp
+mutation, new app/dependency/hosting/spend, production deployment/data or Nolan
+change. Reading/exercise/machine-check/human approval distinctions retained.
+Actual output-folder refusal/hash preservation, generator syntax/diff and fresh
+TypeScript/Vite7.3.6 local build pass; existing Browserslist/chunk warnings remain.
+Next: apply concept alternatives and critique to the next authorised real brief;
+keep existing brand/source/runtime/approval and order gates. Control Centre exact
+target remains ungrounded; no guessed write.
+
 ## 29 November — PICASSO native amendment preservation and current tool research
 
 Same #948/draft#956 ownership, no new lane/agent/app. Current37-tool Canva surface

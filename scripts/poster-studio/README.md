@@ -155,6 +155,22 @@ For uncropped logos, cutouts and graphic overlays, also declare `sourceDimension
 
 The actual shared CLI generated the 1,462,279-byte Sasol night candidate, imported with three live text records and separate photo/logo assets, then transferred into the official file with all non-target records unchanged. See the Piek production evidence. Browser/connector export and sender permissions are not bypassed by this local packager.
 
+## Original foundation exercises
+
+```powershell
+node scripts/poster-studio/foundations-lab.mjs <new-private-study-directory>
+```
+
+This creates four original1600×1000 teaching boards, editable JSON/SVG/PNG outputs,
+an overview and a study record using the existing renderer. No client assets,
+Canva template extraction, paid generation, embedded font file or new dependency.
+The output folder must not exist; prior studies are preserved. The small contrast
+calculation describes declared solid sRGB pairs and checks the1:1/21:1 reference
+cases; it does not certify a photo background or whole-design accessibility.
+The low-contrast example is intentionally bad. The studies demonstrate principles,
+not client-ready posters, attention/conversion outcomes or a new production editor.
+Read the official foundations playbook and actual critique record before reuse.
+
 ## Privacy and provenance
 
 Before another delivery attempt, run the read-only guard on the private current

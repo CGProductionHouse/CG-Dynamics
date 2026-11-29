@@ -6,6 +6,13 @@ This is the common craft and evidence standard for still posters, animated poste
 and video graphics. It does not replace Nolan's editing pipeline or Picasso's
 private photography engine. It does not prescribe one visual style for every client.
 
+The [foundations playbook](FOUNDATIONS-PLAYBOOK.md) and
+[curriculum/reading record](FOUNDATIONS-CURRICULUM.md) explain the design reasoning
+behind the craft checks: audience, concepts, hierarchy, typography, colour,
+composition, visual rhetoric and critique. They support this existing27-check
+contract; they do not add a second approval system or override client branding.
+Book listings, reading, exercises, machine tests and human approval are distinct.
+
 ## Start here on every job
 
 1. Resolve the exact client and **explicit brand scope** in Dynamics. Read current

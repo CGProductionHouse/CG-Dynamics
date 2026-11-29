@@ -1,5 +1,12 @@
 # Graphic designer production queue
 
+**29November design-school work:** shared foundations playbook/curriculum now
+support the existing PICASSO checks. Four original teaching studies rendered,
+critiqued and revised to inspected R3; no client artwork change/send or schedule
+mutation. Source register distinguishes actual selected reading from book listings.
+This is ongoing practice, not a claim of mastery or human approval. See
+FOUNDATIONS-CURRICULUM.md for sources, evidence, limitations and next exercises.
+
 **29November system development:** current Canva interface audited; temporary
 native single-word amendment passed exact-field preservation across4pages/
 35elements, then cancelled and saved baseline verified restored.30focused tests
