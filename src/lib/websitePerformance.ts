@@ -46,6 +46,7 @@ export async function getWebsiteCoverage(): Promise<WebsiteCoverageRow[]> {
 
 export type RecentWebsiteTraffic = {
   clientId: string; canonicalHost: string; coverageFrom: string; to: string; sourceReadAt: string; visitors: number; pageviews: number
+  series: { date: string; visitors: number; pageviews: number }[]
 }
 
 export async function getRecentWebsiteTraffic(clientId: string): Promise<RecentWebsiteTraffic | null> {
@@ -55,7 +56,11 @@ export async function getRecentWebsiteTraffic(clientId: string): Promise<RecentW
     typeof row.sourceReadAt !== 'string' || !Number.isFinite(Date.parse(row.sourceReadAt)) ||
     typeof row.coverageFrom !== 'string' || !Number.isFinite(Date.parse(row.coverageFrom)) ||
     typeof row.to !== 'string' || !Number.isFinite(Date.parse(row.to)) || row.coverageFrom >= row.to ||
-    !Number.isSafeInteger(row.visitors) || row.visitors < 0 || !Number.isSafeInteger(row.pageviews) || row.pageviews < 0) return null
+    !Number.isSafeInteger(row.visitors) || row.visitors < 0 || !Number.isSafeInteger(row.pageviews) || row.pageviews < 0 ||
+    !Array.isArray(row.series) || !row.series.length || row.series.length > 30 || !row.series.every((point: RecentWebsiteTraffic['series'][number]) =>
+      point && typeof point.date === 'string' && Number.isFinite(Date.parse(point.date)) &&
+      point.date >= row.coverageFrom && point.date < row.to && Number.isSafeInteger(point.visitors) && point.visitors >= 0 &&
+      Number.isSafeInteger(point.pageviews) && point.pageviews >= 0)) return null
   return row as RecentWebsiteTraffic
 }
 

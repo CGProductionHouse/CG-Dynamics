@@ -56,7 +56,8 @@ test('the actual Edge handler denies broad staff inventory before calling the Bu
       assert.equal(url.pathname, '/api/reporting/websites/7')
       assert.equal(url.searchParams.get('clientId'), client)
       const { from, to } = Object.fromEntries(url.searchParams)
-      return Response.json({ version: 1, websiteId: 7, clientId: client, canonicalHost: 'example.test', from, to, coverageFrom: from, sourceReadAt: new Date().toISOString(), visitors: 0, pageviews: 0, privateRecord: 'internal' })
+      assert.equal(Date.parse(to) - Date.parse(from), 30 * 86_400_000)
+      return Response.json({ version: 1, websiteId: 7, clientId: client, canonicalHost: 'example.test', from, to, coverageFrom: from, sourceReadAt: new Date().toISOString(), visitors: 0, pageviews: 0, privateRecord: 'internal', series: [{ date: from, visitors: 0, pageviews: 0, privateRecord: 'internal' }] })
     }
     assert.equal(String(url), 'https://builder.invalid/api/reporting/websites')
     return Response.json(roster(site))
@@ -85,6 +86,7 @@ test('the actual Edge handler denies broad staff inventory before calling the Bu
     assert.equal(recent.traffic.pageviews, 0)
     assert.equal(recent.traffic.clientId, client)
     assert.equal(recent.traffic.privateRecord, undefined)
+    assert.deepEqual(recent.traffic.series, [{ date: recent.traffic.coverageFrom, visitors: 0, pageviews: 0 }])
     assert.equal(requests, 2)
   } finally {
     globalThis.Deno = globals.Deno
