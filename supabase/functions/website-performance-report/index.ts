@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { coverageForDynamics } from './coverage.ts'
 
 const json = (body: unknown, status = 200) => Response.json(body, {
   status,
@@ -27,6 +28,26 @@ Deno.serve(async (request) => {
 
   let input: { clientId?: unknown; from?: unknown; to?: unknown; action?: unknown }
   try { input = await request.json() } catch { return json({ error: 'Malformed request' }, 400) }
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return json({ error: 'Invalid report request' }, 400)
+  if (input.action === 'coverage' && !['admin', 'manager'].includes(profile?.role ?? '')) return json({ error: 'Manager access required' }, 403)
+  let mappings: Record<string, number>
+  try {
+    mappings = JSON.parse(Deno.env.get('WEBSITE_REPORTING_CLIENT_MAP') ?? '{}')
+    if (!mappings || typeof mappings !== 'object' || Array.isArray(mappings)) return json({ error: 'Reporting mapping invalid' }, 503)
+  } catch { return json({ error: 'Reporting mapping invalid' }, 503) }
+
+  if (input.action === 'coverage') {
+    try {
+      const endpoint = new URL('/api/reporting/websites', builderUrl)
+      if (endpoint.protocol !== 'https:') return json({ error: 'Reporting endpoint invalid' }, 503)
+      const upstream = await fetch(endpoint, { headers: { Authorization: `Bearer ${builderToken}` }, redirect: 'error', signal: AbortSignal.timeout(8000) })
+      if (upstream.ok) {
+        const coverage = coverageForDynamics(await upstream.json(), mappings)
+        if (coverage) return json(coverage)
+      }
+    } catch { /* Inventory is unavailable until the Builder endpoint responds. */ }
+    return json({ error: 'Website coverage unavailable' }, 503)
+  }
   if (typeof input.clientId !== 'string' || !uuid.test(input.clientId) ||
     typeof input.from !== 'string' || typeof input.to !== 'string' || !day.test(input.from) || !day.test(input.to) ||
     !['preview', 'save_draft'].includes(String(input.action ?? 'preview'))) {
@@ -42,8 +63,6 @@ Deno.serve(async (request) => {
   const { data: client, error: clientError } = await supabase.from('clients').select('id, active').eq('id', input.clientId).maybeSingle()
   if (clientError) return json({ error: 'Client lookup unavailable' }, 503)
   if (!client?.active) return json({ error: 'Client not eligible' }, 404)
-  let mappings: Record<string, number>
-  try { mappings = JSON.parse(Deno.env.get('WEBSITE_REPORTING_CLIENT_MAP') ?? '{}') } catch { return json({ error: 'Reporting mapping invalid' }, 503) }
   const websiteId = mappings[input.clientId]
   if (!Number.isSafeInteger(websiteId) || websiteId < 1) return json({ clientId: input.clientId, state: 'not_connected', report: null })
   // Fail closed if one Builder website is accidentally assigned to multiple clients.
@@ -54,12 +73,12 @@ Deno.serve(async (request) => {
     endpoint.searchParams.set('from', input.from)
     endpoint.searchParams.set('to', input.to)
     endpoint.searchParams.set('clientId', input.clientId)
-    const upstream = await fetch(endpoint, { headers: { Authorization: `Bearer ${builderToken}` } })
+    const upstream = await fetch(endpoint, { headers: { Authorization: `Bearer ${builderToken}` }, redirect: 'error', signal: AbortSignal.timeout(12000) })
     if (upstream.status === 409) return json({ clientId: input.clientId, state: 'not_connected', report: null })
     if ([401, 403].includes(upstream.status)) return json({ clientId: input.clientId, state: 'permission_required', report: null })
     if (!upstream.ok) return json({ clientId: input.clientId, state: 'unavailable', report: null })
     const report = await upstream.json()
-    if (report?.version !== 1 || report.websiteId !== websiteId || report.identity?.dynamicsClientId !== input.clientId ||
+    if (report?.version !== 1 || report.websiteId !== websiteId || report.identity?.dynamicsClientId !== input.clientId || report.identity?.environment !== 'production' ||
       report.period?.from !== input.from || report.period?.to !== input.to) {
       return json({ error: 'Website report contract mismatch' }, 503)
     }

@@ -54,8 +54,8 @@ export function WebsitePerformanceDashboard({
     <LeadPerformance model={model} clientId={clientId} period={period} leadInboxHref={leadInboxHref} />
 
     {model.traffic && <section aria-label="Traffic" className="grid gap-5 lg:grid-cols-2">
-      <RankedCard eyebrow="Traffic" title="Where visitors came from" rows={model.traffic.sources} unit="visitors" empty="No traffic sources recorded for this month." />
-      <RankedCard eyebrow="Traffic" title="Top pages" rows={model.traffic.pages} unit="page views" empty="No page views recorded for this month." />
+      <RankedCard eyebrow="Traffic" title="Where visitors came from" rows={model.traffic.sources} unit="visitors" empty="The traffic source breakdown is unavailable for this period." />
+      <RankedCard eyebrow="Traffic" title="Top pages" rows={model.traffic.pages} unit="page views" empty="The page-level breakdown is unavailable for this period." />
     </section>}
 
     {model.actions?.tracked && model.actions.byType.length > 0 && <RankedCard eyebrow="Engagement" title="Visitor actions" rows={model.actions.byType} unit="actions" empty="" />}

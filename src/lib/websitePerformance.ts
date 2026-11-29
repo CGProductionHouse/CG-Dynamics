@@ -30,12 +30,27 @@ export interface WebsitePerformanceResult {
   saved?: { reportId: string; snapshotId: string; revision: number }
 }
 
+export type WebsiteCoverageRow = {
+  websiteId: number
+  name: string
+  canonicalHost: string | null
+  state: 'inactive' | 'domain_required' | 'identity_conflict' | 'reporting_setup_required' | 'identity_ready' | 'dynamics_link_required'
+  clientId: string | null
+}
+
+export async function getWebsiteCoverage(): Promise<WebsiteCoverageRow[]> {
+  const { data, error } = await supabase.functions.invoke('website-performance-report', { body: { action: 'coverage' } })
+  if (error || data?.version !== 1 || !Array.isArray(data.websites)) throw new Error('Website coverage unavailable')
+  return data.websites
+}
+
 async function invokeWebsitePerformance(clientId: string, from: string, to: string, action: 'preview' | 'save_draft') {
   const { data, error } = await supabase.functions.invoke('website-performance-report', { body: { clientId, from, to, action } })
   if (error || !data || typeof data !== 'object' || data.clientId !== clientId || typeof data.state !== 'string') {
     throw new Error('Website performance is unavailable for this client.')
   }
-  if (data.report && (data.report.version !== 1 || data.report.identity?.dynamicsClientId !== clientId)) {
+  if (data.report && (data.report.version !== 1 || data.report.identity?.dynamicsClientId !== clientId ||
+    data.report.identity?.environment !== 'production' || data.report.period?.from !== from || data.report.period?.to !== to)) {
     throw new Error('Website reporting identity mismatch.')
   }
   return data as WebsitePerformanceResult

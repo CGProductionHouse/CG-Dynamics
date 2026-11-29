@@ -45,7 +45,7 @@ export interface DashboardModel {
 
 const STATUS: Record<WebsitePerformanceState, { label: string; tone: DashboardTone; summary: string }> = {
   available: { label: 'Verified data', tone: 'good', summary: 'Traffic data is verified for this exact website and month.' },
-  collecting: { label: 'Month in progress', tone: 'info', summary: 'This month is still collecting; figures will grow until the month closes.' },
+  collecting: { label: 'Month in progress', tone: 'info', summary: 'This month is still collecting. Figures can change until the month closes.' },
   partial: { label: 'Partial coverage', tone: 'info', summary: 'Traffic covers only part of this month.' },
   not_tracked: { label: 'Before tracking began', tone: 'warn', summary: 'This month predates verified traffic collection.' },
   not_connected: { label: 'Analytics not connected', tone: 'warn', summary: 'No verified website analytics connection for this client yet.' },
@@ -74,7 +74,7 @@ export function websitePerformanceDashboardModel(input: {
 
   // Traffic (provider snapshot only).
   if (report) {
-    if (isCount(report.traffic.visitors)) kpis.push({ key: 'visitors', label: 'Visitors', value: report.traffic.visitors, hint: null })
+    if (isCount(report.traffic.visitors)) kpis.push({ key: 'visitors', label: 'Daily visitors summed', value: report.traffic.visitors, hint: 'A person can be counted on more than one day.' })
     else notes.push('Visitors are not available in this snapshot (not zero).')
     if (isCount(report.traffic.pageviews)) kpis.push({ key: 'pageviews', label: 'Page views', value: report.traffic.pageviews, hint: null })
     else notes.push('Page views are not available in this snapshot (not zero).')

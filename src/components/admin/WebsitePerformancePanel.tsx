@@ -4,7 +4,9 @@ import type { Client } from '../../lib/db/clients'
 import { getWebsiteLeadMetrics, type LeadLoad } from '../../lib/db/websiteLeads'
 import {
   getWebsitePerformance,
+  getWebsiteCoverage,
   saveWebsitePerformanceDraft,
+  type WebsiteCoverageRow,
   type WebsitePerformanceResult,
 } from '../../lib/websitePerformance'
 import { websitePerformanceDashboardModel } from '../../lib/websitePerformanceDashboard'
@@ -13,6 +15,11 @@ import { PremiumCard, PremiumCardHeader } from '../ui/PremiumCard'
 import { WebsitePerformanceDashboard } from '../website/WebsitePerformanceDashboard'
 
 const monthLabel = (month: string) => new Intl.DateTimeFormat('en-ZA', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`))
+const coverageLabels: Record<WebsiteCoverageRow['state'], string> = {
+  inactive: 'Site inactive', domain_required: 'Confirm production domain', identity_conflict: 'Resolve conflicting website identity',
+  reporting_setup_required: 'Review Builder reporting setup', identity_ready: 'Website identity matched', dynamics_link_required: 'Confirm Dynamics link',
+}
+const sourceTime = new Intl.DateTimeFormat('en-ZA', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Johannesburg' })
 
 /**
  * Staff Website Performance: the same premium story the client sees, for any selected client
@@ -27,6 +34,8 @@ export function WebsitePerformancePanel({ clients, canSave }: { clients: Client[
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saved, setSaved] = useState<WebsitePerformanceResult['saved'] | null>(null)
+  const [reload, setReload] = useState(0)
+  const [coverage, setCoverage] = useState<WebsiteCoverageRow[] | 'loading' | 'failed' | null>(null)
   const period = useMemo(() => monthWindow(month), [month])
   const key = `${clientId}:${month}`
   const client = clients.find((item) => item.id === clientId) ?? null
@@ -41,7 +50,7 @@ export function WebsitePerformancePanel({ clients, canSave }: { clients: Client[
       .then((load) => { if (active) setLeads({ key, load }) })
       .catch(() => { if (active) setLeads({ key, load: { state: 'error', message: 'Lead metrics could not be loaded.' } }) })
     return () => { active = false }
-  }, [clientId, period, key])
+  }, [clientId, period, key, reload])
 
   const currentPerformance = performance?.key === key ? performance : null
   const currentLeads = leads?.key === key ? leads.load : null
@@ -50,6 +59,7 @@ export function WebsitePerformancePanel({ clients, canSave }: { clients: Client[
     : null, [currentPerformance, currentLeads])
 
   const report = currentPerformance?.result?.report ?? null
+  const trafficReadAt = report?.dataQuality.sourceReadAt ? Date.parse(report.dataQuality.sourceReadAt) : NaN
   const canSaveSnapshot = canSave && report?.identity.environment === 'production' && ['available', 'partial'].includes(currentPerformance?.result?.state ?? '')
 
   const saveDraft = () => {
@@ -62,25 +72,58 @@ export function WebsitePerformancePanel({ clients, canSave }: { clients: Client[
       .finally(() => setSaving(false))
   }
 
+  const loadCoverage = () => {
+    setCoverage('loading')
+    void getWebsiteCoverage().then(setCoverage).catch(() => setCoverage('failed'))
+  }
+
+  const selectClient = (id: string) => { setClientId(id); setSaveError(null); setSaved(null) }
+
   return <section className="mt-6" aria-label="Website performance">
     <PremiumCard padding="lg" className="bg-white/[0.035]">
       <PremiumCardHeader title="Website performance" subtitle="The client's website story: traffic plus canonical website enquiries and lead outcomes." />
       <div className="flex flex-wrap gap-3">
         <label className="text-sm text-brand-primary/75">Client<br />
-          <select className="mt-1 rounded-lg border border-white/15 bg-[#14222a] px-3 py-2 text-white" value={clientId}
-            onChange={(event) => { setClientId(event.target.value); setSaveError(null); setSaved(null) }}>
+          <select className="mt-1 rounded-lg border border-white/15 bg-[#14222a] px-3 py-2 text-white" value={clientId} disabled={saving}
+            onChange={(event) => selectClient(event.target.value)}>
             <option value="">Select a client</option>
             {clients.filter((item) => item.active).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
         <label className="text-sm text-brand-primary/75">Month<br />
-          <input className="mt-1 rounded-lg border border-white/15 bg-[#14222a] px-3 py-2 text-white" type="month" value={month}
+          <input className="mt-1 rounded-lg border border-white/15 bg-[#14222a] px-3 py-2 text-white" type="month" value={month} disabled={saving}
             onChange={(event) => { setMonth(event.target.value); setSaveError(null); setSaved(null) }} />
         </label>
+        <button type="button" className="self-end rounded-lg border border-white/20 px-3 py-2 text-sm text-white disabled:opacity-50"
+          disabled={!clientId || !period || saving || !currentPerformance || !currentLeads} onClick={() => {
+            setPerformance(null); setLeads(null); setReload((value) => value + 1)
+          }}>Refresh performance</button>
       </div>
+
+      {canSave && <details className="mt-4 rounded-xl border border-white/10 p-4" onToggle={(event) => {
+        if (event.currentTarget.open && coverage === null) loadCoverage()
+      }}>
+        <summary className="cursor-pointer text-sm font-semibold text-white">Managed website coverage</summary>
+        {coverage === 'loading' && <p role="status" className="mt-3 text-sm text-brand-primary/75">Reading the Builder website list…</p>}
+        {coverage === 'failed' && <p role="status" className="mt-3 text-sm text-brand-primary/75">The Builder website list is unavailable. <button type="button" className="underline" onClick={loadCoverage}>Try again</button></p>}
+        {Array.isArray(coverage) && <>
+          <p className="mt-3 text-sm text-brand-primary/75">{coverage.length} sites in Builder. A matched identity allows a reporting lookup. Provider data and coverage depend on the selected month.</p>
+          <ul className="mt-3 divide-y divide-white/10 text-sm">
+            {coverage.map((row) => {
+              const selectable = row.clientId && clients.some((item) => item.active && item.id === row.clientId)
+              return <li key={row.websiteId} className="grid items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8rem]">
+                <div className="min-w-0"><span className="font-semibold text-white">{row.name}</span><span className="block break-all text-brand-primary/75">{row.canonicalHost}</span></div>
+                <span className="text-brand-primary/80">{row.state === 'identity_ready' && !selectable ? 'Review active Dynamics client' : coverageLabels[row.state]}</span>
+                {selectable && <button type="button" className="min-h-11 justify-self-start font-semibold text-brand-accent underline" disabled={saving} onClick={() => selectClient(row.clientId!)}>View performance<span className="sr-only"> for {row.name}</span></button>}
+              </li>
+            })}
+          </ul>
+        </>}
+      </details>}
 
       {clientId && period && !model && <p className="mt-5 text-sm text-brand-primary/75">Loading website performance…</p>}
       {client && period && model && <div className="mt-6">
+        {Number.isFinite(trafficReadAt) && <p className="mb-2 text-xs text-brand-primary/75">Traffic source read {sourceTime.format(new Date(trafficReadAt))} SAST</p>}
         <WebsitePerformanceDashboard
           model={model}
           clientName={client.name}
