@@ -35,9 +35,8 @@ export function RecentWebsiteTraffic({ clientId, children, fallback }: { clientI
   }, [clientId])
 
   const traffic = observation?.clientId === clientId ? observation : null
-  if (!traffic) return children ?? fallback
   return <>
-    <TrafficOverview key={clientId} traffic={traffic} />
+    {traffic ? <TrafficOverview key={clientId} traffic={traffic} /> : fallback}
     {children && <details className="mb-6 rounded-xl border border-white/10 bg-white/[0.03]">
       <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-200">Published monthly report</summary>
       <div className="px-4 pb-4">{children}</div>

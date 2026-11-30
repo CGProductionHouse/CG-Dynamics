@@ -7,6 +7,7 @@ const browser = readFileSync(new URL('../src/lib/websitePerformance.ts', import.
 const migration = readFileSync(new URL('../supabase/migrations/20260918140000_website_report_snapshots.sql', import.meta.url), 'utf8')
 const periodContract = readFileSync(new URL('../supabase/migrations/20260923160000_website_snapshot_period_contract.sql', import.meta.url), 'utf8')
 const clientReport = readFileSync(new URL('../src/pages/client/ClientReportView.tsx', import.meta.url), 'utf8')
+const recentTraffic = readFileSync(new URL('../src/components/website/RecentWebsiteTraffic.tsx', import.meta.url), 'utf8')
 
 test('website reporting is a server-only, exact-client bridge', () => {
   assert.match(edge, /Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info'/)
@@ -44,10 +45,12 @@ test('website snapshots reuse the existing draft-review-publish path and stay ex
   assert.doesNotMatch(migration, /grant .*website_report_snapshots.*authenticated/i)
 })
 
-test('the client website tab renders only the published report snapshot', () => {
+test('website history uses a published snapshot and stays behind an explicit disclosure', () => {
   assert.match(clientReport, /PublishedWebsitePerformance report=\{report\.website_report \?\? null\}/)
-  assert.match(clientReport, /No approved website snapshot was published/)
-  assert.match(clientReport, /Nothing is being reported as zero|No figures are inferred or shown as zero/)
+  assert.match(recentTraffic, /traffic \? <TrafficOverview[^>]*> : fallback/)
+  assert.match(recentTraffic, /\{children && <details className=/)
+  assert.doesNotMatch(recentTraffic, /<details[^>]+\bopen(?:=|\s|>)/)
+  assert.match(recentTraffic, /Published monthly report/)
 })
 
 test('an existing inclusive monthly row is linked by half-open start without rewriting its period', () => {

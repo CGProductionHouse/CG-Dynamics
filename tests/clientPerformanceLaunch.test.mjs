@@ -112,6 +112,6 @@ test('reviewed CG-built active-client website identities are exact and never inf
   assert.equal(websiteFleet.cgManagedWebsiteForClient('cdb11a82-339e-4b46-9b09-bde1a23efeaf')?.canonicalHost, 'www.redoakgroup.co.za')
   assert.equal(websiteFleet.cgManagedWebsiteForClient('not-an-exact-client-id'), null)
   assert.doesNotMatch(websiteFleetSource, /websiteId|repository|provider/)
-  assert.match(reportView, /CG manages \$\{managedWebsite\.canonicalHost\}/)
+  assert.match(reportView, /CG manages \{managedWebsite\.canonicalHost\}/)
   assert.doesNotMatch(reportView, /CG manages.*Not connected/)
 })
