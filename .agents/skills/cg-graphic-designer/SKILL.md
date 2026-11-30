@@ -11,6 +11,14 @@ evidence checklist; this skill supplies implementation techniques and observed
 limitations. Read the exact reviewed Dynamics Brand Pack/scope and active rules.
 Complete `scripts/poster-studio/design-preflight.mjs` before delivery. Record a
 result/reason/evidence for each item; missing or stale evidence is a hold.
+Before opening any approval attachment, compare the exact feed-size export to
+an approved visual and a known unsuitable visual. Log the first read before
+using the caption, the job that the main visual does, what a swap would break,
+and the strongest remaining criticism. Use the three `concept` evidence roles
+and retain both comparison files with their hashes in the private review folder.
+Use the brief's actual visual requirement. If it calls for real crew, work, or
+other real proof, an illustrated substitute fails. A creative or source hold
+means continue in private and keep the original delivery history.
 Do not equate checklist completion with taste, human approval or send permission.
 Apply general craft feedback across the relevant batch, while client-specific
 colours, forms, fonts and preferences remain in that client's pack/rules.

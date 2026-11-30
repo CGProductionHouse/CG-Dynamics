@@ -1,6 +1,6 @@
 // One model-independent contract for the staff UI, connector and local preflight.
 // No network, credentials, rendering or publishing authority in this module.
-export const PICASSO_VERSION = '1.1.0'
+export const PICASSO_VERSION = '1.2.0'
 export const DESIGN_FORMATS = ['still_poster', 'animated_poster', 'video'] as const
 export type DesignFormat = typeof DESIGN_FORMATS[number]
 export type DesignStage = 'internal_review' | 'approved_final'
@@ -18,7 +18,7 @@ export const PICASSO_CHECKS: readonly DesignCheck[] = [
   { id: 'reuse_queue', area: 'Freshness', evidence: 'history', instruction: 'Check approval messages, queued/scheduled artwork, Canva history and shared human/AI ledger: exact/near image, same shoot, visible people, branch, product/service, headline, concept and mechanism. No reused photo or same person in a cycle without explicit reviewed exception. No biometric database.' },
   { id: 'source_quality', area: 'Photography', evidence: 'visual', instruction: 'Review originals before layout. For prominent people, compare the selected crop, credible alternatives and an approved portrait or the person’s own verified public example for this style. At intended size check eye/face focus, light, expression, angle, pose/gesture, crop and role. Prefer suitable original stills. Video frames must meet the same visual bar. If uncertain, hold or choose an appropriate non-portrait visual. Check the exact export crop again.' },
   { id: 'photo_finish', area: 'Photography', evidence: 'visual', instruction: 'Compare original, separate edited derivative and final crop: colour-managed exposure, highlights/shadows, face luminance, WB/casts, contrast, texture, detail/noise. Preserve skin/atmosphere; no clipped JPEG recovery claims, plastic skin or body reshaping. Retouch temporary blemishes only.' },
-  { id: 'concept', area: 'Craft', evidence: 'visual', instruction: 'Artwork and wording communicate the same clear, interesting concept without needing the caption to explain it. Avoid generic AI filler, invented services and decorative props mistaken for real factual scenes.' },
+  { id: 'concept', area: 'Craft', evidence: 'visual', instruction: 'Review the exact export at feed size before reading its caption. Name the specific buyer question, what the artwork actually shows and why image and headline need each other. Compare it with actual approved artwork and a rejected or unsuitable visual. If the text, object or branding could be swapped without changing the idea, or if it echoes a known rejection, hold. Carry forward the visual source required by the brief. Keep a people-led or real-proof brief open until suitable originals are available.' },
   { id: 'batch_variety', area: 'Craft', evidence: 'visual', instruction: 'Inspect the rendered batch beside recent approved work: complementary but distinct concepts, sources/crops, hierarchy, logo/CTA placement and mechanisms. Colour/photo swaps or renamed template tags alone do not establish freshness.' },
   { id: 'typography', area: 'Craft', evidence: 'visual', instruction: 'Inspect actual glyphs, exact font/weight, compact intentional line spacing, alignment, emphasis and reading path at phone size. No fallback fonts, awkward wrapping, hard duplicate shadow frames or decorative circles/lines through important text.' },
   { id: 'depth', area: 'Craft', evidence: 'visual', instruction: 'Use purposeful independent photographic planes, masks, graphics, textures, gradients and realistic contact/light effects where the brand/concept needs them. No flat document/footer template, random white logo plates, empty filler or layer-count target. Restrained designs remain possible when supported by the brand.' },
@@ -109,15 +109,20 @@ export interface DesignReviewContext {
   clientId: string; scopeKey: string; packRevision: string; packSha256: string; rulesSha256: string; briefSha256: string
   artifactSha256: string; captionSha256: string; format: DesignFormat; stage: DesignStage
   hasAudio: boolean; isPrint: boolean
+  briefVisual?: 'real_source_required' | 'graphic_allowed'
 }
 const PORTRAIT_EVIDENCE_ROLES = ['selected_crop', 'alternative_comparison', 'approved_reference'] as const
+const CREATIVE_EVIDENCE_ROLES = ['final_first_read', 'approved_comparison', 'rejected_comparison'] as const
 interface DesignReviewEvidence {
   kind: EvidenceKind; locator: string; observation: string; artifactSha256?: string
-  role?: typeof PORTRAIT_EVIDENCE_ROLES[number]
+  role?: typeof PORTRAIT_EVIDENCE_ROLES[number] | typeof CREATIVE_EVIDENCE_ROLES[number]
+  referenceSha256?: string
+  referenceFile?: string
 }
 interface DesignReviewCheck {
   id: string; result: 'pass' | 'fail' | 'hold' | 'na'; reason: string; evidence: DesignReviewEvidence[]
   subjectTreatment?: 'prominent_people' | 'no_prominent_people'
+  visualTreatment?: 'real_source' | 'original_graphic'
 }
 export interface DesignReview {
   systemVersion: string; context: DesignReviewContext; reviewer: string; reviewedAt: string
@@ -135,13 +140,28 @@ function portraitReviewProblem(check: DesignReviewCheck, evidence: DesignReviewE
   }
 }
 
+function conceptReviewProblem(check: DesignReviewCheck, evidence: DesignReviewEvidence[], ctx: DesignReviewContext): string | undefined {
+  if (ctx.briefVisual !== 'real_source_required' && ctx.briefVisual !== 'graphic_allowed') return 'record the visual source required by the brief.'
+  if (check.visualTreatment !== 'real_source' && check.visualTreatment !== 'original_graphic') return 'record what carries the visual idea in the exact export.'
+  if (ctx.briefVisual === 'real_source_required' && check.visualTreatment !== 'real_source') return 'the brief requires a real source. An illustrative substitute cannot pass.'
+
+  const comparisons = CREATIVE_EVIDENCE_ROLES.map(role => evidence.filter(item => item.role === role))
+  if (comparisons.some(items => items.length !== 1) || new Set(comparisons.flat().map(item => item.locator.trim())).size !== CREATIVE_EVIDENCE_ROLES.length) {
+    return 'retain separate feed-size first-read, approved comparison and rejected comparison evidence for this revision.'
+  }
+  const [approved, rejected] = comparisons.slice(1).map(([item]) => item.referenceSha256)
+  if (!hash(approved) || !hash(rejected) || approved === rejected) return 'bind the two different comparison visuals to their exact file hashes.'
+  if (rejected === ctx.artifactSha256) return 'the current export matches the rejected comparison.'
+  if (approved === ctx.artifactSha256) return 'compare the new export with a separate approved reference.'
+}
+
 // A receipt checks declarations and evidence bindings, not the truth/taste of an image.
 // Readiness is never authority to send, publish or bypass an existing approval gate.
 export function evaluateDesignReview(value: unknown, ctx: DesignReviewContext, now: string) {
   const problems: string[] = []
   if (!DESIGN_FORMATS.includes(ctx.format) || !['internal_review','approved_final'].includes(ctx.stage) || !text(ctx.clientId) || !text(ctx.scopeKey) || !text(ctx.packRevision) || typeof ctx.hasAudio !== 'boolean' || typeof ctx.isPrint !== 'boolean' || ![ctx.packSha256,ctx.rulesSha256,ctx.briefSha256,ctx.artifactSha256,ctx.captionSha256].every(hash)) problems.push('Invalid current context or hashes.')
   const review = value as DesignReview | null
-  if (!review || review.systemVersion !== PICASSO_VERSION || stable(review.context) !== stable(ctx)) problems.push('Review is missing or stale for this exact artwork, caption, pack, rules, scope, format or stage.')
+  if (!review || review.systemVersion !== PICASSO_VERSION || stable(review.context) !== stable(ctx)) problems.push('Review is missing or stale for this exact artwork, caption, brief, pack, rules, scope, format or stage.')
   if (!text(review?.reviewer) || !date(review?.reviewedAt) || !date(now) || Date.parse(review!.reviewedAt) > Date.parse(now)) problems.push('Named reviewer and valid observed review time required.')
   const checks = Array.isArray(review?.checks) ? review.checks : []
   if (new Set(checks.map(c => c?.id)).size !== checks.length || checks.some(c => !PICASSO_CHECKS.some(d => d.id === c?.id))) problems.push('Duplicate or unknown checklist items.')
@@ -159,8 +179,12 @@ export function evaluateDesignReview(value: unknown, ctx: DesignReviewContext, n
       const portraitProblem = portraitReviewProblem(check, evidence)
       if (portraitProblem) problems.push(`${definition.id}: ${portraitProblem}`)
     }
+    if (definition.id === 'concept' && ctx.format !== 'video') {
+      const conceptProblem = conceptReviewProblem(check, evidence, ctx)
+      if (conceptProblem) problems.push(`concept: ${conceptProblem}`)
+    }
   }
   return { systemVersion: PICASSO_VERSION, status: problems.length ? 'hold' : 'checklist_complete', problems,
-    items: PICASSO_CHECKS.map(d => { const c = checks.find(x => x?.id === d.id); return { id: d.id, applicable: applicableCheck(d, ctx), result: c?.result ?? 'missing', reason: c?.reason ?? '', evidence: c?.evidence ?? [], ...(d.id === 'source_quality' && { subjectTreatment: c?.subjectTreatment ?? null }) } }),
+    items: PICASSO_CHECKS.map(d => { const c = checks.find(x => x?.id === d.id); return { id: d.id, applicable: applicableCheck(d, ctx), result: c?.result ?? 'missing', reason: c?.reason ?? '', evidence: c?.evidence ?? [], ...(d.id === 'source_quality' && { subjectTreatment: c?.subjectTreatment ?? null }), ...(d.id === 'concept' && ctx.format !== 'video' && { visualTreatment: c?.visualTreatment ?? null }) } }),
     checksAreDeclarations: true, creativeApprovalEstablished: false, sendAuthorised: false, publicationAuthorised: false }
 }

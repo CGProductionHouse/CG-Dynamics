@@ -1,3 +1,13 @@
+## 30 November — PICASSO creative hold before delivery
+
+Same #948 / draft #956. A polished but generic illustration reached private review
+after the requested real crew source was unresolved. Owner rejected the concept
+and execution. Keep that delivery in history and exclude the visual from future
+selection. Poster preflight v1.2 binds the brief's source requirement and requires
+an actual feed-size first read, an approved visual and a rejected comparison.
+The local command verifies the retained comparison bytes. It does not judge
+taste or authorise a send. No production changes.
+
 ## 30 November — PICASSO portrait selection before layout
 
 Same #948 / draft #956. The source-quality check now requires explicit

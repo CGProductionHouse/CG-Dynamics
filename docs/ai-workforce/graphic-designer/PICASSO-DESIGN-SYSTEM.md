@@ -25,9 +25,12 @@ Book listings, reading, exercises, machine tests and human approval are distinct
 3. Build the brief and month grid before expensive production. Every item needs a
    specific proposition, real product/service, audience, moment, proof, visual idea,
    source need and action. Balance people/product/service/place and scope/location.
+   Record whether the brief requires real source imagery before developing the poster.
+   Carry that decision forward if a source fails. Return to source selection.
 4. Select original sources, check actual reuse history, edit selected photographs,
    then assemble independent layers. Preserve exact sources, logos and live type.
-5. Inspect the real export and grid. Complete **each** applicable checklist item
+5. Inspect the real export and grid. Start with the first-read and comparison
+   exercise below. Complete **each** applicable checklist item
    with result, reason and retained evidence. Run the preflight on exact file bytes.
 6. Correct holds; preserve versions and accepted work. Send only authorised changed
    revisions, serially, with allocated unsigned captions and delivery readback.
@@ -208,6 +211,41 @@ missing items, wrong evidence, duplicate IDs and unjustified `na` block readines
 Visual evidence binds to the actual final artifact SHA-256. Geometry/layer counts
 and source matching remain limited technical evidence, never creative certification.
 
+### Creative review before opening an outbound attachment
+
+1. View the exact final output at feed size with the caption hidden. Write what a
+   new viewer sees, whose question it answers and what would stop them scrolling.
+   For a carousel, check what earns the first swipe and what each new slide adds.
+2. Compare the artwork beside an actual approved piece and a rejected or unsuitable
+   piece that illustrates the risk. Use the approved piece to compare how the source,
+   type, and concept work together. Name the exact relationship in the new export.
+   If its headline, central object or logo could be swapped into a different
+   business or brief, rebuild the concept. Repeated framing, a floating generic
+   object, detached text, or ornamental effects with no job hold the work.
+3. Compare the strongest alternate at the same size. Record the strongest criticism
+   of the selected piece and fix it in the export. Check that the caption adds
+   useful context without explaining away a weak image. Stop at a real unresolved
+   criticism and keep the work private.
+4. Mark the check `fail` for owner-rejected work, including an already delivered
+   version. Preserve its receipt and exclude it from delivery. A new export or a
+   caption change requires a new review. Keep searching for a suitable source when
+   the brief calls for real people or proof and the existing footage falls short.
+
+In the `concept` result for still and animated posters, set `visualTreatment` to
+`real_source` or `original_graphic`. Use three different `visual` evidence
+locators with roles `final_first_read`, `approved_comparison` and
+`rejected_comparison`. Bind each to the current `artifactSha256`. Provide each
+comparison's `referenceFile` inside the private review directory and its
+`referenceSha256`. Describe the actual comparisons, including a rejected device
+the new work avoids. If no client-specific rejection is relevant, use a retained
+unsuitable example that demonstrates the risk and record why. Never claim that a
+draft example was rejected by the owner when it was only screened out in review.
+
+The local preflight checks comparison file bytes. It cannot tell whether the
+reviewer read the images or whether the written reasoning is sound. The reviewer
+must fail work that resembles rejected treatment, including a fresh export or a
+redrawn version. The evidence checks do not operate as a browser interception.
+
 The context binds exact client/scope, pack revision/content hash, active rules hash,
 current guide/recorded-update fingerprint,
 artwork bytes, exact caption bytes, format, stage and audio/print declarations.
@@ -231,7 +269,9 @@ node scripts/poster-studio/design-preflight.mjs --packet <fresh-private-packet.j
 
 `job.json` supplies `clientId`, `scopeKey`, `format` (`still_poster`,
 `animated_poster`, `video`), `stage` (`internal_review`, `approved_final`),
-`hasAudio` and `isPrint`. Snapshot older than 24h requires refresh; re-read sooner
+`hasAudio` and `isPrint`. Still and animated posters also require `briefVisual`
+as `real_source_required` or `graphic_allowed`, taken from the actual brief.
+Snapshot older than 24h requires refresh. Re-read sooner
 when facts/rules/feedback change. New receipt files use exclusive creation, never
 overwrite sources. Exit 0 means checklist declarations complete, 2 means hold,
 1 means an input/I/O error. Even exit 0 always states **send/publication not authorised**.

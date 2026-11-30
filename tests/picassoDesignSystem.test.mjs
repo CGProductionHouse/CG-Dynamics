@@ -18,8 +18,30 @@ const makePack=()=>({schemaVersion:1,clientId:id,revision:'r1',status:'reviewed'
   visualLanguage:Object.fromEntries(['typography','shapes','gradients','texture','depth','photoTreatment','motion','avoid'].map(k=>[k,`Evidenced ${k} direction`])),
   voice:'Specific and warm',claimsAndContacts:ref('CG Dynamics'),photography:ref(),approvedExamples:[ref('Canva')],feedback:[ref('CG Dynamics')],
 }]})
-const ctx=()=>({clientId:id,scopeKey:'group',packRevision:'r1',packSha256:sha,rulesSha256:sha,briefSha256:sha,artifactSha256:sha,captionSha256:sha,format:'still_poster',stage:'internal_review',hasAudio:false,isPrint:false})
-const makeReview=c=>({systemVersion:s.PICASSO_VERSION,context:{...c},reviewer:'Test agent visual review',reviewedAt:'2026-11-25T11:00:00Z',checks:s.PICASSO_CHECKS.map(d=>({id:d.id,result:s.applicableCheck(d,c)?'pass':'na',reason:'Inspected fixture evidence for this exact revision.',...(d.id==='source_quality' && {subjectTreatment:'no_prominent_people'}),evidence:[{kind:d.evidence,locator:'private-receipts/fixture',observation:'Specific observed test result; not real creative approval.',artifactSha256:c.artifactSha256}]}))})
+const ctx=()=>({clientId:id,scopeKey:'group',packRevision:'r1',packSha256:sha,rulesSha256:sha,briefSha256:sha,artifactSha256:sha,captionSha256:sha,format:'still_poster',stage:'internal_review',hasAudio:false,isPrint:false,briefVisual:'real_source_required'})
+const comparisonFixtures = {
+  approved_comparison: 'SYNTHETIC approved visual bytes',
+  rejected_comparison: 'SYNTHETIC rejected visual bytes',
+}
+function makeReview(c) {
+  const checks = s.PICASSO_CHECKS.map(check => {
+    const evidence = { kind:check.evidence, locator:'private-receipts/fixture', observation:'Specific observed test result; not real creative approval.', artifactSha256:c.artifactSha256 }
+    const item = { id:check.id, result:s.applicableCheck(check,c)?'pass':'na', reason:'Inspected fixture evidence for this exact revision.', evidence:[evidence] }
+    if (check.id === 'source_quality') item.subjectTreatment = 'no_prominent_people'
+    if (check.id === 'concept' && c.format !== 'video') {
+      item.visualTreatment = 'real_source'
+      item.evidence = [
+        { ...evidence, role:'final_first_read' },
+        ...Object.entries(comparisonFixtures).map(([role,bytes]) => ({
+          ...evidence, role, locator:`private-receipts/${role}`,
+          referenceFile:`${role}.png`, referenceSha256:createHash('sha256').update(bytes).digest('hex'),
+        })),
+      ]
+    }
+    return item
+  })
+  return { systemVersion:s.PICASSO_VERSION, context:{...c}, reviewer:'Test agent visual review', reviewedAt:'2026-11-25T11:00:00Z', checks }
+}
 before(async()=>{server=await createServer({logLevel:'error',optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true},appType:'custom'});s=await server.ssrLoadModule('/supabase/functions/_shared/picassoDesignSystem.ts');adapter=await server.ssrLoadModule('/supabase/functions/cg-dynamics-mcp/picassoContext.ts')})
 after(async()=>{await server?.close()})
 
@@ -87,7 +109,7 @@ test('missing evidence, wrong kind and old image evidence do not pass',()=>{
 })
 test('changing any current binding invalidates the previous review',()=>{
   const c=ctx(),r=makeReview(c)
-  for(const field of ['clientId','scopeKey','packRevision','packSha256','rulesSha256','briefSha256','artifactSha256','captionSha256','format','stage','hasAudio','isPrint']) {
+  for(const field of ['clientId','scopeKey','packRevision','packSha256','rulesSha256','briefSha256','artifactSha256','captionSha256','format','stage','hasAudio','isPrint','briefVisual']) {
     const changed={...c,[field]:typeof c[field]==='boolean'?!c[field]:field.endsWith('Sha256')?'b'.repeat(64):field==='format'?'animated_poster':field==='stage'?'approved_final':'different'}
     assert.equal(s.evaluateDesignReview(r,changed,now).status,'hold',field)
   }
@@ -136,6 +158,39 @@ test('fingerprints are key-order stable but bind content changes',async()=>{
   assert.equal(await s.designFingerprint({a:1,b:2}),await s.designFingerprint({b:2,a:1}))
   assert.notEqual(await s.designFingerprint({a:1}),await s.designFingerprint({a:2}))
 })
+
+test('technically complete poster holds when its subject is substituted or the final concept already failed', () => {
+  const original = ctx()
+  const missingBrief = { ...original, briefVisual:undefined }
+  assert.match(s.evaluateDesignReview(makeReview(missingBrief),missingBrief,now).problems.join(' '),/visual source required by the brief/)
+  const review = makeReview(original)
+  const concept = review.checks.find(check => check.id === 'concept')
+  concept.visualTreatment = 'original_graphic'
+  assert.match(s.evaluateDesignReview(review,original,now).problems.join(' '),/An illustrative substitute cannot pass/)
+  concept.visualTreatment = 'real_source'
+  concept.evidence[2].referenceSha256 = original.artifactSha256
+  assert.match(s.evaluateDesignReview(review,original,now).problems.join(' '),/matches the rejected comparison/)
+  concept.result = 'fail'
+  assert.match(s.evaluateDesignReview(review,original,now).problems.join(' '),/concept: fail blocks readiness/)
+})
+
+test('graphic-led brief requires separate actual positive and negative visual evidence', () => {
+  const context = { ...ctx(),briefVisual:'graphic_allowed' }
+  const review = makeReview(context)
+  const concept = review.checks.find(check => check.id === 'concept')
+  concept.visualTreatment = 'original_graphic'
+  assert.equal(s.evaluateDesignReview(review,context,now).status,'checklist_complete')
+  const [first,approved,rejected] = concept.evidence
+  for (const evidence of [
+    [first,approved], [first,approved,{...rejected,locator:approved.locator}],
+    [first,approved,rejected,rejected], [first,approved,{...rejected,artifactSha256:'b'.repeat(64)}],
+    [first,approved,{...rejected,referenceSha256:approved.referenceSha256}],
+    [first,approved,{...rejected,referenceSha256:'missing'}],
+  ]) {
+    concept.evidence = evidence
+    assert.equal(s.evaluateDesignReview(review,context,now).status,'hold')
+  }
+})
 function fakeDb(profile,rules=[],fail=false) {
   const calls=[]
   return {calls,from(table){const q={select(x){calls.push([table,'select',x]);return q},eq(k,v){calls.push([table,'eq',k,v]);return q},is(k,v){calls.push([table,'is',k,v]);return q},or(x){calls.push([table,'or',x]);return q},maybeSingle(){return q},then(resolve,reject){return Promise.resolve({data:table==='client_brand_profiles'?profile:rules,error:fail?{message:'private backend error'}:null}).then(resolve,reject)}};return q}}
@@ -176,7 +231,7 @@ test('real local preflight binds file bytes, writes a hold skeleton, rejects sta
     // Fixture review valid relative to real runtime, regardless of host date.
     p.reviewedAt=new Date(Date.now()-60_000).toISOString();p.reviewDue=new Date(Date.now()+86_400_000).toISOString()
     const packet={status:'ready',clientId:id,scopeKey:'group',observedAt:time,brandPack:p,rules:[],briefSha256:sha,packSha256:await s.designFingerprint(p),rulesSha256:await s.designFingerprint([])}
-    const paths=Object.fromEntries(['packet','job','artifact','caption','review','hold','pass','changed','stale'].map(k=>[k,join(folder,k+'.json')]))
+    const paths=Object.fromEntries(['packet','job','artifact','caption','review','hold','pass','changed','stale','comparisonChanged'].map(k=>[k,join(folder,k+'.json')]))
     await Promise.all([writeFile(paths.packet,JSON.stringify(packet)),writeFile(paths.job,JSON.stringify(ctx())),writeFile(paths.artifact,'SYNTHETIC export bytes, not a genuine client output'),writeFile(paths.caption,'Allocated unsigned fixture caption\n')])
     const base=['--packet',paths.packet,'--job',paths.job,'--artifact',paths.artifact,'--caption',paths.caption]
     const hold=await runPreflight([...base,'--init-review',paths.review,'--out',paths.hold])
@@ -185,8 +240,13 @@ test('real local preflight binds file bytes, writes a hold skeleton, rejects sta
     assert.equal(r.context.artifactSha256,createHash('sha256').update(await readFile(paths.artifact)).digest('hex'))
     const reviewed=makeReview(r.context);reviewed.reviewedAt=new Date(Date.now()-1000).toISOString()
     await writeFile(paths.review,JSON.stringify(reviewed))
+    await Promise.all(Object.entries(comparisonFixtures).map(([role,bytes]) => writeFile(join(folder,role+'.png'),bytes)))
     const pass=await runPreflight([...base,'--review',paths.review,'--out',paths.pass])
     assert.equal(pass.status,'checklist_complete');assert.equal(pass.sendAuthorised,false)
+    await writeFile(join(folder,'rejected_comparison.png'),'Different reference bytes')
+    const comparisonChanged=await runPreflight([...base,'--review',paths.review,'--out',paths.comparisonChanged])
+    assert.match(comparisonChanged.problems.join(' '),/rejected_comparison must match the locally retained referenceFile/)
+    await writeFile(join(folder,'rejected_comparison.png'),comparisonFixtures.rejected_comparison)
     await assert.rejects(runPreflight([...base,'--review',paths.review,'--out',paths.pass]),/EEXIST/)
     await writeFile(paths.artifact,'Changed export bytes')
     assert.equal((await runPreflight([...base,'--review',paths.review,'--out',paths.changed])).status,'hold')

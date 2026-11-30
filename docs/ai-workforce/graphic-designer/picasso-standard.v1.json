@@ -1,6 +1,6 @@
 {
   "system": "PICASSO",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "formats": [
     "still_poster",
     "animated_poster",
@@ -59,7 +59,7 @@
       "id": "concept",
       "area": "Craft",
       "evidence": "visual",
-      "instruction": "Artwork and wording communicate the same clear, interesting concept without needing the caption to explain it. Avoid generic AI filler, invented services and decorative props mistaken for real factual scenes."
+      "instruction": "Review the exact export at feed size before reading its caption. Name the specific buyer question, what the artwork actually shows and why image and headline need each other. Compare it with actual approved artwork and a rejected or unsuitable visual. If the text, object or branding could be swapped without changing the idea, or if it echoes a known rejection, hold. Carry forward the visual source required by the brief. Keep a people-led or real-proof brief open until suitable originals are available."
     },
     {
       "id": "batch_variety",
