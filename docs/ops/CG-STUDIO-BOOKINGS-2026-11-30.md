@@ -7,8 +7,8 @@ crew availability check; this release does not assign staff or write Outlook.
 No studio event enters the client publishing schedule.
 
 Managers set recurring hours per weekday, then book one to three whole hours
-for studio only, studio plus lighting setup, or a CG shoot. Hours are initially
-unset on every day and closed until verified. Two room bookings cannot
+for studio only, studio plus lighting setup, or a CG shoot. The confirmed internal default is 08:00–20:00 SAST Monday through Sunday.
+Managers can adjust or close each weekday. Prices are not configured. Two room bookings cannot
 overlap; an adjacent booking is allowed. Exact Christmas operational holds
 are protected and still managed in the existing seasonal tracker. Closing
 weekday availability does not cancel existing bookings.
@@ -38,3 +38,14 @@ a single studio availability authority, reconcile current Wix reservations,
 approve service rates/rules and decide how to verify payments privately.
 This increment does not enable public intake, payment, site migration or any
 production configuration change.
+
+## Pricing direction, not prices
+
+Weekday room-only rentals from 08:00 to 17:00 get a premium because the
+team normally uses the studio then. Keep the quote for CG-assisted work
+separate; it need not carry the same daytime room-only premium. Weekday
+evenings from 17:00 to 20:00 have a separate rate band. Saturday has its
+own band and Sunday carries the highest weekend premium. No rand amounts
+are approved. Decide how to quote a booking spanning 17:00 before enabling
+public prices or collecting payments. These regular hours do not extend
+the seasonal Christmas offer.
