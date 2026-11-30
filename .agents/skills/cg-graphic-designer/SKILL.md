@@ -16,6 +16,11 @@ an approved visual and a known unsuitable visual. Log the first read before
 using the caption, the job that the main visual does, what a swap would break,
 and the strongest remaining criticism. Use the three `concept` evidence roles
 and retain both comparison files with their hashes in the private review folder.
+Complete the structured critique. If the design needs its caption to make the
+point, carries forward a rejected device, or has an unresolved objection, keep
+the preflight on hold. Before attaching a still poster for approval, run
+`delivery-guard.mjs` with the fresh same-export preflight receipt, exact brand
+scope and prior message receipts. Never use transport checks as a substitute.
 Use the brief's actual visual requirement. If it calls for real crew, work, or
 other real proof, an illustrated substitute fails. A creative or source hold
 means continue in private and keep the original delivery history.

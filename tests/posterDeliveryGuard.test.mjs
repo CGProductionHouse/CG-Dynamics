@@ -9,6 +9,7 @@ import { auditDelivery } from '../scripts/poster-studio/delivery-guard.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64')
+const { version } = JSON.parse(readFileSync(new URL('../docs/ai-workforce/graphic-designer/picasso-standard.v1.json', import.meta.url), 'utf8'))
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'picasso-delivery-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
@@ -16,9 +17,15 @@ function fixture(t) {
   writeFileSync(join(root, 'poster.png'), png)
   writeFileSync(join(root, 'caption.txt'), caption)
   const entry = { poster: 'DP01', pageId: 'page-one', png: 'poster.png', sha256: sha(png),
-    dimensions: [1, 1], caption: 'caption.txt', captionSha256: sha(caption) }
-  const manifest = { clientId: 'synthetic-client', designId: 'synthetic-design', recipient: 'Internal review', entries: [entry] }
-  return { root, manifest, entry, caption }
+    dimensions: [1, 1], caption: 'caption.txt', captionSha256: sha(caption), creativeReceipt: 'creative-receipt.json' }
+  const manifest = { clientId: 'synthetic-client', scopeKey: 'group', designId: 'synthetic-design', recipient: 'Internal review', entries: [entry] }
+  const time = new Date().toISOString()
+  const receipt = { systemVersion: version, status: 'checklist_complete', problems: [],
+    packetObservedAt: time, evaluatedAt: time, context: { clientId: manifest.clientId, scopeKey: manifest.scopeKey,
+      format: 'still_poster', stage: 'internal_review', artifactSha256: entry.sha256, captionSha256: sha(caption) } }
+  const writeReceipt = () => writeFileSync(join(root, entry.creativeReceipt), JSON.stringify(receipt))
+  writeReceipt()
+  return { root, manifest, entry, caption, receipt, writeReceipt }
 }
 
 test('an unrecorded transport pass is never creative approval or send permission', t => {
@@ -26,7 +33,31 @@ test('an unrecorded transport pass is never creative approval or send permission
   const result = auditDelivery(manifest, root)
   assert.equal(result.transportChecksPassed, true)
   assert.equal(result.unrecordedCount, 1)
+  assert.equal(result.entries[0].creativeReceiptVerified, true)
   assert.equal(result.automaticSendAllowed, false)
+})
+
+test('a good PNG and caption cannot bypass missing, failed, stale or mismatched creative review', t => {
+  const { root, manifest, entry, receipt, writeReceipt } = fixture(t)
+  const goodReceipt = structuredClone(receipt)
+  for (const [breakReceipt, finding] of [
+    [() => { receipt.status = 'hold' }, /incomplete or held/],
+    [() => { receipt.systemVersion = 'obsolete' }, /stale/],
+    [() => { receipt.packetObservedAt = new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString() }, /stale/],
+    [() => { receipt.context.scopeKey = 'another-brand' }, /exact brand scope/],
+    [() => { receipt.context.artifactSha256 = sha('older export') }, /artwork and caption bytes/],
+    [() => { receipt.context.captionSha256 = sha('older caption') }, /artwork and caption bytes/],
+  ]) {
+    Object.assign(receipt, structuredClone(goodReceipt))
+    breakReceipt()
+    writeReceipt()
+    const result = auditDelivery(manifest, root)
+    assert.equal(result.transportChecksPassed, true)
+    assert.equal(result.holdCount, 1)
+    assert.match(result.entries[0].findings.join(), finding)
+  }
+  delete entry.creativeReceipt
+  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /Run the current Picasso creative preflight/)
 })
 
 test('Delivered, Sent and ambiguous message witnesses all prevent blind replay', t => {
@@ -76,10 +107,13 @@ test('changed artwork bytes and false dimensions invalidate the selected export'
 })
 
 test('allocated captions retain Unicode and CRLF, while signatures and stale copy fail', t => {
-  const { root, manifest, entry } = fixture(t)
+  const { root, manifest, entry, receipt, writeReceipt } = fixture(t)
   const text = 'We’ll help. Café.\n\nJanuary.'
   entry.captionSha256 = sha(text)
-  writeFileSync(join(root, 'caption.txt'), text.replaceAll('\n', '\r\n'))
+  const crlf = text.replaceAll('\n', '\r\n')
+  writeFileSync(join(root, 'caption.txt'), crlf)
+  receipt.context.captionSha256 = sha(crlf)
+  writeReceipt()
   assert.equal(auditDelivery(manifest, root).transportChecksPassed, true)
   for (const bad of ['Changed caption.', `${text}\n\n— PICASSO`]) {
     writeFileSync(join(root, 'caption.txt'), bad)

@@ -1,6 +1,6 @@
 // One model-independent contract for the staff UI, connector and local preflight.
 // No network, credentials, rendering or publishing authority in this module.
-export const PICASSO_VERSION = '1.2.0'
+export const PICASSO_VERSION = '1.3.0'
 export const DESIGN_FORMATS = ['still_poster', 'animated_poster', 'video'] as const
 export type DesignFormat = typeof DESIGN_FORMATS[number]
 export type DesignStage = 'internal_review' | 'approved_final'
@@ -123,6 +123,10 @@ interface DesignReviewCheck {
   id: string; result: 'pass' | 'fail' | 'hold' | 'na'; reason: string; evidence: DesignReviewEvidence[]
   subjectTreatment?: 'prominent_people' | 'no_prominent_people'
   visualTreatment?: 'real_source' | 'original_graphic'
+  creativeCritique?: {
+    firstRead: string; imageHeadlineRelationship: string; avoidedRejection: string
+    strongestObjection: string; objectionDisposition: 'resolved' | 'open'; resolution: string
+  }
 }
 export interface DesignReview {
   systemVersion: string; context: DesignReviewContext; reviewer: string; reviewedAt: string
@@ -153,6 +157,12 @@ function conceptReviewProblem(check: DesignReviewCheck, evidence: DesignReviewEv
   if (!hash(approved) || !hash(rejected) || approved === rejected) return 'bind the two different comparison visuals to their exact file hashes.'
   if (rejected === ctx.artifactSha256) return 'the current export matches the rejected comparison.'
   if (approved === ctx.artifactSha256) return 'compare the new export with a separate approved reference.'
+
+  const critique = check.creativeCritique
+  if (critique?.objectionDisposition === 'open') return 'the strongest creative objection is still open.'
+  if (critique?.objectionDisposition !== 'resolved' || ![critique.firstRead, critique.imageHeadlineRelationship, critique.avoidedRejection, critique.strongestObjection, critique.resolution].every(text)) {
+    return 'record the first read, image–headline relationship, avoided rejection, and how the strongest objection was resolved in this export.'
+  }
 }
 
 // A receipt checks declarations and evidence bindings, not the truth/taste of an image.
@@ -185,6 +195,6 @@ export function evaluateDesignReview(value: unknown, ctx: DesignReviewContext, n
     }
   }
   return { systemVersion: PICASSO_VERSION, status: problems.length ? 'hold' : 'checklist_complete', problems,
-    items: PICASSO_CHECKS.map(d => { const c = checks.find(x => x?.id === d.id); return { id: d.id, applicable: applicableCheck(d, ctx), result: c?.result ?? 'missing', reason: c?.reason ?? '', evidence: c?.evidence ?? [], ...(d.id === 'source_quality' && { subjectTreatment: c?.subjectTreatment ?? null }), ...(d.id === 'concept' && ctx.format !== 'video' && { visualTreatment: c?.visualTreatment ?? null }) } }),
+    items: PICASSO_CHECKS.map(d => { const c = checks.find(x => x?.id === d.id); return { id: d.id, applicable: applicableCheck(d, ctx), result: c?.result ?? 'missing', reason: c?.reason ?? '', evidence: c?.evidence ?? [], ...(d.id === 'source_quality' && { subjectTreatment: c?.subjectTreatment ?? null }), ...(d.id === 'concept' && ctx.format !== 'video' && { visualTreatment: c?.visualTreatment ?? null, creativeCritique: c?.creativeCritique ?? null }) } }),
     checksAreDeclarations: true, creativeApprovalEstablished: false, sendAuthorised: false, publicationAuthorised: false }
 }

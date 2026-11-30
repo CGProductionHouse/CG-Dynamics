@@ -7,6 +7,8 @@ import { auditCaption } from './caption-guard.mjs'
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 const hasText = value => typeof value === 'string' && value.trim().length > 0
 const hash = value => /^[a-f0-9]{64}$/.test(value ?? '')
+const standard = JSON.parse(readFileSync(new URL('../../docs/ai-workforce/graphic-designer/picasso-standard.v1.json', import.meta.url), 'utf8'))
+const maxReceiptAge = 24 * 60 * 60 * 1000
 
 function localBytes(root, file) {
   if (!hasText(file) || isAbsolute(file)) throw new Error('Use a job-relative file path')
@@ -19,7 +21,28 @@ function localBytes(root, file) {
   return readFileSync(target)
 }
 
-/** Read-only transport audit. Caller-supplied history is NOT authoritative approval. */
+function checkCreativeReceipt(entry, manifest, root) {
+  if (!hasText(entry.creativeReceipt)) throw new Error('Run the current Picasso creative preflight before opening an approval attachment')
+  const receipt = JSON.parse(localBytes(root, entry.creativeReceipt).toString('utf8'))
+  if (receipt?.systemVersion !== standard.version || receipt.status !== 'checklist_complete' ||
+      !Array.isArray(receipt.problems) || receipt.problems.length) {
+    throw new Error('Creative receipt is stale, incomplete or held')
+  }
+  const { context } = receipt
+  if (!hasText(manifest.scopeKey) || context?.clientId !== manifest.clientId || context.scopeKey !== manifest.scopeKey ||
+      context.format !== 'still_poster' || context.stage !== 'internal_review' ||
+      context.artifactSha256 !== entry.sha256 || context.captionSha256 !== digest(localBytes(root, entry.caption))) {
+    throw new Error('Creative receipt must match the exact brand scope, review stage, artwork and caption bytes')
+  }
+  const now = Date.now()
+  const observed = Date.parse(receipt.packetObservedAt)
+  const evaluated = Date.parse(receipt.evaluatedAt)
+  if (!Number.isFinite(observed) || !Number.isFinite(evaluated) || observed > evaluated || evaluated > now || now - observed > maxReceiptAge) {
+    throw new Error('Creative receipt or source packet is stale or has an invalid timestamp')
+  }
+}
+
+/** Read-only approval handoff audit. Caller-supplied evidence is not send authority. */
 export function auditDelivery(manifest, root, histories = []) {
   if (!manifest || !hasText(manifest.clientId) || !hasText(manifest.designId) || !hasText(manifest.recipient)) {
     throw new Error('Exact client, design and recipient are required')
@@ -74,15 +97,25 @@ export function auditDelivery(manifest, root, histories = []) {
     const uncertain = witnesses.some(old => !hasText(old.messageId) &&
       hasText(old.deliveryStatus) && !['not sent', 'not-sent'].includes(old.deliveryStatus.toLowerCase()))
     if (uncertain) findings.push('Delivery status lacks a message witness; inspect the live chat before retrying')
+    const transportChecksPassed = findings.length === 0
+    const needsCreativeReview = transportChecksPassed && !messageIds.length
+    if (needsCreativeReview) {
+      try {
+        checkCreativeReceipt(entry, manifest, root)
+      } catch (error) {
+        findings.push(error.message)
+      }
+    }
     return {
       poster: entry.poster, pageId: entry.pageId, sha256: entry.sha256,
-      transportChecksPassed: findings.length === 0,
+      transportChecksPassed,
+      creativeReceiptVerified: needsCreativeReview && !findings.length,
       state: findings.length ? 'hold' : messageIds.length ? 'already-recorded' : 'unrecorded',
       messageIds, findings,
     }
   })
   return {
-    schemaVersion: 1, clientId: manifest.clientId, designId: manifest.designId, recipient: manifest.recipient,
+    schemaVersion: 2, clientId: manifest.clientId, designId: manifest.designId, recipient: manifest.recipient,
     transportChecksPassed: results.every(item => item.transportChecksPassed),
     alreadyRecordedCount: results.filter(item => item.state === 'already-recorded').length,
     unrecordedCount: results.filter(item => item.state === 'unrecorded').length,
@@ -92,7 +125,7 @@ export function auditDelivery(manifest, root, histories = []) {
       'Unrecorded means no matching witness in the supplied history, not proof of an unsent message.',
       'History and recipient identity are caller supplied; recheck the exact live chat after an uncertain send.',
       'PNG header/hash checks do not decode pixels, establish HD source quality, colour management or creative approval.',
-      'Does not verify brand, facts, reuse coverage, human approval, schedule, live mention entities or send authority.',
+      'Creative receipt checks are local prerequisites. They do not authenticate evidence or verify visual judgment, human approval, schedule, live mention entities or send authority.',
       'Does not send, mutate artwork/captions, reset delivery status or replace immutable historical receipts.',
     ],
   }
@@ -120,7 +153,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(JSON.stringify({ transportChecksPassed: result.transportChecksPassed,
       alreadyRecordedCount: result.alreadyRecordedCount, unrecordedCount: result.unrecordedCount,
       holdCount: result.holdCount, automaticSendAllowed: false }))
-    if (!result.transportChecksPassed || result.alreadyRecordedCount) process.exitCode = 1
+    if (result.holdCount || result.alreadyRecordedCount) process.exitCode = 1
   } catch (error) {
     console.error(error.message)
     process.exitCode = 1

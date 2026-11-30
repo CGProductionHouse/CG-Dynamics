@@ -241,6 +241,13 @@ the new work avoids. If no client-specific rejection is relevant, use a retained
 unsuitable example that demonstrates the risk and record why. Never claim that a
 draft example was rejected by the owner when it was only screened out in review.
 
+Record the critique in `creativeCritique`: the caption-hidden `firstRead`,
+the `imageHeadlineRelationship`, the specific `avoidedRejection`, the
+`strongestObjection`, its `objectionDisposition` and the observed `resolution`
+in the final export. An open objection blocks the check even if the result was
+marked pass elsewhere. Do not resolve one by weakening the brief, defending the
+design with the caption or citing technical export quality.
+
 The local preflight checks comparison file bytes. It cannot tell whether the
 reviewer read the images or whether the written reasoning is sound. The reviewer
 must fail work that resembles rejected treatment, including a fresh export or a
@@ -276,6 +283,11 @@ when facts/rules/feedback change. New receipt files use exclusive creation, neve
 overwrite sources. Exit 0 means checklist declarations complete, 2 means hold,
 1 means an input/I/O error. Even exit 0 always states **send/publication not authorised**.
 This is a local prerequisite, not a deployed universal messaging interceptor.
+For a new still-poster approval attachment, feed that successful receipt into
+the [delivery guard](../../../scripts/poster-studio/README.md#privacy-and-provenance)
+before opening the attachment picker. Use the exact brand scope, artwork and
+caption bytes. Re-run after any change or after new feedback, even inside the
+24-hour freshness window. Preserve old message receipts for duplicate checks.
 
 Reuse proven specific checks instead of replacing them:
 

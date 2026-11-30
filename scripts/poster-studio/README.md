@@ -181,9 +181,14 @@ node scripts/poster-studio/delivery-guard.mjs <manifest.json> --history <earlier
 node --test tests/posterDeliveryGuard.test.mjs tests/captionGuard.test.mjs
 ```
 
-The manifest names exact `clientId`, `designId`, `recipient` and `entries`. Each
+The manifest names exact `clientId`, `scopeKey`, `designId`, `recipient` and `entries`. Each
 entry binds `poster`, stable `pageId`, job-relative `png`/`caption`, artwork
 `sha256`, canonical `captionSha256` and actual `dimensions: [width,height]`.
+Each new still-poster approval attachment also needs `creativeReceipt`, the
+job-relative receipt written by `design-preflight.mjs`. The guard stops if the
+receipt is missing, held, expired, on an old checklist version, or bound to
+another client, brand scope, stage, PNG or exact caption bytes. The caption's
+transport hash normalises line endings. Its preflight hash covers the raw bytes.
 Retain observed `messageId`/`deliveryStatus` once sent. The guard checks local
 hashes, PNG header dimensions, allocated unsigned UTF-8 caption and containment;
 it never changes a file or resets a delivery. Existing receipts cannot be overwritten.
@@ -191,9 +196,9 @@ Any matching message witness, including Sent/unknown, stops blind replay. Matchi
 payloads in the same exact client/destination remain recorded across renamed
 pages/workbenches. A status without a message ID is held for live investigation.
 
-Exit1 means a transport hold **or an already-recorded delivery**, with the distinct
-reason in the receipt. Exit0 only means no transport failure/witness was found in
-the supplied records. It is not send authority, fresh chat identity, complete
+Exit 1 means a creative receipt or transport hold, or an already-recorded
+delivery. Exit 0 means the supplied files, receipt and history passed these local
+checks. It is not send authority, fresh chat identity, complete
 history, HD source-quality, PNG pixel validation, creative approval, source/reuse
 clearance or schedule verification. `automaticSendAllowed` is always false.
 After an uncertain UI action, read the exact live chat before retrying. Run on the

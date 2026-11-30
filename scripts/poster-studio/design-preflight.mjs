@@ -37,7 +37,7 @@ export async function runPreflight(args) {
   if (!flags.has('--review') && !flags.has('--init-review')) throw new Error('Supply --review or --init-review <new-file>.')
   const json = async key => JSON.parse(await readFile(flags.get(key),'utf8'))
   const [packet,job,artifact,caption] = await Promise.all([json('--packet'),json('--job'),readFile(flags.get('--artifact')),readFile(flags.get('--caption'))])
-  const server = await createServer({ root: resolve(import.meta.dirname,'../..'), logLevel: 'error', optimizeDeps:{noDiscovery:true,entries:[]}, server: { middlewareMode: true }, appType: 'custom' })
+  const server = await createServer({ root: resolve(import.meta.dirname,'../..'), logLevel: 'error', optimizeDeps:{noDiscovery:true,entries:[]}, server: { middlewareMode: true, ws: false }, appType: 'custom' })
   try {
     const s = await server.ssrLoadModule('/supabase/functions/_shared/picassoDesignSystem.ts')
     const now = new Date().toISOString()
@@ -53,7 +53,7 @@ export async function runPreflight(args) {
     if (packet.status !== 'ready' || packet.clientId !== job.clientId || packet.scopeKey !== job.scopeKey || packet.packSha256 !== ctx.packSha256 || packet.rulesSha256 !== ctx.rulesSha256 || active.length !== rules.length) blockers.push('Packet is not ready or its exact scope/pack/rules binding changed.')
     if (flags.has('--init-review')) {
       const skeleton = { systemVersion:s.PICASSO_VERSION, context:ctx, reviewer:'', reviewedAt:now,
-        checks:s.PICASSO_CHECKS.map(c => ({ id:c.id, result:s.applicableCheck(c,ctx)?'hold':'na', reason:s.applicableCheck(c,ctx)?'Evidence not yet reviewed.':`Not applicable to ${ctx.format}/${ctx.stage}; audio=${ctx.hasAudio}, print=${ctx.isPrint}.`, evidence:[], ...(c.id === 'source_quality' && { subjectTreatment: null }), ...(c.id === 'concept' && ctx.format !== 'video' && { visualTreatment: null }) })) }
+        checks:s.PICASSO_CHECKS.map(c => ({ id:c.id, result:s.applicableCheck(c,ctx)?'hold':'na', reason:s.applicableCheck(c,ctx)?'Evidence not yet reviewed.':`Not applicable to ${ctx.format}/${ctx.stage}; audio=${ctx.hasAudio}, print=${ctx.isPrint}.`, evidence:[], ...(c.id === 'source_quality' && { subjectTreatment: null }), ...(c.id === 'concept' && ctx.format !== 'video' && { visualTreatment: null, creativeCritique: { firstRead:'', imageHeadlineRelationship:'', avoidedRejection:'', strongestObjection:'', objectionDisposition:'open', resolution:'' } }) })) }
       await writeFile(flags.get('--init-review'),JSON.stringify(skeleton,null,2)+'\n',{flag:'wx'})
     }
     const review = flags.has('--review') ? await json('--review') : null
@@ -61,7 +61,7 @@ export async function runPreflight(args) {
     const result = s.evaluateDesignReview(review,ctx,now)
     result.problems.unshift(...blockers)
     if (result.problems.length) result.status='hold'
-    const receipt = { ...result, evaluatedAt:now, context:ctx, evidenceAuthenticity:'Declared evidence must be inspected; this validator does not authenticate external locators or judge creative taste.' }
+    const receipt = { ...result, evaluatedAt:now, packetObservedAt:packet.observedAt ?? null, context:ctx, evidenceAuthenticity:'Declared evidence must be inspected; this validator does not authenticate external locators or judge creative taste.' }
     await writeFile(flags.get('--out'),JSON.stringify(receipt,null,2)+'\n',{flag:'wx'})
     return receipt
   } finally { await server.close() }

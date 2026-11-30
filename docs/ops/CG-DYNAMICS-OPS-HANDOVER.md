@@ -1,3 +1,14 @@
+## 30 November — PICASSO creative check before attachment
+
+Same #948 / draft #956. The existing local delivery guard now requires a
+current v1.3 preflight receipt for new still-poster review attachments, bound
+to the exact client scope, artwork and caption. A readable export and correct
+caption cannot substitute for the structured concept critique. Open objections
+hold. Historical sends stay in the replay check. This is a local prerequisite
+for staff and agent workflows. Live WhatsApp and company ChatGPT enforcement
+have not been deployed. Keep the rejected CG artwork and its send history
+private. Continue the real summer crew brief only from a suitable source.
+
 ## 30 November — PICASSO creative hold before delivery
 
 Same #948 / draft #956. A polished but generic illustration reached private review

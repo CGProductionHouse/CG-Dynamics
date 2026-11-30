@@ -30,6 +30,14 @@ function makeReview(c) {
     if (check.id === 'source_quality') item.subjectTreatment = 'no_prominent_people'
     if (check.id === 'concept' && c.format !== 'video') {
       item.visualTreatment = 'real_source'
+      item.creativeCritique = {
+        firstRead: 'The technician checks the installed fixture.',
+        imageHeadlineRelationship: 'The hands show the clearance the headline asks about.',
+        avoidedRejection: 'A standalone part would obscure who is doing the work.',
+        strongestObjection: 'The original crop hid the check.',
+        objectionDisposition: 'resolved',
+        resolution: 'The wider crop shows both contact points.',
+      }
       item.evidence = [
         { ...evidence, role:'final_first_read' },
         ...Object.entries(comparisonFixtures).map(([role,bytes]) => ({
@@ -42,7 +50,7 @@ function makeReview(c) {
   })
   return { systemVersion:s.PICASSO_VERSION, context:{...c}, reviewer:'Test agent visual review', reviewedAt:'2026-11-25T11:00:00Z', checks }
 }
-before(async()=>{server=await createServer({logLevel:'error',optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true},appType:'custom'});s=await server.ssrLoadModule('/supabase/functions/_shared/picassoDesignSystem.ts');adapter=await server.ssrLoadModule('/supabase/functions/cg-dynamics-mcp/picassoContext.ts')})
+before(async()=>{server=await createServer({logLevel:'error',optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true,ws:false},appType:'custom'});s=await server.ssrLoadModule('/supabase/functions/_shared/picassoDesignSystem.ts');adapter=await server.ssrLoadModule('/supabase/functions/cg-dynamics-mcp/picassoContext.ts')})
 after(async()=>{await server?.close()})
 
 test('complete exact-client pack is ready only for its explicit scope',()=>{
@@ -190,6 +198,16 @@ test('graphic-led brief requires separate actual positive and negative visual ev
     concept.evidence = evidence
     assert.equal(s.evaluateDesignReview(review,context,now).status,'hold')
   }
+})
+test('a concept pass cannot override an open objection or an empty resolution', () => {
+  const context = ctx()
+  const review = makeReview(context)
+  const concept = review.checks.find(check => check.id === 'concept')
+  concept.creativeCritique.objectionDisposition = 'open'
+  assert.match(s.evaluateDesignReview(review,context,now).problems.join(' '), /objection is still open/)
+  concept.creativeCritique.objectionDisposition = 'resolved'
+  concept.creativeCritique.resolution = ''
+  assert.match(s.evaluateDesignReview(review,context,now).problems.join(' '), /strongest objection was resolved/)
 })
 function fakeDb(profile,rules=[],fail=false) {
   const calls=[]
