@@ -1,3 +1,12 @@
+## 30 November — PICASSO original assets recovered
+
+Same #948 / draft #956. Retrieved three exact design logo originals through
+the company OneDrive browser after connector content reads failed. The
+Central Canvas anniversary PNG is opaque. Verified hashes, and six font files
+with licences and local FreeType loads. Updated all seven private candidates.
+The validator still holds every candidate. No pack activation or live writes.
+[Source evidence summary](../ai-workforce/graphic-designer/BRAND-INTAKE-2026-11-29.md#30-november--exact-originals-and-local-font-evidence)
+
 ## 30 November — PICASSO pack evidence and validator correction
 
 Same #948 / draft #956. Seven private exact-client candidate packets tested

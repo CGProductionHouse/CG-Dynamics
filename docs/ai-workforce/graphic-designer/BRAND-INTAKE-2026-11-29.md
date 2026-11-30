@@ -200,3 +200,21 @@ branches unbound until their exact kit scope is proved.
 The shared validator now requires a real string for a Canva Kit ID. The missing
 field, numeric ID and array regression cases are covered. No schema change or
 production write was required.
+
+## 30 November — exact originals and local font evidence
+
+Opened three previously blocked files through the signed-in company OneDrive
+browser. Exact file byte counts matched the listings. The private
+`asset-evidence-2026-11-30/` receipt stores source IDs, hashes, dimensions and
+alpha evidence for the company lockup, Cape Lumber and the Central Canvas
+anniversary artwork. Central Canvas was opaque and matched its retained
+archive. The verified originals still need use, clear-space and validity rules
+for any intended production placement.
+
+Six tested files across five open font families were retrieved with their
+licences at one pinned official revision and opened directly in FreeType.
+File licence and renderer availability are independent of an approved role or
+exact scope. Treat commercial publisher information as evidence of applicable
+terms and keep client entitlement under review. The revised seven private
+candidates have asset evidence and prior-candidate hashes. The actual shared
+validator still holds each. No pack or source permissions were changed.
