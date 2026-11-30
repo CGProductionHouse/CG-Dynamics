@@ -19,7 +19,7 @@ const makePack=()=>({schemaVersion:1,clientId:id,revision:'r1',status:'reviewed'
   voice:'Specific and warm',claimsAndContacts:ref('CG Dynamics'),photography:ref(),approvedExamples:[ref('Canva')],feedback:[ref('CG Dynamics')],
 }]})
 const ctx=()=>({clientId:id,scopeKey:'group',packRevision:'r1',packSha256:sha,rulesSha256:sha,briefSha256:sha,artifactSha256:sha,captionSha256:sha,format:'still_poster',stage:'internal_review',hasAudio:false,isPrint:false})
-const makeReview=c=>({systemVersion:s.PICASSO_VERSION,context:{...c},reviewer:'Test agent visual review',reviewedAt:'2026-11-25T11:00:00Z',checks:s.PICASSO_CHECKS.map(d=>({id:d.id,result:s.applicableCheck(d,c)?'pass':'na',reason:'Inspected fixture evidence for this exact revision.',evidence:[{kind:d.evidence,locator:'private-receipts/fixture',observation:'Specific observed test result; not real creative approval.',artifactSha256:c.artifactSha256}]}))})
+const makeReview=c=>({systemVersion:s.PICASSO_VERSION,context:{...c},reviewer:'Test agent visual review',reviewedAt:'2026-11-25T11:00:00Z',checks:s.PICASSO_CHECKS.map(d=>({id:d.id,result:s.applicableCheck(d,c)?'pass':'na',reason:'Inspected fixture evidence for this exact revision.',...(d.id==='source_quality' && {subjectTreatment:'no_prominent_people'}),evidence:[{kind:d.evidence,locator:'private-receipts/fixture',observation:'Specific observed test result; not real creative approval.',artifactSha256:c.artifactSha256}]}))})
 before(async()=>{server=await createServer({logLevel:'error',optimizeDeps:{noDiscovery:true,entries:[]},server:{middlewareMode:true},appType:'custom'});s=await server.ssrLoadModule('/supabase/functions/_shared/picassoDesignSystem.ts');adapter=await server.ssrLoadModule('/supabase/functions/cg-dynamics-mcp/picassoContext.ts')})
 after(async()=>{await server?.close()})
 
@@ -107,6 +107,30 @@ test('audio, print and final approval become mandatory only for their actual con
     assert.equal(s.evaluateDesignReview(r,c,now).status,'checklist_complete')
     r.checks.find(x=>x.id===key).result='na';assert.equal(s.evaluateDesignReview(r,c,now).status,'hold')
   }
+})
+test('prominent portraits hold until all distinct visual checks bind to the current crop',()=>{
+  const context=ctx(), review=makeReview(context)
+  const portrait=review.checks.find(check=>check.id==='source_quality')
+  delete portrait.subjectTreatment
+  assert.match(s.evaluateDesignReview(review,context,now).problems.join(' '),/record whether people are prominent/)
+
+  portrait.subjectTreatment='prominent_people'
+  assert.match(s.evaluateDesignReview(review,context,now).problems.join(' '),/retain separate selected-crop/)
+  portrait.evidence=['selected_crop','alternative_comparison','approved_reference'].map(role=>({
+    ...portrait.evidence[0], role, locator:`private-fixture/${role}`,
+  }))
+  assert.equal(s.evaluateDesignReview(review,context,now).status,'checklist_complete')
+
+  const reference=portrait.evidence[2]
+  reference.artifactSha256='b'.repeat(64)
+  assert.equal(s.evaluateDesignReview(review,context,now).status,'hold')
+  reference.artifactSha256=context.artifactSha256
+  reference.locator=portrait.evidence[0].locator
+  assert.equal(s.evaluateDesignReview(review,context,now).status,'hold')
+
+  reference.locator='private-fixture/approved_reference'
+  portrait.result='fail'
+  assert.match(s.evaluateDesignReview(review,context,now).problems.join(' '),/source_quality: fail/)
 })
 test('fingerprints are key-order stable but bind content changes',async()=>{
   assert.equal(await s.designFingerprint({a:1,b:2}),await s.designFingerprint({b:2,a:1}))

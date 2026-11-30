@@ -1,6 +1,6 @@
 {
   "system": "PICASSO",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "formats": [
     "still_poster",
     "animated_poster",
@@ -47,7 +47,7 @@
       "id": "source_quality",
       "area": "Photography",
       "evidence": "visual",
-      "instruction": "Inspect actual source crop at useful resolution: focus, eyes/expression/action, hands/equipment and service relevance. Reject awkward, blurred or unsuitable sources rather than conceal them with effects."
+      "instruction": "Review originals before layout. For prominent people, compare the selected crop, credible alternatives and an approved portrait or the person’s own verified public example for this style. At intended size check eye/face focus, light, expression, angle, pose/gesture, crop and role. Prefer suitable original stills. Video frames must meet the same visual bar. If uncertain, hold or choose an appropriate non-portrait visual. Check the exact export crop again."
     },
     {
       "id": "photo_finish",

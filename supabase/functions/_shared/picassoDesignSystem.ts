@@ -1,6 +1,6 @@
 // One model-independent contract for the staff UI, connector and local preflight.
 // No network, credentials, rendering or publishing authority in this module.
-export const PICASSO_VERSION = '1.0.0'
+export const PICASSO_VERSION = '1.1.0'
 export const DESIGN_FORMATS = ['still_poster', 'animated_poster', 'video'] as const
 export type DesignFormat = typeof DESIGN_FORMATS[number]
 export type DesignStage = 'internal_review' | 'approved_final'
@@ -16,7 +16,7 @@ export const PICASSO_CHECKS: readonly DesignCheck[] = [
   { id: 'source_rights', area: 'Sources', evidence: 'source', instruction: 'Select genuine suitable originals with OneDrive item/locator and hash; verify rights and any permitted stock. Preserve exact people, products, food, venues and logos; no generative reconstruction or distorted scaling.' },
   { id: 'reuse_social', area: 'Freshness', evidence: 'history', instruction: 'Inspect actual relevant brand social artwork with dates/locators and retain comparison evidence. Captions, sibling feeds and Canva labels are insufficient; insufficient coverage holds even an internal draft send.' },
   { id: 'reuse_queue', area: 'Freshness', evidence: 'history', instruction: 'Check approval messages, queued/scheduled artwork, Canva history and shared human/AI ledger: exact/near image, same shoot, visible people, branch, product/service, headline, concept and mechanism. No reused photo or same person in a cycle without explicit reviewed exception. No biometric database.' },
-  { id: 'source_quality', area: 'Photography', evidence: 'visual', instruction: 'Inspect actual source crop at useful resolution: focus, eyes/expression/action, hands/equipment and service relevance. Reject awkward, blurred or unsuitable sources rather than conceal them with effects.' },
+  { id: 'source_quality', area: 'Photography', evidence: 'visual', instruction: 'Review originals before layout. For prominent people, compare the selected crop, credible alternatives and an approved portrait or the person’s own verified public example for this style. At intended size check eye/face focus, light, expression, angle, pose/gesture, crop and role. Prefer suitable original stills. Video frames must meet the same visual bar. If uncertain, hold or choose an appropriate non-portrait visual. Check the exact export crop again.' },
   { id: 'photo_finish', area: 'Photography', evidence: 'visual', instruction: 'Compare original, separate edited derivative and final crop: colour-managed exposure, highlights/shadows, face luminance, WB/casts, contrast, texture, detail/noise. Preserve skin/atmosphere; no clipped JPEG recovery claims, plastic skin or body reshaping. Retouch temporary blemishes only.' },
   { id: 'concept', area: 'Craft', evidence: 'visual', instruction: 'Artwork and wording communicate the same clear, interesting concept without needing the caption to explain it. Avoid generic AI filler, invented services and decorative props mistaken for real factual scenes.' },
   { id: 'batch_variety', area: 'Craft', evidence: 'visual', instruction: 'Inspect the rendered batch beside recent approved work: complementary but distinct concepts, sources/crops, hierarchy, logo/CTA placement and mechanisms. Colour/photo swaps or renamed template tags alone do not establish freshness.' },
@@ -110,11 +110,30 @@ export interface DesignReviewContext {
   artifactSha256: string; captionSha256: string; format: DesignFormat; stage: DesignStage
   hasAudio: boolean; isPrint: boolean
 }
+const PORTRAIT_EVIDENCE_ROLES = ['selected_crop', 'alternative_comparison', 'approved_reference'] as const
+interface DesignReviewEvidence {
+  kind: EvidenceKind; locator: string; observation: string; artifactSha256?: string
+  role?: typeof PORTRAIT_EVIDENCE_ROLES[number]
+}
+interface DesignReviewCheck {
+  id: string; result: 'pass' | 'fail' | 'hold' | 'na'; reason: string; evidence: DesignReviewEvidence[]
+  subjectTreatment?: 'prominent_people' | 'no_prominent_people'
+}
 export interface DesignReview {
   systemVersion: string; context: DesignReviewContext; reviewer: string; reviewedAt: string
-  checks: { id: string; result: 'pass' | 'fail' | 'hold' | 'na'; reason: string; evidence: { kind: EvidenceKind; locator: string; observation: string; artifactSha256?: string }[] }[]
+  checks: DesignReviewCheck[]
 }
 export const applicableCheck = (check: DesignCheck, ctx: DesignReviewContext) => !check.when || (check.when === 'motion' ? ctx.format !== 'still_poster' : check.when === 'audio' ? ctx.hasAudio : check.when === 'print' ? ctx.isPrint : ctx.stage === 'approved_final')
+
+function portraitReviewProblem(check: DesignReviewCheck, evidence: DesignReviewEvidence[]): string | undefined {
+  if (check.subjectTreatment === 'no_prominent_people') return
+  if (check.subjectTreatment !== 'prominent_people') return 'record whether people are prominent in the selected imagery.'
+
+  const locators = PORTRAIT_EVIDENCE_ROLES.map(role => evidence.find(item => item.role === role)?.locator.trim())
+  if (locators.some(locator => !locator) || new Set(locators).size !== PORTRAIT_EVIDENCE_ROLES.length) {
+    return 'retain separate selected-crop, alternative-comparison and approved-reference evidence for this revision.'
+  }
+}
 
 // A receipt checks declarations and evidence bindings, not the truth/taste of an image.
 // Readiness is never authority to send, publish or bypass an existing approval gate.
@@ -134,9 +153,14 @@ export function evaluateDesignReview(value: unknown, ctx: DesignReviewContext, n
       continue
     }
     if (check.result !== 'pass') { problems.push(`${definition.id}: ${check.result ?? 'missing'} blocks readiness.`); continue }
-    if (!Array.isArray(check.evidence) || !check.evidence.some(e => e && e.kind === definition.evidence && text(e.locator) && text(e.observation) && (definition.evidence !== 'visual' || e.artifactSha256 === ctx.artifactSha256))) problems.push(`${definition.id}: ${definition.evidence} evidence for the actual revision required.`)
+    const evidence = Array.isArray(check.evidence) ? check.evidence.filter(item => item && item.kind === definition.evidence && text(item.locator) && text(item.observation) && (definition.evidence !== 'visual' || item.artifactSha256 === ctx.artifactSha256)) : []
+    if (!evidence.length) problems.push(`${definition.id}: ${definition.evidence} evidence for the actual revision required.`)
+    if (definition.id === 'source_quality') {
+      const portraitProblem = portraitReviewProblem(check, evidence)
+      if (portraitProblem) problems.push(`${definition.id}: ${portraitProblem}`)
+    }
   }
   return { systemVersion: PICASSO_VERSION, status: problems.length ? 'hold' : 'checklist_complete', problems,
-    items: PICASSO_CHECKS.map(d => { const c = checks.find(x => x?.id === d.id); return { id: d.id, applicable: applicableCheck(d, ctx), result: c?.result ?? 'missing', reason: c?.reason ?? '', evidence: c?.evidence ?? [] } }),
+    items: PICASSO_CHECKS.map(d => { const c = checks.find(x => x?.id === d.id); return { id: d.id, applicable: applicableCheck(d, ctx), result: c?.result ?? 'missing', reason: c?.reason ?? '', evidence: c?.evidence ?? [], ...(d.id === 'source_quality' && { subjectTreatment: c?.subjectTreatment ?? null }) } }),
     checksAreDeclarations: true, creativeApprovalEstablished: false, sendAuthorised: false, publicationAuthorised: false }
 }

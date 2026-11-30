@@ -1,3 +1,13 @@
+## 30 November — PICASSO portrait selection before layout
+
+Same #948 / draft #956. The source-quality check now requires explicit
+subject treatment and separate current-revision crop, comparison and reference
+evidence for prominent people. Check native detail, focus, light, pose,
+perspective and suitability against verified examples before compositing. Treat
+unsuitable or unverified portraits as held. The local evidence gate accepts
+review declarations and never establishes publication authority. Record
+individual source decisions in the private job. No production changes.
+
 ## 30 November — PICASSO company Brand Pack pilot
 
 Same #948 / draft #956. Re-read the owner-designated Wake Up carousel walkthrough

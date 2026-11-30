@@ -31,7 +31,7 @@ export async function runPreflight(args) {
     if (packet.status !== 'ready' || packet.clientId !== job.clientId || packet.scopeKey !== job.scopeKey || packet.packSha256 !== ctx.packSha256 || packet.rulesSha256 !== ctx.rulesSha256 || active.length !== rules.length) blockers.push('Packet is not ready or its exact scope/pack/rules binding changed.')
     if (flags.has('--init-review')) {
       const skeleton = { systemVersion:s.PICASSO_VERSION, context:ctx, reviewer:'', reviewedAt:now,
-        checks:s.PICASSO_CHECKS.map(c => ({ id:c.id, result:s.applicableCheck(c,ctx)?'hold':'na', reason:s.applicableCheck(c,ctx)?'Evidence not yet reviewed.':`Not applicable to ${ctx.format}/${ctx.stage}; audio=${ctx.hasAudio}, print=${ctx.isPrint}.`, evidence:[] })) }
+        checks:s.PICASSO_CHECKS.map(c => ({ id:c.id, result:s.applicableCheck(c,ctx)?'hold':'na', reason:s.applicableCheck(c,ctx)?'Evidence not yet reviewed.':`Not applicable to ${ctx.format}/${ctx.stage}; audio=${ctx.hasAudio}, print=${ctx.isPrint}.`, evidence:[], ...(c.id === 'source_quality' && { subjectTreatment: null }) })) }
       await writeFile(flags.get('--init-review'),JSON.stringify(skeleton,null,2)+'\n',{flag:'wx'})
     }
     const review = flags.has('--review') ? await json('--review') : null

@@ -160,7 +160,35 @@ Preserve atmosphere, skin and texture; sharpen appropriately without hiding blur
 Retouch temporary blemishes only. Do not promise recovery of clipped JPEG data,
 reshape bodies/faces, remove permanent features or generate replacement identities.
 Monochrome can be a reviewed editorial choice, not an automatic escape from bad WB.
-No awkward expression, closed eyes or irrelevant photo just to fill the package.
+### People-led image selection
+
+Do the first review **before the photo goes into the layout**. Shortlist genuine
+originals for the intended role. Compare their proposed crops at intended size
+and at 100%, with an approved portrait or an example the person has chosen to
+publish and that is verified as theirs. For a group, check each prominent person.
+Reference posts inform presentation preferences; they supply neither reusable art
+nor inferred consent. Compare light, pose and framing, never identify people by
+facial similarity or store personal profile photos in the repository.
+
+Check usable detail around the eyes and face, compression and blur, face light,
+natural expression, camera angle and perspective, hands, posture, and how the crop
+interacts with typography and masks. A still captured for the purpose is the first
+choice. Check neighbouring frames before using a video still and never treat an
+upscale, sharpening, masking or a high-resolution export as restored detail.
+Record why stronger alternatives win or why the current crop is held. If the
+selected image fails or a verified benchmark is missing, pick a stronger source
+or use a concept that can work without a prominent person. Check the final
+export at feed size and 100% before any approval send.
+
+For the `source_quality` result, set `subjectTreatment` to `prominent_people` or
+`no_prominent_people`. With prominent people, the review must carry three
+separate visual locators with `role` values `selected_crop`,
+`alternative_comparison` and `approved_reference`. Include the current export
+hash on all three entries to bind the review to the current revision. A locator
+may reference a private receipt or a verified published example. Keep names,
+reference images and original thumbnails in the private job, separate from
+repository fixtures. The preflight checks the evidence contract. A reviewer
+still judges whether the crop is suitable and accurate.
 
 Approved examples teach the visual language; they do not authorise photo reuse.
 Check real relevant social **artwork**, queued/approval images, canonical history and
