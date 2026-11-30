@@ -87,6 +87,8 @@ as evidence for a real client. Its fields are validated by
 - Typography, shapes/devices, gradient behaviour, texture, depth, photo treatment,
   motion language, voice and explicit avoid rules, grounded in approved examples.
 - Photo authority, current claims/contacts, approved artwork and feedback locators.
+  Approved artwork and feedback may cite durable Google Drive references. Keep the
+  versioned pack source, exact hashed logos and photo authority tied to OneDrive.
 - Pack revision, named reviewer, review time/due date and source hash.
 
 Verify the client and scope on each cited page, including brief and asset pages

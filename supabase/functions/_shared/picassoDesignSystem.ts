@@ -39,7 +39,8 @@ export const PICASSO_CHECKS: readonly DesignCheck[] = [
   { id: 'human_approval', area: 'Approval', evidence: 'approval', when: 'final', instruction: 'Retain exact current-revision human CG/client approval required by the workflow. Agent self-review, page insertion, a thumbs-up on another version or an internal send is not final approval. Publication/scheduling still needs its own authority.' },
 ]
 
-export interface BrandReference { provider: 'OneDrive' | 'Canva' | 'CG Dynamics' | 'website'; locator: string; observedAt: string; sha256?: string }
+const BRAND_REFERENCE_PROVIDERS = ['OneDrive', 'Google Drive', 'Canva', 'CG Dynamics', 'website'] as const
+export interface BrandReference { provider: typeof BRAND_REFERENCE_PROVIDERS[number]; locator: string; observedAt: string; sha256?: string }
 export interface DesignBrandScope {
   key: string; name: string; canvaKitId: string
   logos: { variant: string; clearSpace: string; validFor: string; source: BrandReference }[]
@@ -58,7 +59,7 @@ const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v ===
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v)
 const date = (v: unknown) => text(v) && Number.isFinite(Date.parse(v))
-const ref = (v: unknown) => record(v) && ['OneDrive', 'Canva', 'CG Dynamics', 'website'].includes(String(v.provider)) && text(v.locator) && !/[?&#](?:token|sig|signature|access_token|X-Amz-[^=]*)=/i.test(v.locator) && date(v.observedAt) && (!v.sha256 || hash(v.sha256))
+const ref = (v: unknown) => record(v) && BRAND_REFERENCE_PROVIDERS.some(provider => provider === v.provider) && text(v.locator) && !/[?&#](?:token|sig|signature|access_token|X-Amz-[^=]*)=/i.test(v.locator) && date(v.observedAt) && (!v.sha256 || hash(v.sha256))
 const nonempty = (v: unknown, predicate: (item: unknown) => boolean) => Array.isArray(v) && v.length > 0 && v.every(predicate)
 
 export function validateDesignBrandPack(value: unknown, clientId: string): string[] {

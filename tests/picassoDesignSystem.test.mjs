@@ -42,6 +42,29 @@ test('Canva Kit identifiers are explicit strings, not coerced values',()=>{
     assert.equal(s.brandPackReadiness(pack,id,'group',now).status,'hold')
   }
 })
+test('Google Drive evidence keeps its provider while asset originals stay on OneDrive',()=>{
+  const pack=makePack()
+  const scope=pack.scopes[0]
+  const reference={...ref('Google Drive'),locator:'https://drive.google.com/file/d/review-example/view'}
+  scope.approvedExamples=[reference]
+  scope.feedback=[reference]
+  assert.deepEqual(s.validateDesignBrandPack(pack,id),[])
+  assert.equal(s.brandPackReadiness(pack,id,'group',now).status,'ready')
+
+  scope.feedback=[{...reference,locator:reference.locator+'?access_token=temporary'}]
+  assert.equal(s.brandPackReadiness(pack,id,'group',now).status,'hold')
+  scope.feedback=[reference]
+
+  for(const substitute of [
+    value=>value.source=reference,
+    value=>value.scopes[0].logos[0].source=reference,
+    value=>value.scopes[0].photography=reference,
+  ]) {
+    const candidate=structuredClone(pack)
+    substitute(candidate)
+    assert.equal(s.brandPackReadiness(candidate,id,'group',now).status,'hold')
+  }
+})
 test('partial and malformed data cannot become reviewed branding',()=>{
   for(const p of [null,{},[],123,{...makePack(),scopes:[null]},{...makePack(),source:{...ref(),locator:'https://files.invalid/photo?token=secret'}}]) assert.equal(s.brandPackReadiness(p,id,'group',now).status,'hold')
 })

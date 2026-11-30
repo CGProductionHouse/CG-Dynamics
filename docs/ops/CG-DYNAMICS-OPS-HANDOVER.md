@@ -1,3 +1,14 @@
+## 30 November — PICASSO company Brand Pack pilot
+
+Same #948 / draft #956. Re-read the owner-designated Wake Up carousel walkthrough
+and linked it to the private CG Production House draft. Shared validation now
+accepts durable Drive evidence and retains the OneDrive original requirements.
+Canva font references were visible and approved families and roles remain pending.
+All seven candidates remain held. Live metadata still lacks the structured pack
+column. The single-client rollout requires separate approval and real company
+ChatGPT acceptance. No live writes.
+[Company pilot checkpoint](../ai-workforce/graphic-designer/BRAND-INTAKE-2026-11-29.md#30-november--company-brand-pack-pilot)
+
 ## 30 November — PICASSO original assets recovered
 
 Same #948 / draft #956. Retrieved three exact design logo originals through

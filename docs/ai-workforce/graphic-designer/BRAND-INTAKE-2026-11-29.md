@@ -218,3 +218,32 @@ exact scope. Treat commercial publisher information as evidence of applicable
 terms and keep client entitlement under review. The revised seven private
 candidates have asset evidence and prior-candidate hashes. The actual shared
 validator still holds each. No pack or source permissions were changed.
+
+## 30 November — company Brand Pack pilot
+
+The CG Production House Canva guide and exact company scope have more evidence.
+The owner-designated Wake Up carousel and its walkthrough are now linked as
+Google Drive evidence in one private draft. Use its sparse hook, visual metaphor,
+connected argument and adjacent-slide continuity to judge new company carousels.
+The walkthrough identifies off-brand typography in two related references.
+Neither a successful layout nor a Canva font ID settles approved type roles,
+licensing or the right to reuse artwork or claims.
+
+The shared validator accepts durable Google Drive artwork and feedback references.
+It continues to require OneDrive for the versioned pack, hashed logo originals and
+photo authority. A local regression covers accepted reference evidence and rejects
+signed links and substitutions for those OneDrive sources.
+
+The company draft still needs an approved font-role map, confirmed logo rules,
+a versioned OneDrive pack and media authority, current claims and contacts, complete
+visual rules and a named manager review. Exact candidate and validator receipt
+are retained privately. The other six pack candidates remain on hold.
+
+The live table still lacks the structured pack column. Prepare the first single-client
+rollout on the existing profile only after separate release approval. Recheck the
+exact head, current releases and capacity before using additive migration
+20261125073157. Verify app and connector reads by manager and staff, deny client and
+anonymous access, and prove normal company ChatGPT can retrieve only the selected
+scope. If app or connector acceptance fails, revert those components through the
+agreed rollback and preserve additive data. Pack activation requires independent
+sign-off on the exact evidence. No live update was made.
