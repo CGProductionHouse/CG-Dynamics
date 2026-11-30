@@ -33,6 +33,15 @@ test('draft, expired, future and conflicting/incomplete packs stay held',()=>{
     const p=makePack();mutate(p);assert.equal(s.brandPackReadiness(p,id,'group',now).status,'hold')
   }
 })
+test('Canva Kit identifiers are explicit strings, not coerced values',()=>{
+  for(const invalid of [undefined, 123456, ['testKit123']]) {
+    const pack=makePack()
+    if(invalid===undefined) delete pack.scopes[0].canvaKitId
+    else pack.scopes[0].canvaKitId=invalid
+    assert.ok(s.validateDesignBrandPack(pack,id).some(message=>message.includes('Canva Kit required')))
+    assert.equal(s.brandPackReadiness(pack,id,'group',now).status,'hold')
+  }
+})
 test('partial and malformed data cannot become reviewed branding',()=>{
   for(const p of [null,{},[],123,{...makePack(),scopes:[null]},{...makePack(),source:{...ref(),locator:'https://files.invalid/photo?token=secret'}}]) assert.equal(s.brandPackReadiness(p,id,'group',now).status,'hold')
 })

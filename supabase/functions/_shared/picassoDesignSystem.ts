@@ -75,7 +75,7 @@ export function validateDesignBrandPack(value: unknown, clientId: string): strin
     const key = String(scope.key)
     if (!text(scope.key) || keys.has(key)) problems.push('Brand scope keys must be explicit and unique.')
     keys.add(key)
-    if (!text(scope.name) || !/^[A-Za-z0-9_-]{6,40}$/.test(String(scope.canvaKitId))) problems.push(`${key}: verified name and Canva Kit required.`)
+    if (!text(scope.name) || !text(scope.canvaKitId) || !/^[A-Za-z0-9_-]{6,40}$/.test(scope.canvaKitId)) problems.push(`${key}: verified name and Canva Kit required.`)
     if (!nonempty(scope.logos, x => record(x) && text(x.variant) && text(x.clearSpace) && text(x.validFor) && ref(x.source) && record(x.source) && x.source.provider === 'OneDrive' && hash(x.source.sha256))) problems.push(`${key}: exact hashed logo variants, validity and clear-space required.`)
     if (!nonempty(scope.fonts, x => record(x) && text(x.family) && nonempty(x.weights, text) && text(x.roles) && x.availability === 'verified' && ref(x.licence))) problems.push(`${key}: actual fonts, weights, roles, availability and licence evidence required.`)
     if (!nonempty(scope.colours, x => record(x) && /^#[a-f0-9]{6}$/i.test(String(x.hex)) && text(x.roles) && ref(x.source))) problems.push(`${key}: exact colours with roles and evidence required.`)

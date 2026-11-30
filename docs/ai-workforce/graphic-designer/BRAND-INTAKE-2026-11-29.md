@@ -180,3 +180,23 @@ publication or clearance.
 
 The structured Brand Pack workflow remains a separate rollout. No profiles or
 campaign artifacts were edited, and no client work was published or scheduled.
+
+## 30 November — private Brand Pack candidates and import verification
+
+Read back the exact Dynamics contexts for seven selected clients, the current
+visible Canva kits and the live brand-profile table metadata. The live table is
+present and has no structured pack column. The existing isolated PostgreSQL
+acceptance passed the manager, staff, client and anonymous role cases.
+
+Seven private evidence packets and a validator receipt are under
+`brand-pack-candidates-2026-11-30/` in the existing intake folder. The actual
+shared validator rejected all seven imports and held all seven scopes. None
+contains a manufactured reviewer, approved example or logo hash. Exact
+OneDrive file reads for three originals returned forbidden even though folder
+listings worked. Leave those originals and their permission evidence unresolved.
+JFJ's exact guide is still unavailable. Keep the Mimosa event and PSG Insure
+branches unbound until their exact kit scope is proved.
+
+The shared validator now requires a real string for a Canva Kit ID. The missing
+field, numeric ID and array regression cases are covered. No schema change or
+production write was required.

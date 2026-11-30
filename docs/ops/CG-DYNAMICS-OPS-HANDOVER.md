@@ -1,3 +1,12 @@
+## 30 November — PICASSO pack evidence and validator correction
+
+Same #948 / draft #956. Seven private exact-client candidate packets tested
+against the shared validator. All remain held with explicit evidence gaps.
+Live metadata confirms the structured pack column is absent. Local
+PostgreSQL role acceptance and headless UI checks passed. Fixed the Canva Kit
+ID check so missing and non-string values fail. No production writes.
+[Candidate summary](../ai-workforce/graphic-designer/BRAND-INTAKE-2026-11-29.md#30-november--private-brand-pack-candidates-and-import-verification)
+
 ## 29 November — extended PICASSO artwork review
 
 Same #948 / draft #956. Private artwork review covers the full 63-client roster.
