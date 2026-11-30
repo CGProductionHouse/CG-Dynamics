@@ -38,6 +38,12 @@ try {
   await assert.rejects(state(ids.inactive), { code: '42501' })
   await assert.rejects(asRole(ids.staff, 'select * from public.studio_bookings'), { code: '42501' })
   await assert.rejects(asRole(ids.manager, 'select * from public.studio_bookings'), { code: '42501' })
+  for (let offset=0; offset<7; offset++) {
+    const testDay=new Date(Date.parse(day+'T12:00:00Z')+offset*86_400_000).toISOString().slice(0,10)
+    const row=(await asRole(ids.manager, `select public.read_studio_booking_day('${testDay}') as data`)).rows[0].data
+    assert.deepEqual(row.hours,{opens_at:'08:00:00',closes_at:'20:00:00'})
+  }
+  await asRole(ids.manager, `select public.set_studio_booking_hours('${day}',null,null)`)
   assert.equal((await state(ids.manager)).hours, null)
   assert.equal((await state(ids.staff)).seasonal_windows.length, 1)
   await assert.rejects(asRole(ids.manager, create(ids.a, '09:00', 2)), { code: '22023' })
@@ -60,5 +66,5 @@ try {
   await asRole(ids.manager, `select public.cancel_internal_studio_booking('${ids.a}')`)
   assert.equal((await state(ids.staff)).bookings.length, 1)
   assert.equal((await pg.query('select count(*)::int as count from public.company_calendar_events')).rows[0].count, 2)
-  console.log('PASS: staff/client/anonymous/inactive role privacy, closed-by-default, recurring hours, idempotency, studio overlap/adjacency, seasonal block, crew acknowledgement, cancellation and unchanged company events')
+  console.log('PASS: staff/client/anonymous/inactive role privacy, seven-day 08:00–20:00 seed, closing and recurring hours, idempotency, studio overlap/adjacency, seasonal block, crew acknowledgement, cancellation and unchanged company events')
 } finally { await pg.close() }
