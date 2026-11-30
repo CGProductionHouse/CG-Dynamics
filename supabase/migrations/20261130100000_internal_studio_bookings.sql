@@ -25,6 +25,11 @@ create table public.studio_bookings (
   exclude using gist (tstzrange(starts_at, ends_at, '[)') with &&)
     where (cancelled_at is null)
 );
+-- Approved operating window. This seeds only the internal room calendar when
+-- the migration is approved and applied; it does not publish services or rates.
+insert into public.studio_booking_hours (iso_weekday, opens_at, closes_at)
+select day, time '08:00', time '20:00' from generate_series(1, 7) as days(day);
+
 alter table public.studio_booking_hours enable row level security;
 alter table public.studio_bookings enable row level security;
 revoke all on public.studio_booking_hours, public.studio_bookings from public, anon, authenticated;
