@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ActionButton } from '../../components/ui/Buttons'
 import { EmptyState } from '../../components/ui/States'
 import { ClientPicker } from '../../components/ClientPicker'
+import { StudioBookingsPanel } from './StudioBookingsPanel'
 import { useAuth } from '../../contexts/AuthContext'
 import {
   listCompanyEvents,
@@ -171,6 +172,7 @@ export default function CompanyCalendarPage() {
   const [filter, setFilter] = useState<EventFilter>('all')
   const [selectedMonth, setSelectedMonth] = useState(monthKey(new Date()))
   const [viewMode, setViewMode] = useState<CalendarViewMode>('calendar')
+  const [studioView, setStudioView] = useState(false)
   const [drawerEvent, setDrawerEvent] = useState<CompanyCalendarEvent | null>(null)
   const [layers, setLayers] = useState<CalendarLayers>({ events: true, tasks: false })
   const [monthTasks, setMonthTasks] = useState<CalendarTaskRow[]>([])
@@ -403,11 +405,16 @@ export default function CompanyCalendarPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-white">CG Calendar</h1>
         </div>
-        {canManage && <ActionButton variant="primary" onClick={() => handleCreateEvent()}>
+        {canManage && !studioView && <ActionButton variant="primary" onClick={() => handleCreateEvent()}>
           + Add Event
         </ActionButton>}
       </div>
 
+      <div className="mb-4 flex flex-wrap gap-2" aria-label="Calendar section">
+        <button type="button" aria-pressed={!studioView} onClick={() => setStudioView(false)} className="rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold text-white aria-pressed:bg-white/15">Company calendar</button>
+        <button type="button" aria-pressed={studioView} onClick={() => setStudioView(true)} className="rounded-lg border border-violet-300/30 px-3 py-2 text-sm font-semibold text-violet-100 aria-pressed:bg-violet-300/20">Studio bookings</button>
+      </div>
+      {studioView ? <StudioBookingsPanel canManage={canManage} /> : <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setSelectedMonth(shiftMonth(selectedMonth, -1))} className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold text-brand-primary hover:text-white">Prev</button>
         <button type="button" onClick={() => setSelectedMonth(monthKey(new Date()))} className="rounded-md border border-brand-teal/25 bg-brand-teal/[0.07] px-3 py-2 text-xs font-bold text-[#2dd4bf] hover:text-white">Today</button>
@@ -593,6 +600,7 @@ export default function CompanyCalendarPage() {
           onSaved={handleSaved}
         />
       )}
+      </>}
     </div>
   )
 }
