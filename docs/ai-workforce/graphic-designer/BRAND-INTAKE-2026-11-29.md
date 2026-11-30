@@ -61,8 +61,9 @@ scoped. A still layout may need different treatment. Use the
 [shared preflight and approval checks](PICASSO-DESIGN-SYSTEM.md).
 
 No live brand records, approvals, Canva designs or client assets changed during
-this intake. The next pilot is the existing CG Production House profile. Resolve
-exact approved type roles and usage before reviewing its structured pack.
+this intake. The next pilot is the existing CG Production House profile.
+Transcribe the established type rules from the approved source for each medium
+before reviewing its structured pack.
 
 ## CG Production House Canva setup
 
@@ -86,9 +87,14 @@ Use the verified kit for typography. CA flagged the type in both pieces as
 off-brand. Reach the private references from the Canva guide. Engagement
 research from Instagram belongs in the separate private intake record.
 
-Brand Voice and the seven labelled swatches are already saved. Default font
-assignments still need exact approval from the brand owner or established
-source files.
+Brand Voice and the seven labelled swatches are already saved. CG already has
+approved typography. Apply the existing source rules and the exact type settings
+from the approved editable work for the medium. The [CG reference board](https://docs.google.com/document/d/1m3NJJA724ko_QdVBjIQunRocppZYGjTI9lXh9xuZ6uo/edit)
+documents Outfit on the approved Too Good to Go Unnoticed poster. The available
+case write-up leaves the exact numerical weight and general role map unstated.
+The existing Canva font inventory includes Wavehaus and Outfit, Reey Regular,
+and multiple Beatrice Trial entries. Exact labels and the repeated Deck upload
+are recorded in the private R4 receipt with the source panel and observation date.
 
 ## Full-roster source reconciliation
 
@@ -234,10 +240,13 @@ It continues to require OneDrive for the versioned pack, hashed logo originals a
 photo authority. A local regression covers accepted reference evidence and rejects
 signed links and substitutions for those OneDrive sources.
 
-The company draft still needs an approved font-role map, confirmed logo rules,
-a versioned OneDrive pack and media authority, current claims and contacts, complete
-visual rules and a named manager review. Exact candidate and validator receipt
-are retained privately. The other six pack candidates remain on hold.
+The company R4 draft carries the established Outfit usage from the approved
+case study and records a successful local font render. Runtime availability and
+the established design recipe have different evidence. Transcribe the exact
+weight and existing roles from the editable authority, and carry the applicable
+logo, media, claims and visual rules into the versioned pack for review. The
+font evidence, case reference and validator receipt remain private. The other
+six pack candidates remain on hold.
 
 The live table still lacks the structured pack column. Prepare the first single-client
 rollout on the existing profile only after separate release approval. Recheck the

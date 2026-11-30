@@ -3,7 +3,9 @@
 Same #948 / draft #956. Re-read the owner-designated Wake Up carousel walkthrough
 and linked it to the private CG Production House draft. Shared validation now
 accepts durable Drive evidence and retains the OneDrive original requirements.
-Canva font references were visible and approved families and roles remain pending.
+CG's approved typography is already established. The private R4 now carries
+Outfit from the approved Too Good to Go Unnoticed case and a local render receipt.
+Transfer exact existing weights and roles from the matching editable authority.
 All seven candidates remain held. Live metadata still lacks the structured pack
 column. The single-client rollout requires separate approval and real company
 ChatGPT acceptance. No live writes.
