@@ -20,9 +20,9 @@ before(async () => {
       load(id) {
         if (id === '\0virtual:report-selection-hooks') return `let values=[],index=0;export function reset(next){values=next;index=0}
           export function useState(){return[values[index++],()=>{}]}export function useEffect(){}export function useMemo(fn){return fn()}export function useRef(value){return{current:value}}`
-        if (id === '\0virtual:report-selection-context') return `export let scope;export function setScope(value){scope=value}export function useClientPortal(){return{client:{id:scope.clientId,name:'Fixture client'},previewClientId:scope.preview?scope.clientId:null}}`
-        if (id === '\0virtual:report-selection-auth') return `import{scope}from'virtual:report-selection-context';export function useAuth(){return{profile:{id:'fixture-profile',client_id:scope.clientId,role:scope.preview?'admin':'client'}}}`
-        if (id === '\0virtual:report-selection-view') return `import React from'react';export function ClientReportView({report,initialTab}){return React.createElement('p',{'data-report-id':report.id,'data-report-tab':initialTab},report.id)}export function ClientPerformanceWithoutReport({tab,clientWebsiteTraffic,websiteReport}){return React.createElement('p',{'data-website-tab':tab,'data-live-traffic':String(clientWebsiteTraffic),'data-history-host':websiteReport?.identity.canonicalHost})}export function EmptyReportState({title}){return React.createElement('p',null,title)}`
+        if (id === '\0virtual:report-selection-context') return `export let scope;export function setScope(value){scope=value}export function useClientPortal(){return{client:{id:scope.clientId,name:'Fixture client',active:scope.active},previewClientId:scope.preview?scope.clientId:null}}`
+        if (id === '\0virtual:report-selection-auth') return `import{scope}from'virtual:report-selection-context';export function useAuth(){return{profile:{id:'fixture-profile',client_id:scope.clientId,role:scope.role??(scope.preview?'admin':'client')}}}`
+        if (id === '\0virtual:report-selection-view') return `import React from'react';export function ClientReportView({report,initialTab}){return React.createElement('p',{'data-report-id':report.id,'data-report-tab':initialTab},report.id)}export function ClientPerformanceWithoutReport({tab,clientWebsiteTraffic,websiteReport,websitePanel}){return React.createElement('p',{'data-website-tab':tab,'data-live-traffic':String(clientWebsiteTraffic),'data-staff-host':websitePanel?.props.website.canonicalHost,'data-history-host':websiteReport?.identity.canonicalHost})}export function EmptyReportState({title}){return React.createElement('p',null,title)}`
         if (id === '\0virtual:report-selection-empty') return `export function ClientMonthAhead(){return null}export function ClientServiceExpansion(){return null}`
       },
       transform(source, id) {
@@ -41,11 +41,11 @@ before(async () => {
 })
 after(async () => { await server?.close() })
 
-function render({ selected = second.id, loaded = first, pending = false, error = null, clientId = 'fixture-client', preview = false, path = '/client/performance' } = {}) {
+function render({ selected = second.id, loaded = first, pending = false, error = null, clientId = 'fixture-client', preview = false, active = true, role, path = '/client/performance' } = {}) {
   // Real Dashboard render at the state immediately after selection, before its
   // passive effect clears the preceding report and begins the next read.
   hooks.reset([[first, second], selected, loaded, [], null, 'no-activity', null, [], [], false, null, false, false, pending, error])
-  context.setScope({ clientId, preview })
+  context.setScope({ clientId, preview, active, role })
   return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] }, createElement(Dashboard)))
 }
 
@@ -74,5 +74,17 @@ test('an exact managed client opens recent Website traffic even when September i
   assert.doesNotMatch(render({ clientId, loaded: { ...loaded, website_report: { identity: { canonicalHost: 'other.example' } } }, selected: first.id }), /data-history-host/)
   assert.match(render({ clientId, loaded, selected: first.id, path: '/client/performance?tab=overview' }), /data-report-id="report-september" data-report-tab="overview"/)
   assert.match(render({ clientId, loaded, selected: first.id, path: '/client/performance?tab=google' }), /data-report-id="report-september" data-report-tab="google"/)
-  assert.match(render({ clientId, loaded, selected: first.id, preview: true }), /data-report-tab="overview"/)
+})
+
+test('staff Performance preview opens the exact managed website without using the client traffic session', () => {
+  const clientId = 'ed7aa1ae-de21-4151-a8f9-54796b234c1f'
+  const preview = { clientId, preview: true, selected: first.id }
+  const path = '/admin/client-portal-preview?client=' + clientId + '&area=performance'
+  const result = render({ ...preview, path })
+  assert.match(result, /data-website-tab="web" data-live-traffic="false" data-staff-host="www\.piekgroup\.co\.za"/)
+  assert.doesNotMatch(result, /data-report-id|September 2026/)
+  assert.match(render({ ...preview, path: path + '&tab=overview' }), /Published report history/)
+  assert.doesNotMatch(render({ ...preview, path, role: 'staff' }), /data-staff-host/)
+  assert.doesNotMatch(render({ ...preview, path, active: false }), /data-staff-host/)
+  assert.doesNotMatch(render({ ...preview, path, clientId: 'unknown-client' }), /data-staff-host/)
 })

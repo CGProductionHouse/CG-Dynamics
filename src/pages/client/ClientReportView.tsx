@@ -332,22 +332,29 @@ export function ClientReportView({
 /** Service discovery does not depend on having a published monthly report.
  * Keep the same navigation and exact website ownership rules without fabricating
  * an empty report, metric, provider connection or package entitlement. */
-export function ClientPerformanceWithoutReport({ client, tab, onTabChange, clientWebsiteTraffic = false, websiteReport = null }: {
+export function ClientPerformanceWithoutReport({ client, tab, onTabChange, clientWebsiteTraffic = false, websiteReport = null, websitePanel }: {
   client: Client | null
   tab: ReportTabKey
   onTabChange: (tab: ReportTabKey) => void
   clientWebsiteTraffic?: boolean
   websiteReport?: RenderableReport['website_report']
+  websitePanel?: ReactNode
 }) {
   const tabsId = useId()
-  const tabs = [...PERFORMANCE_SERVICE_TABS]
+  const tabs = PERFORMANCE_SERVICE_TABS.map(item => websitePanel && item.key === 'overview' ? { ...item, label: 'Monthly reports' } : item)
   const activeTab = tabs.some(item => item.key === tab) ? tab : 'overview'
   const managedWebsite = cgManagedWebsiteForClient(client?.id)
   const maintenanceIncluded = hasCgWebsiteMaintenance(client?.id)
   const panel = activeTab === 'overview'
     ? <EmptyReportState title="No published report yet" message="Your monthly reports will appear here as soon as they are published by CG Production House." />
     : activeTab === 'web' && (websiteReport || managedWebsite || maintenanceIncluded || (clientWebsiteTraffic && client?.id))
-      ? <PublishedWebsitePerformance report={websiteReport} managedWebsite={managedWebsite} maintenanceIncluded={maintenanceIncluded} recentClientId={clientWebsiteTraffic ? client?.id : undefined} />
+      ? websitePanel ? <>
+          {websitePanel}
+          {websiteReport && <details className="mb-6 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-200">Published monthly website report</summary>
+            <WebsiteReportHistory report={websiteReport} />
+          </details>}
+        </> : <PublishedWebsitePerformance report={websiteReport} managedWebsite={managedWebsite} maintenanceIncluded={maintenanceIncluded} recentClientId={clientWebsiteTraffic ? client?.id : undefined} />
       : <PerformanceServiceStory service={activeTab} clientName={client?.name} />
 
   return (
