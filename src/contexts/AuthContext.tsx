@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { User, AuthError, PostgrestError } from '@supabase/supabase-js'
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { getProfile, type Profile } from '../lib/db/profiles'
 import { acceptInvite, validatePendingInvite } from '../lib/db/invites'
@@ -33,6 +34,7 @@ function appOrigin() {
 }
 
 const RECOVERY_KEY = 'cg_password_recovery'
+const SESSION_CHECK_TIMEOUT_MS = 12_000
 
 // A recovery link (implicit flow) lands with #type=recovery in the URL hash.
 function urlHasRecovery() {
@@ -66,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [profileError, setProfileError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [sessionAttempt, setSessionAttempt] = useState(0)
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(() => readRecoveryFlag() || urlHasRecovery())
   const authRequestRef = useRef(0)
   // Tracks the currently-resolved user id and whether the first session lookup
@@ -131,20 +134,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const initialRequestId = authRequestRef.current
+    function failSessionCheck() {
+      if (!mounted || initialRequestId !== authRequestRef.current) return
+      ++authRequestRef.current
+      setProfile(null)
+      setProfileError('Could not check your session.')
+      setLoading(false)
+      initialResolvedRef.current = true
+    }
+    const sessionTimer = setTimeout(failSessionCheck, SESSION_CHECK_TIMEOUT_MS)
     void supabase.auth.getSession()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        clearTimeout(sessionTimer)
         if (!mounted || initialRequestId !== authRequestRef.current) return
+        if (isAuthRetryableFetchError(error)) throw error
         return applyUser(data.session?.user ?? null)
       })
-      .catch(error => {
-        if (!mounted || initialRequestId !== authRequestRef.current) return
-        setProfile(null)
-        setProfileError(error instanceof Error ? error.message : 'Could not load your session.')
-        setLoading(false)
-        initialResolvedRef.current = true
+      .catch(() => {
+        clearTimeout(sessionTimer)
+        failSessionCheck()
       })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      // getSession distinguishes a failed refresh from a missing session. The
+      // SDK's INITIAL_SESSION event reports null for both cases.
+      if (event === 'INITIAL_SESSION') return
       if (event === 'PASSWORD_RECOVERY') markRecovery(true)
       const nextUser = session?.user ?? null
 
@@ -172,12 +186,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => {
       mounted = false
+      clearTimeout(sessionTimer)
       subscription.unsubscribe()
     }
-  }, [])
+  }, [sessionAttempt])
 
   async function retryProfile() {
     const userId = userIdRef.current
+    if (!userId && !user && profileError) {
+      setProfileError(null)
+      setLoading(true)
+      setSessionAttempt(attempt => attempt + 1)
+      return
+    }
     if (!userId || user?.id !== userId) return
     const requestId = ++authRequestRef.current
     setLoading(true)

@@ -9,8 +9,8 @@ export function RequireManager() {
 
   if (loading) return <RouteLoading />
   if (isPasswordRecovery) return <Navigate to="/reset-password" replace />
-  if (!user) return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}${location.hash}` }} />
   if (profileError) return <AuthProfileError />
+  if (!user) return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}${location.hash}` }} />
   if (!profile) return <RouteLoading label="Loading your staff profile..." />
   if (profile.role === 'client') return <Navigate to="/client" replace />
   if (!isManagerRole(profile.role)) return <AccessDenied />

@@ -14,7 +14,9 @@ test('late initial session success and failure are both fenced by current auth g
   const initial=auth.slice(auth.indexOf('const initialRequestId'),auth.indexOf('const { data: { subscription }'))
   assert.equal(initial.match(/initialRequestId !== authRequestRef\.current/g)?.length,2)
   assert.match(initial,/\.then\([\s\S]*initialRequestId !== authRequestRef\.current[\s\S]*applyUser/)
-  assert.match(initial,/\.catch\([\s\S]*initialRequestId !== authRequestRef\.current[\s\S]*setProfile\(null\)/)
+  assert.match(initial,/function failSessionCheck\(\)[\s\S]*initialRequestId !== authRequestRef\.current[\s\S]*\+\+authRequestRef\.current[\s\S]*setProfile\(null\)/)
+  assert.match(initial,/setTimeout\(failSessionCheck, SESSION_CHECK_TIMEOUT_MS\)/)
+  assert.match(initial,/\.catch\([\s\S]*failSessionCheck\(\)/)
 })
 test('same-user background refresh remains a non-remounting local user update',()=>{
   const same=auth.slice(auth.indexOf('if (initialResolvedRef.current && nextUser?.id'),auth.indexOf('// A different identity'))
@@ -28,7 +30,17 @@ test('profile retry reuses the exact-user reader and never mutates the login ses
   assert.match(retry,/if \(!userId \|\| user\?\.id !== userId\) return/)
   assert.match(retry,/await fetchProfile\(userId\)/)
   assert.match(retry,/requestId !== authRequestRef\.current \|\| userId !== userIdRef\.current/)
-  assert.doesNotMatch(retry,/getSession|setSession|signIn|signOut|\.rpc\(|setInterval|reload/)
+  assert.doesNotMatch(retry,/\b(?:getSession|setSession|signIn|signOut|setInterval|reload)\(|\.rpc\(/)
+})
+
+test('retryable startup errors keep the protected route and retry without session mutation',()=>{
+  const startup=auth.slice(auth.indexOf('const initialRequestId'),auth.indexOf('// Background event'))
+  assert.match(startup,/if \(isAuthRetryableFetchError\(error\)\) throw error/)
+  assert.match(startup,/setProfileError\('Could not check your session\.'\)/)
+  assert.match(startup,/if \(event === 'INITIAL_SESSION'\) return/)
+  const retry=auth.slice(auth.indexOf('async function retryProfile()'),auth.indexOf('async function signIn('))
+  assert.match(retry,/if \(!userId && !user && profileError\) \{[\s\S]+setSessionAttempt\(attempt => attempt \+ 1\)/)
+  assert.match(auth,/\}, \[sessionAttempt\]\)/)
 })
 
 test('all route guards and home use one sanitized profile failure component',()=>{
@@ -40,6 +52,7 @@ test('all route guards and home use one sanitized profile failure component',()=
   for(const path of ['src/App.tsx',...['RequireClient','RequireStaff','RequireAdmin','RequireManager'].map(name=>`src/components/guards/${name}.tsx`)]){
     const source=readFileSync(path,'utf8')
     assert.match(source,/if \(profileError\) return <AuthProfileError \/>/,path)
+    assert.ok(source.indexOf('if (profileError)') < source.indexOf('if (!user)'),path)
     assert.doesNotMatch(source,/Could not load your profile:|message=\{profileError\}/,path)
   }
 })

@@ -76,8 +76,8 @@ function HomeRedirect() {
   const { user, profile, profileError, loading, isPasswordRecovery } = useAuth()
   if (loading) return <div className="min-h-screen bg-brand-bg" />
   if (isPasswordRecovery) return <Navigate to="/reset-password" replace />
-  if (!user) return <Navigate to="/login" replace />
   if (profileError) return <AuthProfileError />
+  if (!user) return <Navigate to="/login" replace />
   if (!profile) return <div className="min-h-screen bg-brand-bg" />
   if (user.invited_at && profile.role === 'client' && !profile.client_id) {
     return <Navigate to="/signup" replace />
