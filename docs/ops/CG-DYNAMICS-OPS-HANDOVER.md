@@ -1,3 +1,9 @@
+## 1 December — November client closeout
+
+Completed a production roster review for November strategy, login, report and website readiness. Verified live traffic for the existing exact website bindings and attached the closed November snapshots to the corresponding drafts. Reviewed and published eligible November strategies using the canonical approval workflow. The per-client evidence and separate website summaries are in the private operations handover.
+
+Keep the full monthly reports in review until the completed-month provider sync verifies 30 November and staff check the exact client, strategy and source dates. The recorded Meta coverage ended on 29 November during this pass. Retain the domain, identity and approval prerequisites for unlinked sites. [Client release checkpoint](https://github.com/CGProductionHouse/CG-Dynamics/issues/668#issuecomment-7303057413) · [Website Growth checkpoint](https://github.com/CGProductionHouse/cg-website-editor/issues/27#issuecomment-7303057404)
+
 ## 1 December — Piek Group strategies and Website Performance live
 
 The client portal Performance tab in staff preview (`/admin/client-portal-preview?client=<id>&area=performance`) is now on production `dpl_F2gSrdabhG9yURdaRFzVJE4gfvPY` from `2f1411cb5861e65b699ae02483c9a73cd8f56a58`. In the live company session, Plan → Performance for Piek rendered 1–30 November with 503 page views, 231 summed daily visitor counts and one saved enquiry. September stays available under Monthly reports. This is a third route, separate from the staff report picker and the signed-in client page below. [Exact-route release receipt](https://github.com/CGProductionHouse/CG-Dynamics/issues/679#issuecomment-7302195471)
