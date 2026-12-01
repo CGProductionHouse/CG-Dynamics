@@ -86,6 +86,16 @@ test('Staff preview keeps report truth and reuses the permanent Setup experience
   assert.match(preview, /<EmptyState[\s\S]*?compact/)
 })
 
+test('Staff Client Preview offers the published plan separately from monthly report history', () => {
+  assert.match(preview, /canPreviewPortal = isManagerRole\(profile\?\.role\)/)
+  assert.match(preview, /!initialView && !initialReportId && !initialMonth && cgManagedWebsiteForClient\(initialClientId\)/)
+  assert.match(preview, /selectSurface\('strategy'\)[^\n]*>Strategy<\/button>/)
+  assert.match(preview, /surface === 'strategy' && canPreviewPortal \?/)
+  assert.match(preview, /selectedClient\?\.active \? <ClientPortalContext\.Provider value=\{\{ client: selectedClient, previewClientId: selectedClient\.id \}\}/)
+  assert.match(preview, /<ClientPlanPage key=\{selectedClient\.id\} \/>/)
+  assert.match(preview, /surface === 'dashboard' && <label[^\n]*\n[^\n]*Monthly report history/)
+})
+
 test('Package uses compact product language and preserves package quantities', () => {
   assert.doesNotMatch(packages, /Planner tables not set up/)
   assert.doesNotMatch(packages, /Run Phase 6 migrations/)
