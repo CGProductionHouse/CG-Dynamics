@@ -1,3 +1,14 @@
+## 1 December — Piek Group strategies and Website Performance live
+
+The owner requested the three existing Piek Group strategies in its client portal. The canonical workflow published November 2026 v6, December 2026 v3 and January 2027 v2. Live read-only staff preview verified the exact client and all three published plans. The previous month is selectable, and Plan still opens on the current Johannesburg month. Client Performance for a mapped website opens on recent traffic. Monthly snapshots remain in report history.
+
+The live alias serves `dpl_9spvaQw8nb8ndgDRB5trEjQfbCQ5` from `fec61d420ab5fe183df23e2625f28e992ea3b8d3`. The previous serving deployment `dpl_2j955bHe9gHXyTdyNdZA2ostBwUw` remains the rollback. Signed disposable client acceptance at 375px and 1440px passed for Strategy and Website traffic. A live login with Piek's own account remains unverified.
+
+Staff Performance reports 12 Builder sites. Piek, All Around PVC, Emmanuel and Red Oak have exact Dynamics identities. Bouwer Coetzee, Get Together, Imbewu and Raadzaal need reporting setup review. CG ARCC, CG Commerce Demo, JFJ and Wiseman need verified production domains before reporting activation. Continue the existing Website Growth #27 and Dynamics #405 lanes with exact identity and observed provider data. Treat identity match as eligibility for a lookup.
+
+- [Production release receipt](https://github.com/CGProductionHouse/CG-Dynamics/issues/679#issuecomment-7300835987)
+- [Canonical publication receipt](https://github.com/CGProductionHouse/CG-Dynamics/issues/731#issuecomment-7300695767)
+
 ## 18 November — workbook-only isolation, LOCAL ONLY
 
 Existing PR #990 integrated preview includes held frontend work (#1001, #984).
