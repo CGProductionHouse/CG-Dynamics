@@ -1,5 +1,7 @@
 ## 1 December — Piek Group strategies and Website Performance live
 
+The staff Client Preview shown by the owner (`/admin/client-dashboard`) is fixed on production `dpl_8ufgS3CdtHXTfXcpkczB8ETWZqVU` from `af3da358a42d39046920d60c67c9ad8b3a66eec2`. Piek's plain Client Preview link opens December Strategy, with November and January selectable. Reports retains the historical snapshots and old report links. Company Chrome verified all three months in the exact screen. The previous release below remains ready as rollback. [Corrective release receipt](https://github.com/CGProductionHouse/CG-Dynamics/issues/679#issuecomment-7301419122)
+
 The owner requested the three existing Piek Group strategies in its client portal. The canonical workflow published November 2026 v6, December 2026 v3 and January 2027 v2. Live read-only staff preview verified the exact client and all three published plans. The previous month is selectable, and Plan still opens on the current Johannesburg month. Client Performance for a mapped website opens on recent traffic. Monthly snapshots remain in report history.
 
 The live alias serves `dpl_9spvaQw8nb8ndgDRB5trEjQfbCQ5` from `fec61d420ab5fe183df23e2625f28e992ea3b8d3`. The previous serving deployment `dpl_2j955bHe9gHXyTdyNdZA2ostBwUw` remains the rollback. Signed disposable client acceptance at 375px and 1440px passed for Strategy and Website traffic. A live login with Piek's own account remains unverified.
