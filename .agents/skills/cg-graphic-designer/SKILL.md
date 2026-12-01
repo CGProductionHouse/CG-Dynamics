@@ -20,10 +20,21 @@ Complete the structured critique. If the design needs its caption to make the
 point, carries forward a rejected device, or has an unresolved objection, keep
 the preflight on hold. Before attaching a still poster for approval, run
 `delivery-guard.mjs` with the fresh same-export preflight receipt, exact brand
-scope and prior message receipts. Never use transport checks as a substitute.
+scope, current feedback receipt and prior message receipts. Read the relevant
+owner and approvals threads before reviewing the file. An exact rejection stays
+retired across recipients, filenames and caption changes. New feedback triggers
+a fresh review of the actual artwork, including other batch items it affects.
 Use the brief's actual visual requirement. If it calls for real crew, work, or
 other real proof, an illustrated substitute fails. A creative or source hold
 means continue in private and keep the original delivery history.
+
+For a photo-led brief, write one sentence about what the chosen original proves
+before designing the headline. At feed size, hide the logo and caption and
+check that the visual still conveys the intended subject and that the headline
+adds a specific idea. Compare the art direction beside the actual approved
+work. Name what would break if the hero or headline were swapped. If the image
+could advertise an unrelated company, or the new work repeats the rejected
+layout mechanism, return to the source and concept before making another export.
 Do not equate checklist completion with taste, human approval or send permission.
 Apply general craft feedback across the relevant batch, while client-specific
 colours, forms, fonts and preferences remain in that client's pack/rules.

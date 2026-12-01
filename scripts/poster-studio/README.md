@@ -181,7 +181,8 @@ node scripts/poster-studio/delivery-guard.mjs <manifest.json> --history <earlier
 node --test tests/posterDeliveryGuard.test.mjs tests/captionGuard.test.mjs
 ```
 
-The manifest names exact `clientId`, `scopeKey`, `designId`, `recipient` and `entries`. Each
+The manifest names exact `clientId`, `scopeKey`, `designId`, `recipient`, `feedbackReceipt`
+and `entries`. Each
 entry binds `poster`, stable `pageId`, job-relative `png`/`caption`, artwork
 `sha256`, canonical `captionSha256` and actual `dimensions: [width,height]`.
 Each new still-poster approval attachment also needs `creativeReceipt`, the
@@ -189,6 +190,20 @@ job-relative receipt written by `design-preflight.mjs`. The guard stops if the
 receipt is missing, held, expired, on an old checklist version, or bound to
 another client, brand scope, stage, PNG or exact caption bytes. The caption's
 transport hash normalises line endings. Its preflight hash covers the raw bytes.
+
+`feedbackReceipt` is a job-relative JSON file for the exact `clientId` and
+`scopeKey`, with `schemaVersion: 1`, `observedAt` (ISO timestamp), `locator` (the
+private evidence recording the approval and owner history inspected),
+`latestRelevantAt` (latest relevant feedback timestamp, or `null` after checking
+and finding none), and `rejectedArtwork` (array of `{sha256, locator}` for exact
+owner-rejected exports from that scope). Carry forward known rejections from
+earlier rounds across all review destinations. A rejection holds the matching
+artwork even when the caption, page or recipient changes. A review performed
+before newer feedback is held even if the preflight was re-run later. Refresh
+the feedback evidence immediately before sending. Record private locators and
+artwork hashes in the job only. Block visual repeats through the actual export
+comparison, which can catch variants that have different hashes.
+
 Retain observed `messageId`/`deliveryStatus` once sent. The guard checks local
 hashes, PNG header dimensions, allocated unsigned UTF-8 caption and containment;
 it never changes a file or resets a delivery. Existing receipts cannot be overwritten.

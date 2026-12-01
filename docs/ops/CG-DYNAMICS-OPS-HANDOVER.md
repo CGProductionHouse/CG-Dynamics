@@ -1,3 +1,14 @@
+## 1 December — PICASSO feedback before delivery
+
+Same #948 / draft #956. A new still-poster approval attachment needs both an
+exact-export creative receipt and a current private receipt of exact-scope
+approvals/owner feedback. New feedback invalidates an earlier visual review.
+Known exact rejected artwork is held across captions, pages and destinations.
+Apply general feedback across the affected set and compare actual exports for
+visually similar reworks. The guard checks supplied files locally. Company
+ChatGPT and WhatsApp enforcement remain unverified. The rejected CG study is
+retired, and a new CG candidate remains private pending source and craft review.
+
 ## 30 November — PICASSO creative check before attachment
 
 Same #948 / draft #956. The existing local delivery guard now requires a

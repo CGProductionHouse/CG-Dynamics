@@ -61,7 +61,7 @@ export async function runPreflight(args) {
     const result = s.evaluateDesignReview(review,ctx,now)
     result.problems.unshift(...blockers)
     if (result.problems.length) result.status='hold'
-    const receipt = { ...result, evaluatedAt:now, packetObservedAt:packet.observedAt ?? null, context:ctx, evidenceAuthenticity:'Declared evidence must be inspected; this validator does not authenticate external locators or judge creative taste.' }
+    const receipt = { ...result, evaluatedAt:now, reviewedAt:review?.reviewedAt ?? null, packetObservedAt:packet.observedAt ?? null, context:ctx, evidenceAuthenticity:'Declared evidence must be inspected; this validator does not authenticate external locators or judge creative taste.' }
     await writeFile(flags.get('--out'),JSON.stringify(receipt,null,2)+'\n',{flag:'wx'})
     return receipt
   } finally { await server.close() }

@@ -213,6 +213,11 @@ and source matching remain limited technical evidence, never creative certificat
 
 ### Creative review before opening an outbound attachment
 
+Before layout, identify what the real source proves about the brief. Compare
+the strongest source and rough concept with the client's approved artwork. An
+illustrative placeholder cannot take the place of a required crew or service
+photo. Keep looking for a suitable original when the scene cannot be read.
+
 1. View the exact final output at feed size with the caption hidden. Write what a
    new viewer sees, whose question it answers and what would stop them scrolling.
    For a carousel, check what earns the first swipe and what each new slide adds.
@@ -285,9 +290,13 @@ overwrite sources. Exit 0 means checklist declarations complete, 2 means hold,
 This is a local prerequisite, not a deployed universal messaging interceptor.
 For a new still-poster approval attachment, feed that successful receipt into
 the [delivery guard](../../../scripts/poster-studio/README.md#privacy-and-provenance)
-before opening the attachment picker. Use the exact brand scope, artwork and
-caption bytes. Re-run after any change or after new feedback, even inside the
-24-hour freshness window. Preserve old message receipts for duplicate checks.
+before opening the attachment picker. Read the owner/review feedback and record
+the latest relevant time and excluded artwork hashes in the private feedback
+receipt. An exact rejected export stops across captions, page names and recipients.
+A newer feedback message requires a fresh visual review even inside the 24-hour
+window. Apply general feedback across the related set. Keep visual comparisons
+for redrawn or re-exported work because hashes only establish exact matches.
+Preserve old message receipts for duplicate checks.
 
 Reuse proven specific checks instead of replacing them:
 

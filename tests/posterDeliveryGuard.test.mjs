@@ -18,14 +18,19 @@ function fixture(t) {
   writeFileSync(join(root, 'caption.txt'), caption)
   const entry = { poster: 'DP01', pageId: 'page-one', png: 'poster.png', sha256: sha(png),
     dimensions: [1, 1], caption: 'caption.txt', captionSha256: sha(caption), creativeReceipt: 'creative-receipt.json' }
-  const manifest = { clientId: 'synthetic-client', scopeKey: 'group', designId: 'synthetic-design', recipient: 'Internal review', entries: [entry] }
+  const manifest = { clientId: 'synthetic-client', scopeKey: 'group', designId: 'synthetic-design', recipient: 'Internal review',
+    feedbackReceipt: 'feedback.json', entries: [entry] }
   const time = new Date().toISOString()
+  const feedback = { schemaVersion: 1, clientId: manifest.clientId, scopeKey: manifest.scopeKey,
+    locator: 'Private feedback history', observedAt: time, latestRelevantAt: null, rejectedArtwork: [] }
+  const writeFeedback = () => writeFileSync(join(root, manifest.feedbackReceipt), JSON.stringify(feedback))
+  writeFeedback()
   const receipt = { systemVersion: version, status: 'checklist_complete', problems: [],
-    packetObservedAt: time, evaluatedAt: time, context: { clientId: manifest.clientId, scopeKey: manifest.scopeKey,
+    packetObservedAt: time, evaluatedAt: time, reviewedAt: time, context: { clientId: manifest.clientId, scopeKey: manifest.scopeKey,
       format: 'still_poster', stage: 'internal_review', artifactSha256: entry.sha256, captionSha256: sha(caption) } }
   const writeReceipt = () => writeFileSync(join(root, entry.creativeReceipt), JSON.stringify(receipt))
   writeReceipt()
-  return { root, manifest, entry, caption, receipt, writeReceipt }
+  return { root, manifest, entry, caption, receipt, writeReceipt, feedback, writeFeedback }
 }
 
 test('an unrecorded transport pass is never creative approval or send permission', t => {
@@ -60,8 +65,60 @@ test('a good PNG and caption cannot bypass missing, failed, stale or mismatched 
   assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /Run the current Picasso creative preflight/)
 })
 
+test('new attachments require a current feedback receipt for the exact brand scope', t => {
+  const { root, manifest, feedback, writeFeedback } = fixture(t)
+  const goodFeedback = structuredClone(feedback)
+  for (const breakFeedback of [
+    () => { feedback.scopeKey = 'another-brand' },
+    () => { feedback.observedAt = new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString() },
+    () => { feedback.latestRelevantAt = 'invalid' },
+    () => { feedback.latestRelevantAt = new Date(Date.now() + 60_000).toISOString() },
+    () => { feedback.rejectedArtwork = [{ sha256: 'invalid' }] },
+  ]) {
+    Object.assign(feedback, structuredClone(goodFeedback))
+    breakFeedback()
+    writeFeedback()
+    const result = auditDelivery(manifest, root)
+    assert.equal(result.transportChecksPassed, true)
+    assert.match(result.entries[0].findings.join(), /feedback receipt is stale, incomplete or for a different brand scope/)
+  }
+  delete manifest.feedbackReceipt
+  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /Inspect current approval feedback/)
+})
+
+test('an artwork rejection survives a different caption, page, recipient and passing creative receipt', t => {
+  const { root, manifest, entry, receipt, writeReceipt, feedback, writeFeedback } = fixture(t)
+  feedback.latestRelevantAt = feedback.observedAt
+  feedback.rejectedArtwork = [{ sha256: entry.sha256, locator: 'Private owner rejection' }]
+  writeFeedback()
+  manifest.designId = 'different-workbench'
+  manifest.recipient = 'Another internal destination'
+  entry.pageId = 'different-page'
+  const changedCaption = 'Replacement caption for the same artwork.'
+  writeFileSync(join(root, entry.caption), changedCaption)
+  receipt.context.captionSha256 = entry.captionSha256 = sha(changedCaption)
+  writeReceipt()
+  const result = auditDelivery(manifest, root)
+  assert.equal(result.transportChecksPassed, true)
+  assert.equal(result.holdCount, 1)
+  assert.match(result.entries[0].findings.join(), /exact artwork was rejected/)
+})
+
+test('re-evaluating an old visual review does not clear newer feedback', t => {
+  const { root, manifest, receipt, writeReceipt, feedback, writeFeedback } = fixture(t)
+  feedback.latestRelevantAt = feedback.observedAt
+  writeFeedback()
+  receipt.reviewedAt = new Date(Date.parse(feedback.latestRelevantAt) - 60_000).toISOString()
+  writeReceipt()
+  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /Newer approval feedback/)
+  receipt.reviewedAt = receipt.evaluatedAt
+  writeReceipt()
+  assert.equal(auditDelivery(manifest, root).unrecordedCount, 1)
+})
+
 test('Delivered, Sent and ambiguous message witnesses all prevent blind replay', t => {
   const { root, manifest, entry } = fixture(t)
+  delete manifest.feedbackReceipt
   for (const status of ['Delivered', 'Sent', 'unknown']) {
     entry.messageId = 'observed-message'
     entry.deliveryStatus = status
