@@ -139,12 +139,10 @@ describe('Integration: month selection contract matches PR #424', () => {
     assert.doesNotMatch(fleetFn, /previousMonthStr\(\)/)
   })
 
-  test('reconciliation conditional on selected last_successful_month', () => {
-    // Reconciliation is computed per-asset from per-platform checkpoints
-    // and then checked at the client level: plans.some(p => p.needsReconciliation)
-    assert.match(background, /needsReconciliation/)
-    assert.match(background, /needsReconciliation = fbReconcile \|\| igReconcile/)
-    assert.match(background, /plans\.some\(p => p\.needsReconciliation\)/)
+  test('reconciliation checks each due platform and the assigned mapping', () => {
+    assert.match(background, /plan\.clientId !== item\.client_id/)
+    assert.match(background, /duePlatforms = month === prevCompletedMonth/)
+    assert.match(background, /startedAt >= mappingUpdatedAt/)
   })
 
   test('bootstrap targets (no checkpoint row) are discovered and enqueued', () => {
@@ -202,7 +200,7 @@ describe('Incremental month-to-date bounds: MTD window for current-month work', 
     assert.match(background, /currentMonthHasIncrementalWindow/)
     assert.match(background, /from '\.\.\/_shared\/metaPeriod\.ts'/)
     // Scheduler checks before including current month in work items
-    assert.match(background, /canDoCurrentIncremental/)
+    assert.match(background, /monthsToCheck = currentMonthHasIncrementalWindow\(\)/)
   })
 
   test('completed historical month still uses full monthBounds', () => {
@@ -369,7 +367,7 @@ describe('Day-1 month boundary edge case: no fabricated reporting bucket', () =>
     // The scheduler includes previous month for reconciliation even when
     // current month has no incremental window
     const background = read('../supabase/functions/background-worker/index.ts')
-    assert.match(background, /if \(needsReconciliation\) months\.push\(prevCompletedMonth\)/)
+    assert.match(background, /:\s*\[prevCompletedMonth\]/)
   })
 
   test('Oct 2 → October incremental window is Oct 1–Oct 1 (one completed day)', t => {

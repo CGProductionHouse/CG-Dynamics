@@ -454,10 +454,7 @@ interface CheckpointRow {
     asset_id: string
     platform: string
     next_due_at: string | null
-    last_sync_kind: string | null
     last_status: string | null
-    last_health_state: string | null
-    last_successful_month: string | null
     client_id: string
     last_attempted_at: string | null
     last_successful_at: string | null
@@ -493,10 +490,7 @@ interface CheckpointRow {
         client_id,
         platform,
         next_due_at,
-        last_sync_kind,
         last_status,
-        last_health_state,
-        last_successful_month,
         last_attempted_at,
         last_successful_at
       )
@@ -519,8 +513,6 @@ interface CheckpointRow {
     clientId: string
     hasFacebook: boolean
     hasInstagram: boolean
-    lastSuccessfulMonth: string | null // earliest successful month across platforms
-    needsReconciliation: boolean
   }
 
   const assetPlans = new Map<string, AssetPlan>()
@@ -555,40 +547,53 @@ interface CheckpointRow {
 
     if (!fbDue && !igDue) continue
 
-    // Determine reconciliation: required if ANY due platform needs it
-    const fbReconcile = fbDue && (fbBootstrap || (fbCheckpoint?.last_successful_month ?? '') < prevCompletedMonth)
-    const igReconcile = igDue && (igBootstrap || (igCheckpoint?.last_successful_month ?? '') < prevCompletedMonth)
-    const needsReconciliation = fbReconcile || igReconcile
-
-    // Earliest successful month across due platforms (null if any bootstrap)
-    let earliestSuccess: string | null = null
-    if (fbDue) {
-      if (fbBootstrap) earliestSuccess = null
-      else if (fbCheckpoint?.last_successful_month) {
-        earliestSuccess = fbCheckpoint.last_successful_month
-      }
-    }
-    if (igDue) {
-      if (igBootstrap) earliestSuccess = null
-      else if (igCheckpoint?.last_successful_month) {
-        if (!earliestSuccess || igCheckpoint.last_successful_month < earliestSuccess) {
-          earliestSuccess = igCheckpoint.last_successful_month
-        }
-      }
-    }
-
     assetPlans.set(asset.id, {
       assetId: asset.id,
       clientId: asset.client_id,
       hasFacebook: fbDue,
       hasInstagram: igDue,
-      lastSuccessfulMonth: earliestSuccess,
-      needsReconciliation,
     })
   }
 
   if (assetPlans.size === 0) {
     return out
+  }
+
+  // Incremental success updates the freshness checkpoint for the reporting
+  // month. Only a historical platform stage can confirm that month was closed.
+  type HistoricalRun = {
+    meta_sync_batch_items: {
+      asset_id: string | null
+      client_id: string
+      started_at: string | null
+      sync_kind: string
+      status: string
+      facebook_sync_state: string | null
+      instagram_sync_state: string | null
+    } | null
+  }
+  const { data: historicalRuns, error: historicalError } = await fetchAllRows((from, to) => supabase
+    .from('meta_sync_runs')
+    .select('meta_sync_batch_items!inner(asset_id,client_id,started_at,sync_kind,status,facebook_sync_state,instagram_sync_state)')
+    .eq('period_start', prevCompletedMonth + '-01')
+    .eq('sync_type', 'previous_completed_month')
+    .order('id')
+    .range(from, to)
+    .overrideTypes<HistoricalRun[], { merge: false }>())
+  if (historicalError) return [{ detail: 'Meta historical coverage evidence unavailable; fleet enqueue held.' }]
+
+  const reconciledAt = new Map<string, number>()
+  for (const run of historicalRuns) {
+    const item = run.meta_sync_batch_items
+    if (!item || item.sync_kind !== 'historical' || !['completed', 'failed'].includes(item.status)) continue
+    const plan = item.asset_id ? assetPlans.get(item.asset_id) : undefined
+    const startedAt = Date.parse(item.started_at ?? '')
+    if (!plan || plan.clientId !== item.client_id || !Number.isFinite(startedAt)) continue
+    for (const platform of ['facebook', 'instagram'] as const) {
+      if (item[`${platform}_sync_state`] !== 'complete') continue
+      const key = `${plan.assetId}:${platform}`
+      reconciledAt.set(key, Math.max(startedAt, reconciledAt.get(key) ?? -Infinity))
+    }
   }
 
   // 3. Cross-batch active-work dedupe: find asset+month combinations that
@@ -647,26 +652,15 @@ interface CheckpointRow {
 
   // 5. For each client, build logical work items (asset + month + sync_kind)
   // and apply dedupe per asset+month.
+  // On Pacific day 1, only the previous month has a completed provider window.
+  const monthsToCheck = currentMonthHasIncrementalWindow()
+    ? [currentMonth, prevCompletedMonth]
+    : [prevCompletedMonth]
   let batchesCreated = 0
   for (const [clientId, plans] of byClient.entries()) {
     if (batchesCreated >= META_FLEET_FRESHNESS_MAX_BATCHES) break
 
     const clientName = clientNameMap.get(clientId) ?? 'Unknown'
-
-    // Determine months needed for this client's targets.
-    // - Current Meta month (incremental) for all due targets.
-    // - Previous completed Meta month (historical) if any target needs reconciliation.
-    const needsReconciliation = plans.some(p => p.needsReconciliation)
-
-    // On day 1 of a new month, no completed reporting day exists yet for the
-    // current month. Skip current-month incremental to avoid creating items
-    // that the worker would immediately skip (and prevent churn).
-    const canDoCurrentIncremental = currentMonthHasIncrementalWindow()
-
-    const months: string[] = []
-    if (canDoCurrentIncremental) months.push(currentMonth)
-    if (needsReconciliation) months.push(prevCompletedMonth)
-    if (months.length === 0) continue
 
     // Build logical work items per asset per month, then apply dedupe.
     // Each item = { plan, month, syncKind }
@@ -675,14 +669,24 @@ interface CheckpointRow {
     const neededWork: WorkItem[] = []
 
     for (const plan of plans) {
-      for (const month of months) {
+      const target = targetById.get(plan.assetId)!
+      const mappingUpdatedAt = target.updated_at ? Date.parse(target.updated_at) : -Infinity
+      const platforms: Array<'facebook' | 'instagram'> = []
+      if (plan.hasFacebook) platforms.push('facebook')
+      if (plan.hasInstagram) platforms.push('instagram')
+      for (const month of monthsToCheck) {
         // Skip if this asset+month already has active work (regardless of platform)
         if (activeWorkKeys.has(`${plan.assetId}:${month}`)) {
           continue
         }
-        const target = targetById.get(plan.assetId)!
+        const duePlatforms = month === prevCompletedMonth
+          ? platforms.filter(platform => {
+            const startedAt = reconciledAt.get(`${plan.assetId}:${platform}`)
+            return startedAt === undefined || !(startedAt >= mappingUpdatedAt)
+          })
+          : platforms
+        if (duePlatforms.length === 0) continue
         const blocks = metaTerminalAccessBlocks(target, month, failedItems, now, connectionRecovery.get(target.connection_id) ?? null)
-        const duePlatforms = [plan.hasFacebook ? 'facebook' : null, plan.hasInstagram ? 'instagram' : null].filter(Boolean)
         // An item owns both platforms: never hold healthy due work because its
         // sibling platform is blocked. No checkpoint/fact is marked complete.
         if (duePlatforms.every(platform => blocks.some(block => block.platform === platform))) {
@@ -695,11 +699,12 @@ interface CheckpointRow {
     }
 
     if (neededWork.length === 0) {
-      continue // all work for this client is already active
+      continue // all work for this client is already active, reconciled, or cooling down
     }
 
     // 6. Create the batch with only the needed logical work items.
     const uniqueAssets = [...new Map(neededWork.map(w => [w.plan.assetId, w.plan])).values()]
+    const months = [...new Set(neededWork.map(w => w.month))]
     const totalItems = neededWork.length
 
     const { data: batch, error: batchError } = await supabase

@@ -24,7 +24,7 @@ const source = readFileSync(new URL('../supabase/functions/background-worker/ind
 const body = source.slice(source.indexOf('async function enqueueFleetMetaFreshness'), source.indexOf('// Runs one job to its real completion'))
 const javascript = ts.transpileModule(body, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText
 
-async function schedule({ assets = [asset], failures = [failure], active = [], connections = [], failTable = null, dependencies = {} } = {}) {
+async function schedule({ assets = [asset], failures = [failure], active = [], reconciled = [], connections = [], failTable = null, dependencies = {} } = {}) {
   const writes = []
   const reads = []
   const database = { from(table) {
@@ -37,7 +37,7 @@ async function schedule({ assets = [asset], failures = [failure], active = [], c
       limit() { return query },
       insert(rows) { inserted = rows; writes.push({ table, rows }); return query },
       single() { return Promise.resolve({ data: { id: 'batch-new' }, error: null }) },
-      range(from, to) { return Promise.resolve(result(from, to)) },
+      range(from, to) { return Object.assign(Promise.resolve(result(from, to)), { overrideTypes() { return this } }) },
       then(resolve, reject) { return Promise.resolve(result()).then(resolve, reject) },
     }
     function result(from = 0, to = Infinity) {
@@ -46,6 +46,11 @@ async function schedule({ assets = [asset], failures = [failure], active = [], c
       if (table === failTable) return { data: null, error: { message: 'test read failure' } }
       const rows = table === 'meta_client_assets' ? assets
         : table === 'meta_sync_batch_items' ? [...active, ...failures]
+        : table === 'meta_sync_runs' ? reconciled.map(item => ({
+          period_start: item.month + '-01',
+          sync_type: 'previous_completed_month',
+          meta_sync_batch_items: item,
+        }))
         : table === 'clients' ? assets.map(a => ({ id: a.client_id, name: a.client_id }))
         : table === 'meta_connections' ? connections : []
       return { data: rows.filter(r => filters.every(filter => filter(r))).slice(from, to + 1), error: null }
@@ -133,7 +138,7 @@ test('active retry work remains deduplicated without inspecting its transient co
 
 test('unavailable queue evidence holds enqueue instead of inventing no failures', async t => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.parse(now) })
-  for (const failTable of ['meta_sync_batch_items', 'meta_connections']) {
+  for (const failTable of ['meta_sync_runs', 'meta_sync_batch_items', 'meta_connections']) {
     const { writes, result } = await schedule({ failTable })
     assert.equal(writes.length, 0)
     assert.match(result[0].detail, /evidence unavailable/)
@@ -177,6 +182,45 @@ test('a single suppressed month does not remove the other required month', async
   const { writes } = await schedule()
   assert.equal(writes[0].rows.total_items, 1)
   assert.equal(writes[1].rows[0].month, '2026-09')
+})
+
+test('an incremental November checkpoint still requires the closed month after Pacific rollover', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-01T08:30:00Z') })
+  const dueAsset = { ...asset, meta_asset_sync_checkpoints: [{
+    platform: 'facebook', last_sync_kind: 'incremental', last_successful_month: '2026-11',
+    next_due_at: '2026-12-01T08:15:00Z',
+  }] }
+  const { writes } = await schedule({ assets: [dueAsset], failures: [] })
+  assert.deepEqual(writes[1]?.rows.map(row => [row.asset_id, row.month, row.sync_kind]), [
+    ['asset-a', '2026-11', 'historical'],
+  ])
+})
+
+test('only a historical, exact-client, completed platform stage skips reconciliation', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-02T08:30:00Z') })
+  const receipt = {
+    id: 'reconciled-a', asset_id: asset.id, client_id: asset.client_id, month: '2026-11',
+    sync_kind: 'historical', status: 'completed', started_at: '2026-12-01T09:00:00Z',
+    facebook_sync_state: 'complete', instagram_sync_state: 'not_applicable',
+  }
+  const getMonths = async (overrides, assets = [asset]) => {
+    const { writes } = await schedule({ assets, failures: [], reconciled: [{ ...receipt, ...overrides }] })
+    return writes[1]?.rows.map(row => [row.asset_id, row.month])
+  }
+  assert.deepEqual(await getMonths({}), [['asset-a', '2026-12']])
+  for (const invalid of [{ month: '2026-10' }, { sync_kind: 'incremental' }, { client_id: 'another-client' },
+    { status: 'failed', facebook_sync_state: 'failed' }, { started_at: null }]) {
+    assert.deepEqual(await getMonths(invalid), [['asset-a', '2026-12'], ['asset-a', '2026-11']])
+  }
+  assert.deepEqual(await getMonths({}, [{ ...asset, updated_at: '2026-12-01T10:00:00Z' }]), [
+    ['asset-a', '2026-12'], ['asset-a', '2026-11'],
+  ])
+  assert.deepEqual(await getMonths({ status: 'failed', instagram_sync_state: 'failed' }, [
+    { ...asset, instagram_account_id: '222' },
+  ]), [['asset-a', '2026-12'], ['asset-a', '2026-11']])
+  assert.deepEqual(await getMonths({}, [asset, { ...asset, id: 'asset-b' }]), [
+    ['asset-a', '2026-12'], ['asset-b', '2026-12'], ['asset-b', '2026-11'],
+  ])
 })
 
 // Exercise the actual staff-safe status projection, not an alternate model.

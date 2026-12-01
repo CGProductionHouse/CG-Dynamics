@@ -24,17 +24,13 @@ test('fleet freshness bootstraps assets with no checkpoint row', () => {
   assert.match(background, /igDue/)
 })
 
-// 2. last_successful_month is selected and typed
-test('fleet freshness selects and uses last_successful_month', () => {
-  // The PostgREST select must include last_successful_month from checkpoints.
-  assert.match(background, /last_successful_month/)
-  // The reconciliation decision must read the selected field explicitly.
-  assert.match(background, /lastSuccessfulMonth/)
-  assert.match(background, /needsReconciliation/)
-  // Per-asset reconciliation is computed from per-platform results.
-  assert.match(background, /needsReconciliation = fbReconcile \|\| igReconcile/)
-  // Client-level check uses plans.some().
-  assert.match(background, /plans\.some\(p => p\.needsReconciliation\)/)
+// 2. Reconciliation uses the selected month's historical platform stages
+test('fleet freshness requires historical platform stage evidence', () => {
+  assert.match(background, /\.eq\('period_start', prevCompletedMonth \+ '-01'\)/)
+  assert.match(background, /\.eq\('sync_type', 'previous_completed_month'\)/)
+  assert.match(background, /meta_sync_batch_items!inner\(/)
+  assert.match(background, /item\.sync_kind !== 'historical'/)
+  assert.doesNotMatch(background, /last_successful_month/)
 })
 
 // 3. Month selection uses America/Los_Angeles (canonical Meta period contract)
