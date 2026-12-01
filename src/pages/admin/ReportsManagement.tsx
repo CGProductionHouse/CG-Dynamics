@@ -109,7 +109,7 @@ export default function ReportsManagement() {
   const canManageMonthlyStrategy = profile?.role === 'admin' || profile?.role === 'manager'
   const [clients, setClients] = useState<Client[]>([])
   const [reports, setReports] = useState<Report[]>([])
-  const [loading, setLoading] = useState(true)
+  const [reportListState, setReportListState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [busyReportId, setBusyReportId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
@@ -140,22 +140,21 @@ export default function ReportsManagement() {
   }, [reports])
 
   async function load() {
-    setLoading(true)
+    setReportListState('loading')
     setError(null)
     try {
       const [clientsRes, reportsRes] = await Promise.all([listClients(), listReports()])
       const loadError = clientsRes.error ?? reportsRes.error
       if (loadError) {
-        setError('Could not load reports.')
+        setReportListState('failed')
         return
       }
       setClients(clientsRes.data)
       setReports(reportsRes.data)
       await classifySources(reportsRes.data)
-    } catch (error) {
-      setError(errorMessage(error, 'Could not load reports.'))
-    } finally {
-      setLoading(false)
+      setReportListState('ready')
+    } catch {
+      setReportListState('failed')
     }
   }
 
@@ -373,7 +372,7 @@ export default function ReportsManagement() {
               Monthly strategies
             </ActionButton>
           )}
-          {isAdmin && (
+          {isAdmin && reportListState === 'ready' && (
             <>
             <ActionButton
               variant="outline"
@@ -481,7 +480,7 @@ export default function ReportsManagement() {
           )}
         </div>
 
-        {!loading && (
+        {reportListState === 'ready' && (
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-brand-primary">
             <span>
               Showing {visibleReports.length} of {filteredReports.length} matching reports ({reports.length} total)
@@ -503,11 +502,18 @@ export default function ReportsManagement() {
       </PremiumCard>
 
       {/* Report cards */}
-      {loading ? (
+      {reportListState === 'loading' ? (
         <div className="flex flex-col items-center justify-center gap-3 py-8">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-muted border-t-brand-accent" />
           <p className="text-sm text-brand-primary">Loading reports...</p>
         </div>
+      ) : reportListState === 'failed' ? (
+        <EmptyState
+          title="Could not load reports"
+          message="Try loading the report list again."
+          action={<ActionButton variant="outline" onClick={() => void load()}>Retry loading reports</ActionButton>}
+          compact
+        />
       ) : filteredReports.length === 0 ? (
         <EmptyState
           title={hasActiveFilters ? 'No matching reports' : 'No reports found'}
