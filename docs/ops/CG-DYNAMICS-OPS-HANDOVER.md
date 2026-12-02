@@ -9,10 +9,17 @@ actual PNG access passed. Header still uses initials; website analytics and
 unmapped extra channels are not claimed connected. No access reset/data change.
 Exact receipt: [#668](https://github.com/CGProductionHouse/CG-Dynamics/issues/668#issuecomment-7341390588).
 
-Germoparts December v2 is held from handout for its older/internal-style copy;
-the existing strategy author retains that correction. Preserve its published
-row and source/package guards. Earlier alphabetical reporting/access holds stay
-visible. [Author handoff](https://github.com/CGProductionHouse/CG-Dynamics/issues/731#issuecomment-7341391427).
+Germoparts's December copy hold is now resolved under CA's explicit continuation:
+the same canonical row is published v5 at 14:21:49 UTC on 2 December. Actual
+WhatsApp December video/design evidence and current Canva artwork replaced the
+old September/internal-style plan. Preserve its two existing videos, twelve
+poster capacity, staff notes/history and content approval/release statuses.
+Real client login/report/strategy/Google Ads reads passed, foreign report was
+denied, and production client preview passed desktop/390px checks. Facebook is
+fresh/PASS; Instagram is fresh/PARTIAL; TikTok is not connected and website
+analytics are not claimed connected. No Vercel, migration, provider or package
+change. Earlier alphabetical reporting/access holds stay visible.
+[Exact acceptance](GERMOPARTS-CLIENT-READINESS-2026-12-02.md).
 
 ## 2 December — Supabase service recovered; same-price Micro applied
 
