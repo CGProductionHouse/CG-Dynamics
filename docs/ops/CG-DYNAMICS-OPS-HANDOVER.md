@@ -1,3 +1,24 @@
+## 2 December — Supabase service recovered; same-price Micro applied
+
+CA explicitly authorised fixing the production Supabase outage. Exact project
+`ehtjfntukiwbgptqgbzy`: one normal restart restored database/connector responses;
+then the owner-verified Infrastructure quote exposed legacy Nano on Pro at the
+same USD 0.01344/hour as Micro. Applied ONLY Nano to Micro after final quote
+showed USD 9.68/month before/after, +USD 0.00/month. Actual Micro/1 GB readback
+and final database start 09:15:58 UTC confirmed. Do not repeat the restart/resize.
+
+Real Ehrlich client login, own profile, published November report and December
+v3 strategy passed together in 1,142 ms; foreign-client reports returned empty.
+Temporary test session alone signed out (204). Normal company-admin connector
+context/bootstrap passed. 09:16:30–09:22:15 UTC edge logs: 488 requests, all 2xx.
+Rolling health warning still included restart-window errors; do not erase it
+or claim every feature/future workload is proven. Continue normal monitoring.
+
+No migration, business-data/password/provider/secret/scheduler change, disk or
+spend-cap edit, Vercel operation or parallel-agent working-tree edit. PR #1007
+remains separate. No credentials in GitHub/docs. Exact evidence and remaining
+capacity limits: [Supabase recovery receipt](SUPABASE-RECOVERY-2026-12-02.md).
+
 ## 16 November — authorised brand panel merge reconciliation (#984)
 
 Owner requested #984 into main before #999 into the existing PR910 branch.
