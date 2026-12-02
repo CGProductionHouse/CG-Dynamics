@@ -1,32 +1,39 @@
-## 2 December — workbook stage READY, backend108 live; Windows sign-in gate
+## 2 December — workbook LIVE; genuine Studio structured report pending
 
 Owner authorised exact54ab workbook release. One MSI prebuilt upload, no remote
-app compile or domain assignment. READY dpl_Fep93pikMhxDvWW8FLxgnUgFX1zC at
-https://cg-dynamics-8ef8i7vuq-cg-dynamics-projects.vercel.app ;archive93e1b21b...
-ba3f7a/all340files match. Still serving/rollback dpl_C97JNzQ87dHZFQh6w7VA9cyRtu89
-/54ab1ab4. Stage saved/readback in existing Work→Nolan7f413d31... ;no promotion.
+application compile. Signed-in stage acceptance passed after owner completed
+Windows verification. MSI and independent Nolan Cloud verified the Agent field,
+seven roster choices, exact master task and separate unchanged human owner.
 
-Nolan Cloud owns backend,MSIsolepromotionowner. Exact two reviewedSQLfiles applied
-as20261202115815/20261202115836;independent stored raw hashes match. MCP108 ACTIVE,
-69tools (67retained+2Studio),normal companyOAuthadminbootstrap succeeds. Newtables
-RLS/no directanon/auth grants;StudioRPCservice_role-only;settings preserved. No
-improvisedSQL,secondstage,other-agent write or fakeStudio report. Hostingpreflight
-3.26/20USD leaves16.74vs16.70reserve;very narrow/delayed;recheckbeforepromotion.
-No billing/hosting/retention/cap changes or on-demandspend authorised.
+Same dpl_Fep93pikMhxDvWW8FLxgnUgFX1zC promoted ONCE, independently READY/PROMOTED.
+https://cg-dynamics-8ef8i7vuq-cg-dynamics-projects.vercel.app is the immutable URL;
+www.cgdynamics.co.za now serves it. Signed-in live Agent/host controls pass with
+Agent: Unassigned and Claim task. Cloud independently verified production. Live
+HTTP200 serves expected index-COW8M_OO.js. No claim or synthetic business write.
+Retained rollback dpl_C97JNzQ87dHZFQh6w7VA9cyRtu89 /54ab1ab4. No second artifact.
 
-Owner away. Found exact saved companyDynamics login through normalChromeautofill,
-but WindowsSecurity requires ownerPIN. No credentialrevealed/copied/PINentered/
-securitybypass. Protectedprompt couldnotbedismissed byordinarycontrol;do notloop.
-Stage signed-in Agentfield/taskreadback remainsUNVERIFIED;livefield/realstructured
-Studioreport alsoUNVERIFIED. Keep54abserving. Resume same stage after legitimate
-Windowsverification,checksignedinworkbook+budget,thenpromotesameID andhaveactual
-StudioCodex submit/readbackitsown genuine report. Otheragentsstayunverified.
-Routes6/assetshashes4 pass;invalidguideline404/noindex. Product#990,hosting#679,
-cross-lane#381. Exact[release receipt](WORKBOOK-RELEASE-2026-12-02.md).
+Nolan Cloud applied the exact two reviewed SQL files as20261202115815/115836;
+independent raw hashes match. MCP108 ACTIVE,69tools,normal companyOAuthadmin
+bootstrap succeeds. RLS/grants preserved; no improvised SQL or new permissions.
+Latest pre-promotion resource cost3.278445USD/20 leaves indicative16.721555USD
+vs16.70reserve. Resource billed rounds0.00; metering delayed, no future guarantee.
+No billing/hosting/cap/retention changes or on-demand spend authorised.
 
-The earlier databaseincident below is superseded by #381 recoveryowner receipt
-7340357919 and zero-increaseMicro correction;do not repeat restart/resize. Exact
-GoogleControlCentre destination stillunknown;no guessedwrite. Otherlanespreserved.
+Remaining: actual Studio Codex DESKTOP-M1VHEJF must mount the two existing pilot
+actions after metadata refresh, read current assignment/revision, submit its own
+real report and read back exact event/task/agent/progress/check-in. Its genuine
+16:10 legacy comment is NOT structured acceptance. Cloud coordinates this existing
+session; MSI/Cloud must not impersonate Studio. Only Studio may be verified after
+that receipt; other agents remain unverified. No further deploy/migration needed.
+No hosted non-manager/client acceptance or unattended-run claim from catalog tests.
+
+Product#990,hosting#679,cross-lane#381. Existing Work→Nolan7f413d31... markers record
+stage, independent staged/live acceptance and MSI promotion. Exact
+[release receipt](WORKBOOK-RELEASE-2026-12-02.md). Other lanes remain untouched.
+Earlier Windows PIN hold is resolved without MSI entering/extracting a PIN.
+Earlier database incident below is superseded by #381 recoveryowner receipt
+7340357919 and zero-increaseMicro correction; do not repeat restart/resize.
+Exact Google Control Centre destination remains unidentified; no guessed write.
 
 ## 2 December — connector-first admin access LIVE106; database recovery pending (historical)
 
