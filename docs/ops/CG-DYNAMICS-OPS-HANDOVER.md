@@ -1,3 +1,11 @@
+## 2 December — EHP website reporting activated
+
+EHP’s public collector is live through Vercel standard analytics, with the existing budget retained. Website 13 now carries the verified production provider identity and actual 2 December tracking start. The existing reporting map extended from four verified bindings to five with EHP only. The Edge Function did not require a deployment.
+
+CG Dynamics serves source 54ab1ab4 on dpl_C97JNzQ87dHZFQh6w7VA9cyRtu89. The previous deployment dpl_B8QomUoYHiYYHoQGsxQmpuhtJtLw remains the rollback. One prebuilt stage, one same-artifact promotion. Live login, Website Performance deep link, staff Performance and Nolan routes serve the approved bundle. The protected guideline negative route retained 404 and noindex.
+
+Company Chrome confirmed EHP’s exact Client View Website Performance tab. The staff December date range returned one measured view and one recorded daily visitor after the bounded collector smoke visit. Recent client traffic shows completed UTC days, so the 2 December collection start is eligible after that day closes and the provider processes it. Direct EHP client-account acceptance is separate. Piek’s staff traffic and the five connected public sites passed live smoke. EHP reference and rollout history remain in Growth #27.
+
 ## 2 December — redesigned Website Performance live
 
 Owner authorised the post-maintenance release of the existing artifact.
