@@ -10,8 +10,9 @@ OAuth/roles/client isolation/Hours identity and parallel991publishing preserved.
 Full app build nowPASS (128JS/app code verified), focused regressions/lint/diff,
 native helper check/official-runtime bundlePASS. Existing company Chrome reused;
 app permission alreadyAllow all,toolsRefresh run,one own read-only fresh chat.
-Catalogue adoption/current authenticated106acceptance NOT established: database
-incident stalls calls. Never present the earlier105success as current health.
+Fresh company test reports bothtracker tools available, but current authenticated
+106acceptance NOT established: database incident stalls context/bootstrap/read.
+No website-signin requested. Never present earlier105success as current health.
 
 Supabase dashboardUnhealthy;health advisor08:44:48Z says100% of23Data API requests
 fail across2five-minute windows.2read-only SQL attempts timed out;do notloop.

@@ -82,8 +82,12 @@ No client data, schema, account, secret, Microsoft, provider or Vercel changes.
   Allow all and was not changed. Refresh tools completed its spinner cycle, but
   that alone does not prove catalogue adoption in an agent session.
 - One new company read-only ChatGPT acceptance conversation was created using
-  the existing Dynamics app. It stalled resolving company context during the
-  database outage. No staff chat was altered and no test business row was written.
+  the existing Dynamics app. Its completed response reports both
+  `list_video_tracker` and `update_video_tracker` available in the fresh catalogue.
+  Company context resolution timed out, then returned an internal error; actual
+  bootstrap, tracker read and permissions remain unverified. No website sign-in
+  was requested, staff chat altered or test business row written. This is fresh
+  agent discovery evidence, not successful production read/write acceptance.
   Native UI access worked; browser-extension access remained unavailable.
 
 ## Separate production database incident — recovery approval pending
@@ -117,8 +121,8 @@ restart has occurred. Do not pause/delete/upgrade the project, alter config,
 rotate credentials or retry publication during recovery.
 
 After approval/recovery: check dashboard health, one bounded database read and
-normal installed company OAuth context/bootstrap; then complete fresh agent
-catalogue discovery and an exact authorised tracker read. A genuine later tracker
+normal installed company OAuth context/bootstrap; then exercise the freshly
+discovered tracker tools with an exact authorised read. A genuine later tracker
 update must verify its saved revision/receipt; do not create fake live writes.
 If the database remains unavailable, capture the new evidence and escalate the
 specific project incident instead of repeatedly restarting or adding capacity
