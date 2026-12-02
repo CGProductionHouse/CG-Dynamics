@@ -1,3 +1,21 @@
+## 2 December — Website Performance presentation candidate
+
+The existing Website Performance release branch now shares one results layout
+across the signed-in client tab, staff client preview and published website
+history. Recent traffic shows the busiest recorded day. The seven-day view
+highlights an increase only when both seven-day windows have complete observed
+data. Enquiry counts use the existing exact-client lead RPC for the same dates.
+Published website history distinguishes contact actions and form events and
+highlights measured top pages and organic search. The staff operations panel
+retains its diagnostics.
+
+Local browser fixtures covered 375, 390, 430 and 1440 pixels, keyboard
+controls, date changes, missing and measured-zero states, history and staff
+refresh. Existing production staff previews returned dated traffic for Piek
+Group, All Around PVC, Emmanuel Funerals and Red Oak. Piek also showed its
+separate saved enquiry count. The new presentation is for review on the source
+branch. The #679 release gate and separate #1007 migration remain in effect.
+
 ## 1 December — November client closeout
 
 Completed a production roster review for November strategy, login, report and website readiness. Verified live traffic for the existing exact website bindings and attached the closed November snapshots to the corresponding drafts. Reviewed and published eligible November strategies using the canonical approval workflow. The per-client evidence and separate website summaries are in the private operations handover.

@@ -1,5 +1,6 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabase'
+import { websiteReportingDay } from './websiteTrafficHighlights'
 
 export interface WebsiteReport {
   version: 1
@@ -50,19 +51,26 @@ export type RecentWebsiteTraffic = {
   series: { date: string; visitors: number; pageviews: number }[]
 }
 
+function isReportingDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const time = Date.parse(value)
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value
+}
+
 export async function getRecentWebsiteTraffic(clientId: string): Promise<RecentWebsiteTraffic | 'access_denied' | null> {
   const { data, error } = await supabase.functions.invoke('website-performance-report', { body: { action: 'recent_traffic' } })
   if (error instanceof FunctionsHttpError && [401, 403].includes(error.context.status)) return 'access_denied'
   const row = data?.traffic
   if (error || row?.clientId !== clientId || typeof row.canonicalHost !== 'string' ||
     typeof row.sourceReadAt !== 'string' || !Number.isFinite(Date.parse(row.sourceReadAt)) ||
-    typeof row.coverageFrom !== 'string' || !Number.isFinite(Date.parse(row.coverageFrom)) ||
-    typeof row.to !== 'string' || !Number.isFinite(Date.parse(row.to)) || row.coverageFrom >= row.to ||
+    !isReportingDate(row.coverageFrom) || !isReportingDate(row.to) || row.coverageFrom >= row.to ||
+    Date.parse(row.to) - Date.parse(row.coverageFrom) > 30 * websiteReportingDay ||
     !Number.isSafeInteger(row.visitors) || row.visitors < 0 || !Number.isSafeInteger(row.pageviews) || row.pageviews < 0 ||
     !Array.isArray(row.series) || !row.series.length || row.series.length > 30 || !row.series.every((point: RecentWebsiteTraffic['series'][number]) =>
-      point && typeof point.date === 'string' && Number.isFinite(Date.parse(point.date)) &&
+      point && isReportingDate(point.date) &&
       point.date >= row.coverageFrom && point.date < row.to && Number.isSafeInteger(point.visitors) && point.visitors >= 0 &&
-      Number.isSafeInteger(point.pageviews) && point.pageviews >= 0)) return null
+      Number.isSafeInteger(point.pageviews) && point.pageviews >= 0) ||
+    new Set(row.series.map((point: RecentWebsiteTraffic['series'][number]) => point.date)).size !== row.series.length) return null
   return row as RecentWebsiteTraffic
 }
 

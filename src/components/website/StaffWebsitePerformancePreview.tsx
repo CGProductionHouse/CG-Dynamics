@@ -4,7 +4,8 @@ import { getWebsiteLeadMetrics } from '../../lib/db/websiteLeads'
 import { formatNumber } from '../../lib/reportStats'
 import { getWebsitePerformance, type WebsiteReport } from '../../lib/websitePerformance'
 
-const day = 86_400_000
+import { websiteReportingDay as day } from '../../lib/websiteTrafficHighlights'
+import { WebsiteDiscoveryHighlights, WebsiteResultsCard, websiteInsetClass, websiteStatClass } from './WebsiteResultsCard'
 const dateLabel = new Intl.DateTimeFormat('en-ZA', { dateStyle: 'medium', timeZone: 'UTC' })
 const timeLabel = new Intl.DateTimeFormat('en-ZA', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Johannesburg' })
 const isCount = (value: number | null | undefined): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
@@ -46,28 +47,22 @@ export function StaffWebsitePerformancePreview({ website: { clientId, canonicalH
   const sourceReadAt = result?.traffic?.dataQuality.sourceReadAt
   const coverageFrom = result?.traffic?.period.coverageFrom
 
-  return <section aria-label="Recent website performance" className="mb-6 rounded-2xl border border-[#d4ded6] bg-[#f6f8f3] text-[#182b23] shadow-sm">
-    <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#d4ded6] px-4 py-4 sm:px-6">
-      <div className="min-w-0">
-        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Website performance</h2>
-        <p className="mt-1 break-all text-sm text-[#4d6055]">{canonicalHost}</p>
-      </div>
-      {result && <button type="button" onClick={() => { setLoaded(null); setRefresh(value => value + 1) }}
-        className="min-h-11 rounded-lg border border-[#c4d1c7] px-3 text-sm font-semibold hover:bg-[#e6ede5]">Refresh</button>}
-    </header>
-    <div className="p-4 sm:p-6">
-      <p className="text-sm font-semibold">Last 30 complete days</p>
+  return <WebsiteResultsCard host={canonicalHost}
+    controls={result && <button type="button" onClick={() => { setLoaded(null); setRefresh(value => value + 1) }}
+      className="min-h-11 rounded-lg border border-[#c4d1c7] px-4 text-sm font-semibold hover:bg-[#e6ede5] focus-visible:outline focus-visible:outline-2">Refresh</button>}
+    footer={sourceReadAt && <span>Traffic updated <time dateTime={sourceReadAt}>{timeLabel.format(Date.parse(sourceReadAt))} SAST</time></span>}>
+    <div className={`py-5 sm:py-6 ${websiteInsetClass}`}>
       {result ? <>
-        <p className="mt-1 text-sm text-[#4d6055]">{dateLabel.format(result.start)} – {dateLabel.format(result.end - day)}</p>
-        {metrics.length > 0 ? <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {metrics.map(({ label, value }) => <div key={label} className="min-w-0 rounded-xl border border-[#d4ded6] bg-white px-3 py-3">
+        <p className="text-sm font-medium text-[#42594c]">{dateLabel.format(result.start)} – {dateLabel.format(result.end - day)}</p>
+        {metrics.length > 0 ? <dl className={`mt-3 grid gap-3 ${metrics.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} ${metrics.length > 2 ? 'sm:grid-cols-3' : ''}`}>
+          {metrics.map(({ label, value }) => <div key={label} className={websiteStatClass}>
             <dt className="text-sm font-medium text-[#42594c]">{label}</dt>
-            <dd className="mt-1 break-words text-2xl font-semibold tabular-nums">{formatNumber(value)}</dd>
+            <dd className="mt-1 break-words text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">{formatNumber(value)}</dd>
           </div>)}
-        </dl> : <p className="mt-4 text-sm text-[#4d6055]">No verified figures returned for this period. Refresh to try again.</p>}
-        {coverageFrom && Date.parse(coverageFrom) > result.start && <p className="mt-3 text-xs text-[#4d6055]">Traffic recorded from {dateLabel.format(Date.parse(coverageFrom))}.</p>}
-        {sourceReadAt && <p className="mt-3 text-xs text-[#4d6055]">Traffic updated <time dateTime={sourceReadAt}>{timeLabel.format(Date.parse(sourceReadAt))} SAST</time></p>}
-      </> : <p role="status" className="mt-2 text-sm text-[#4d6055]">Loading recent performance…</p>}
+        </dl> : <p className="mt-3 text-sm text-[#4a6254]">Refresh to check for updated results.</p>}
+        {coverageFrom && Date.parse(coverageFrom) > result.start && <p className="mt-3 text-xs text-[#4a6254]">Traffic recorded from {dateLabel.format(Date.parse(coverageFrom))}.</p>}
+        {result.traffic && <div className="mt-5 empty:hidden"><WebsiteDiscoveryHighlights traffic={result.traffic.traffic} /></div>}
+      </> : <p role="status" className="text-sm text-[#4a6254]">Loading website results…</p>}
     </div>
-  </section>
+  </WebsiteResultsCard>
 }

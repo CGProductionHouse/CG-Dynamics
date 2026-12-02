@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { websitePerformanceDashboardModel } from '../src/lib/websitePerformanceDashboard.ts'
+import { selectWebsiteTrafficRange, websiteDiscoveryHighlights } from '../src/lib/websiteTrafficHighlights.ts'
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
@@ -36,6 +37,33 @@ const metrics = (over = {}) => ({
   },
 })
 const kpi = (model, key) => model.kpis.find((item) => item.key === key)
+
+test('recent highlights compare two complete seven-day periods and use observed peaks', () => {
+  const series = Array.from({ length: 14 }, (_, index) => ({
+    date: `2026-11-${String(index + 1).padStart(2, '0')}`,
+    pageviews: index < 7 ? 2 : index === 10 ? 14 : 3,
+    visitors: 1,
+  }))
+  const traffic = { to: '2026-11-15', coverageFrom: '2026-11-01', series }
+  const week = selectWebsiteTrafficRange(traffic, 7)
+  assert.equal(week.points.length, 7)
+  assert.equal(week.busiestDay.date, '2026-11-11')
+  assert.deepEqual(week.weekGrowth, { current: 32, previous: 14 })
+  assert.equal(selectWebsiteTrafficRange(traffic, 30).weekGrowth, null)
+  assert.equal(selectWebsiteTrafficRange({ ...traffic, series: series.slice(1) }, 7).weekGrowth, null)
+  assert.equal(selectWebsiteTrafficRange({ ...traffic, series: series.map(point => ({ ...point, pageviews: 1 })) }, 7).weekGrowth, null)
+  assert.equal(selectWebsiteTrafficRange({ ...traffic, series: series.map(point => ({ ...point, pageviews: 0 })) }, 7).busiestDay, null)
+})
+
+test('discovery highlights use positive observed page and search counts', () => {
+  const traffic = piekReport().traffic
+  const highlights = websiteDiscoveryHighlights(traffic)
+  assert.equal(highlights.topPage.label, '/')
+  assert.equal(highlights.topPage.pageviews, 15)
+  assert.equal(highlights.search.visitors, 6)
+  assert.deepEqual(websiteDiscoveryHighlights({ ...traffic, topPages: [], sources: [traffic.sources[1]] }), { topPage: null, search: null })
+  assert.equal(websiteDiscoveryHighlights({ ...traffic, sources: [traffic.sources[0], traffic.sources[0]] }).search, null)
+})
 
 test('Piek October: real traffic + canonical enquiry/lead metrics on one screen, no dead Unavailable tiles', () => {
   const model = websitePerformanceDashboardModel({ performance: performance(), performanceFailed: false, leads: metrics() })

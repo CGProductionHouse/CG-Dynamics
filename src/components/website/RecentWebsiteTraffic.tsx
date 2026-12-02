@@ -1,9 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { getWebsiteLeadMetrics } from '../../lib/db/websiteLeads'
 import { formatNumber } from '../../lib/reportStats'
 import { getRecentWebsiteTraffic, type RecentWebsiteTraffic as Observation } from '../../lib/websitePerformance'
+import { selectWebsiteTrafficRange, websiteReportingDay as day } from '../../lib/websiteTrafficHighlights'
+import { WebsiteHighlight, WebsiteResultHighlights, WebsiteResultsCard, websiteInsetClass, websiteStatClass } from './WebsiteResultsCard'
 
 const refreshInterval = 15 * 60 * 1000
-const day = 86_400_000
 const sourceTime = new Intl.DateTimeFormat('en-ZA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Johannesburg' })
 const calendarDay = new Intl.DateTimeFormat('en-ZA', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const compactNumber = new Intl.NumberFormat('en-ZA', { notation: 'compact', maximumFractionDigits: 1 })
@@ -48,11 +51,15 @@ function TrafficOverview({ traffic }: { traffic: Observation }) {
   const [range, setRange] = useState<7 | 30>(30)
   const [metric, setMetric] = useState<(typeof metrics)[number]>(metrics[0])
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [leadResult, setLeadResult] = useState<{ key: string; total: number } | null>(null)
   const end = Date.parse(traffic.to)
   const hasWeek = traffic.series.some(point => Date.parse(point.date) >= end - 7 * day)
-  const start = Math.max(end - (hasWeek ? range : 30) * day, Date.parse(traffic.coverageFrom))
-  const points = traffic.series.filter(point => Date.parse(point.date) >= start)
-  const selected = points.find(point => point.date === selectedDate) ?? points[points.length - 1]
+  const { start, points, busiestDay, weekGrowth } = selectWebsiteTrafficRange(traffic, hasWeek ? range : 30)
+  const from = new Date(start).toISOString().slice(0, 10)
+  const to = traffic.to
+  const periodKey = `${traffic.clientId}:${from}:${to}`
+  const leadTotal = leadResult?.key === periodKey ? leadResult.total : null
+  const selected = points.find(point => point.date === selectedDate) ?? busiestDay ?? points[points.length - 1]
   const ceiling = Math.max(2, Math.ceil(Math.max(...points.map(point => point[metric.key])) / 2) * 2)
   const totals = {
     pageviews: points.reduce((sum, point) => sum + point.pageviews, 0),
@@ -61,32 +68,43 @@ function TrafficOverview({ traffic }: { traffic: Observation }) {
   const indexed = new Map(points.map(point => [point.date, point]))
   const dates = Array.from({ length: (end - start) / day }, (_, index) => new Date(start + index * day).toISOString().slice(0, 10))
 
-  return <section aria-label="Website traffic" className="mb-6 overflow-hidden rounded-2xl border border-[#d4ded6] bg-[#f6f8f3] text-[#182b23] shadow-sm">
-    <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[#d4ded6] px-4 py-4 sm:px-6 sm:py-5">
-      <div className="min-w-0">
-        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">Website traffic</h2>
-        <p className="mt-0.5 break-all text-sm text-[#4d6055]">{traffic.canonicalHost}</p>
-      </div>
-      <div role="group" aria-label="Traffic date range" className="inline-flex items-center gap-1 rounded-lg bg-[#e6ede5] p-1">
+  useEffect(() => {
+    let active = true
+    void getWebsiteLeadMetrics(traffic.clientId, from, to).then(result => {
+      if (!active) return
+      setLeadResult(result.state === 'ready' && result.data.state === 'available' ? { key: periodKey, total: result.data.total } : null)
+    })
+    return () => { active = false }
+  }, [traffic.clientId, traffic.sourceReadAt, from, to, periodKey])
+
+  return <WebsiteResultsCard host={traffic.canonicalHost} title="Website performance"
+    controls={<div role="group" aria-label="Traffic date range" className="inline-flex items-center gap-1 rounded-lg bg-[#e6ede5] p-1">
         {([7, 30] as const).map(days => <button key={days} type="button" disabled={days === 7 && !hasWeek} aria-pressed={(hasWeek ? range : 30) === days}
           onClick={() => { setRange(days); setSelectedDate(null) }}
           className="min-h-10 rounded-md px-3 text-sm font-medium text-[#42594c] outline-offset-2 aria-pressed:bg-white aria-pressed:text-[#182b23] aria-pressed:shadow-sm disabled:opacity-50">
           {days} days
         </button>)}
-      </div>
-    </header>
+      </div>}
+    footer={<span>Updated <time dateTime={traffic.sourceReadAt}>{sourceTime.format(new Date(traffic.sourceReadAt))} SAST</time></span>}>
 
-    <div role="group" aria-label="Traffic metric" className="grid grid-cols-2 gap-2 px-4 pt-4 sm:gap-3 sm:px-6 sm:pt-5">
-      {metrics.map(item => <button key={item.key} type="button" aria-pressed={metric.key === item.key} onClick={() => setMetric(item)}
-        className="rounded-xl border border-[#d4ded6] bg-white px-3 py-3 text-left outline-offset-2 aria-pressed:border-[#277753] aria-pressed:bg-[#eaf4eb] sm:px-5 sm:py-4">
-        <span className="block text-sm font-medium text-[#42594c]">{item.label}</span>
-        <span className="mt-1 block break-all text-2xl font-semibold tracking-tight tabular-nums sm:text-4xl">{formatNumber(totals[item.key])}</span>
-      </button>)}
+    <div className={`grid gap-3 pt-5 sm:pt-6 ${websiteInsetClass}`}>
+      <p className="text-sm font-medium text-[#42594c]">{formatDay(start)} – {formatDay(end - day)}</p>
+      <div role="group" aria-label="Traffic metric" className="grid grid-cols-2 gap-3">
+        {metrics.map(item => <button key={item.key} type="button" aria-pressed={metric.key === item.key} onClick={() => setMetric(item)}
+          className={`${websiteStatClass} outline-offset-2 aria-pressed:border-[#277753] aria-pressed:bg-[#eaf4eb]`}>
+          <span className="block text-sm font-medium text-[#42594c]">{item.label}</span>
+          <span className="mt-1 block break-words text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">{formatNumber(totals[item.key])}</span>
+        </button>)}
+      </div>
+      {leadTotal !== null && <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-[#d7dfd5] bg-white px-4 py-2.5 text-sm text-[#42594c] sm:px-5">
+        <span><strong className="mr-1.5 text-lg font-semibold tabular-nums text-[#172d24]">{formatNumber(leadTotal)}</strong> website {leadTotal === 1 ? 'enquiry' : 'enquiries'}</span>
+        <Link className="inline-flex min-h-11 items-center rounded-sm font-semibold text-[#20553e] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2" to="/client/leads">View enquiries</Link>
+      </div>}
     </div>
 
-    <div className="px-4 pb-4 pt-4 sm:px-6 sm:pb-5 sm:pt-5">
+    <div className={`pb-5 pt-5 sm:pb-6 ${websiteInsetClass}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p className="text-sm font-medium text-[#42594c]">{formatDay(start)} – {formatDay(end - day)}</p>
+        <p className="text-sm font-semibold">Traffic by day</p>
         <div className="flex flex-wrap items-center gap-x-2">
           <select aria-label="Chart day" value={selected.date} onChange={event => setSelectedDate(event.target.value)}
             className="min-h-11 rounded-md border border-[#d4ded6] bg-white px-2 text-sm font-medium text-[#182b23]">
@@ -109,7 +127,7 @@ function TrafficOverview({ traffic }: { traffic: Observation }) {
               return <div key={date} className="relative flex h-full min-w-0 flex-1 items-end justify-center">
                 {point && <div
                   className={`w-full max-w-14 rounded-t-sm ${date === selected.date ? 'bg-[#18553b]' : 'bg-[#548c71]'}`}
-                  style={{ height: `max(2px, ${point[metric.key] / ceiling * 100}%)` }} />}
+                  style={{ height: `${point[metric.key] / ceiling * 100}%` }} />}
               </div>
             })}
           </div>
@@ -118,9 +136,12 @@ function TrafficOverview({ traffic }: { traffic: Observation }) {
           </div>
         </div>
       </div>
+      {(busiestDay || weekGrowth) && <div className="mt-5">
+        <WebsiteResultHighlights>
+          {busiestDay && <WebsiteHighlight label="Busiest recorded day"><strong>{formatDay(busiestDay.date)}</strong> · {formatNumber(busiestDay.pageviews)} {busiestDay.pageviews === 1 ? 'page view' : 'page views'}</WebsiteHighlight>}
+          {weekGrowth && <WebsiteHighlight label="More page views this week"><strong>{formatNumber(weekGrowth.current)}</strong> in these 7 days, up from {formatNumber(weekGrowth.previous)} in the previous 7 days</WebsiteHighlight>}
+        </WebsiteResultHighlights>
+      </div>}
     </div>
-    <footer className="border-t border-[#d4ded6] px-4 py-2.5 text-xs text-[#4d6055] sm:px-6">
-      Updated <time dateTime={traffic.sourceReadAt}>{sourceTime.format(new Date(traffic.sourceReadAt))} SAST</time>
-    </footer>
-  </section>
+  </WebsiteResultsCard>
 }

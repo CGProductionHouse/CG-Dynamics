@@ -6,6 +6,7 @@ import type { ReportManualMetric } from '../../lib/db/manualMetrics'
 import BrandMark from '../../components/BrandMark'
 import { ClientLogo } from '../../components/ClientLogo'
 import { RecentWebsiteTraffic } from '../../components/website/RecentWebsiteTraffic'
+import { WebsiteDiscoveryHighlights, WebsiteResultsCard, websiteInsetClass, websiteStatClass } from '../../components/website/WebsiteResultsCard'
 import { clientFacingStrategyQualityIssues, readStrategyData, type StrategyData } from '../../lib/strategyEngine'
 import { GuidedStrategyView } from '../../components/strategy/GuidedStrategy'
 import { getReportMonthFromPeriod, isPublishedMonthToDateReport, monthDisplayLabel, normalizeReportToCalendarMonth, previousReportMonth, reportPeriodDisclosure } from '../../lib/reportPeriod'
@@ -374,10 +375,13 @@ export function ClientPerformanceWithoutReport({ client, tab, onTabChange, clien
 }
 
 function PublishedWebsitePerformance({ report, managedWebsite, maintenanceIncluded, recentClientId }: { report: RenderableReport['website_report']; managedWebsite: CgManagedWebsite | null; maintenanceIncluded: boolean; recentClientId?: string }) {
-  const fallback = <section aria-label="Website performance">
-    <SectionHeading eyebrow="Digital experience" title="Website Performance" />
-    {managedWebsite ? <p className="text-sm text-slate-300">CG manages {managedWebsite.canonicalHost}.</p> : maintenanceIncluded ? <p className="text-sm text-slate-300">Your CG-built website is maintained by CG.</p> : null}
-  </section>
+  const fallback = managedWebsite || maintenanceIncluded
+    ? <WebsiteResultsCard title="Website Performance">
+        <p className={`py-5 text-sm text-[#42594c] ${websiteInsetClass}`}>
+          {managedWebsite ? <>CG manages {managedWebsite.canonicalHost}.</> : 'Your CG-built website is maintained by CG.'}
+        </p>
+      </WebsiteResultsCard>
+    : <SectionHeading eyebrow="Digital experience" title="Website Performance" />
   const historical = report ? <WebsiteReportHistory report={report} /> : null
   return recentClientId
     ? <RecentWebsiteTraffic key={recentClientId} clientId={recentClientId} fallback={fallback}>{historical}</RecentWebsiteTraffic>
@@ -387,50 +391,45 @@ function PublishedWebsitePerformance({ report, managedWebsite, maintenanceInclud
 function WebsiteReportHistory({ report }: { report: NonNullable<RenderableReport['website_report']> }) {
   const presentation = websiteReportPresentation(report)
   const figures = [
-    ['Daily visitors summed', report.traffic.visitors], ['Page views', report.traffic.pageviews],
+    ['Page views', report.traffic.pageviews], ['Daily visitors summed', report.traffic.visitors],
     ['Tracked contact actions', report.conversions.total], ['Tracked form events', presentation.formSubmissions],
   ].filter((item): item is [string, number] => typeof item[1] === 'number' && Number.isSafeInteger(item[1]) && item[1] >= 0)
   const pages = report.traffic.topPages.map((item): [string, number] => [item.label, item.pageviews])
   const sources = report.traffic.sources.map((item): [string, number] => [item.label, item.visitors])
 
   return (
-    <section aria-label="Published website performance">
-      <SectionHeading eyebrow="Published report" title="Website Performance" />
-      <div className="mb-6 rounded-2xl border border-white/10 bg-white/[0.045] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="break-all text-lg font-bold text-white">{report.identity.canonicalHost}</p>
-          {presentation.partial && <span className="rounded-full border border-white/10 px-3 py-1 text-xs font-semibold text-slate-300">Partial period</span>}
+    <WebsiteResultsCard host={report.identity.canonicalHost} title="Monthly website results">
+      <div className={`space-y-5 py-5 sm:py-6 ${websiteInsetClass}`}>
+        <div className="text-sm text-[#42594c]">
+          {presentation.periodEnd && <p className="font-medium">{formatDate(report.period.from)} – {formatDate(presentation.periodEnd)}</p>}
+          {presentation.coverageFrom && presentation.coverageFrom !== report.period.from && <p className="mt-1">Traffic recorded from {formatDate(presentation.coverageFrom)}</p>}
+          {presentation.partial && (!presentation.coverageFrom || presentation.coverageFrom === report.period.from) && <p className="mt-1">Available measurements for this period</p>}
         </div>
-        {presentation.periodEnd && <p className="mt-2 text-xs text-slate-400">Report period {formatDate(report.period.from)} to {formatDate(presentation.periodEnd)}</p>}
-        {presentation.coverageFrom && <p className="mt-2 text-xs text-slate-400">Tracked traffic from {formatDate(presentation.coverageFrom)}</p>}
+        {figures.length > 0 && <dl className="grid gap-3 sm:grid-cols-2">
+          {figures.map(([title, value]) => <div key={title} className={websiteStatClass}>
+            <dt className="text-sm font-medium text-[#42594c]">{title}</dt>
+            <dd className="mt-1 break-words text-3xl font-semibold tracking-tight tabular-nums">{formatNumber(value)}</dd>
+          </div>)}
+        </dl>}
+        <WebsiteDiscoveryHighlights traffic={report.traffic} />
+        {(pages.length > 0 || sources.length > 0) && <div className="grid gap-4 lg:grid-cols-2">
+          <WebsiteBreakdown title="Top pages" rows={pages} />
+          <WebsiteBreakdown title="Traffic sources" rows={sources} />
+        </div>}
       </div>
-      {figures.length > 0 && <div className="grid gap-4 sm:grid-cols-2">
-        {figures.map(([title, value]) => <WebsiteMetric key={title} title={title} value={value} />)}
-      </div>}
-      {(pages.length > 0 || sources.length > 0) && <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <WebsiteBreakdown title="Top pages" rows={pages} />
-        <WebsiteBreakdown title="Traffic sources" rows={sources} />
-      </div>}
-    </section>
+    </WebsiteResultsCard>
   )
-}
-
-function WebsiteMetric({ title, value }: { title: string; value: number }) {
-  return <div className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
-    <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">{title}</p>
-    <p className="mt-3 break-words text-3xl font-black text-white">{formatNumber(value)}</p>
-  </div>
 }
 
 function WebsiteBreakdown({ title, rows }: { title: string; rows: [string, number][] }) {
   if (!rows.length) return null
   const maximum = Math.max(0, ...rows.map(([, value]) => value))
-  return <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.025] p-5 sm:p-6">
-    <h3 className="text-sm font-bold text-white">{title}</h3>
-    <ul className="mt-3 space-y-2 text-sm text-slate-300">
+  return <div className={websiteStatClass}>
+    <h3 className="text-sm font-semibold">{title}</h3>
+    <ul className="mt-3 space-y-3 text-sm text-[#42594c]">
       {rows.slice(0, 8).map(([name, value]) => <li key={name}>
-        <div className="flex justify-between gap-4"><span className="min-w-0 break-words">{name}</span><span className="shrink-0 font-semibold text-white">{formatNumber(value)}</span></div>
-        <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/5"><div className="h-full rounded-full bg-teal-400/80" style={{ width: `${maximum > 0 ? Math.max(0, value) / maximum * 100 : 0}%` }} /></div>
+        <div className="flex justify-between gap-4"><span className="min-w-0 break-words">{name === '/' ? 'Homepage' : name}</span><span className="shrink-0 font-semibold text-[#172d24]">{formatNumber(value)}</span></div>
+        <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e6ede5]"><div className="h-full rounded-full bg-[#548c71]" style={{ width: `${maximum > 0 ? Math.max(0, value) / maximum * 100 : 0}%` }} /></div>
       </li>)}
     </ul>
   </div>
