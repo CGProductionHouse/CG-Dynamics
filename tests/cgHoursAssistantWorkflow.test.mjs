@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import ts from 'typescript'
+import { buildConnectorAccessPolicy } from '../supabase/functions/cg-dynamics-mcp/connectorAccessPolicy.ts'
 
 const root = process.env.CG_HOURS_MCP_SOURCE_ROOT ?? 'supabase/functions/cg-dynamics-mcp/'
 const source = readFileSync(`${root}index.ts`, 'utf8')
@@ -137,6 +138,8 @@ test('actual bootstrap returns the hours policy on normal, missing-workspace and
     for (const state of ['normal', 'missing-workspace', 'failed-profile']) {
       const { handleGetMyAssistantBootstrap } = compile(source.slice(start, end), ['handleGetMyAssistantBootstrap'], {
         ...logger,
+        buildConnectorAccessPolicy,
+        CONNECTOR_FIRST_INSTRUCTIONS: catalog.CONNECTOR_FIRST_INSTRUCTIONS,
         buildStaffAssistantPolicy: () => existingPolicy,
         buildDailyUpdateContract: () => ({ preserved: true }),
         STAFF_ASSISTANT_POLICY_VERSION: 'existing-coexistence-policy',
@@ -150,7 +153,7 @@ test('actual bootstrap returns the hours policy on normal, missing-workspace and
         select() { return this }, eq() { return this },
         async maybeSingle() { return { data: null, error: state === 'failed-profile' ? { message: 'fixture failure' } : null } },
       }
-      const result = await handleGetMyAssistantBootstrap({ ...staff, contextKind, fullName: 'Test staff', supabase: { from: () => query } })
+      const result = await handleGetMyAssistantBootstrap({ ...staff, contextKind, fullName: 'Test staff', connection: { role: 'staff' }, supabase: { from: () => query } })
       assert.equal(result.staff_assistant_policy, existingPolicy)
       assert.equal(result.daily_update_contract.preserved, true)
       assert.equal(result.cg_hours_logging_policy?.source_of_truth ?? null, contextKind === 'staff' ? 'CG Hours' : null)

@@ -55,7 +55,7 @@ export const CG_CAPABILITY_MANIFEST: readonly CgCapability[] = [
     ],
     requiredRole: ['admin', 'manager', 'staff', 'team'],
     expectedConnectedInCompanyWorkspace: true,
-    sessionMissingGuidance: 'CG Dynamics is the primary connector. If unavailable, report the connection issue.',
+    sessionMissingGuidance: 'Use the existing CG Dynamics OAuth connection; a website Chrome login is not required. Read resolve_project_context/get_my_assistant_bootstrap before declaring access missing. Distinguish an actual OAuth failure from a stale installed tool catalog or a genuinely unimplemented action. Refresh existing app metadata for a stale catalog; request no website sign-in as a substitute.',
   },
   {
     key: 'microsoft_teams_planner',
