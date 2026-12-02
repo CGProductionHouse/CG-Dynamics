@@ -1,4 +1,34 @@
-## 2 December — connector-first admin access LIVE106; database recovery pending
+## 2 December — workbook stage READY, backend108 live; Windows sign-in gate
+
+Owner authorised exact54ab workbook release. One MSI prebuilt upload, no remote
+app compile or domain assignment. READY dpl_Fep93pikMhxDvWW8FLxgnUgFX1zC at
+https://cg-dynamics-8ef8i7vuq-cg-dynamics-projects.vercel.app ;archive93e1b21b...
+ba3f7a/all340files match. Still serving/rollback dpl_C97JNzQ87dHZFQh6w7VA9cyRtu89
+/54ab1ab4. Stage saved/readback in existing Work→Nolan7f413d31... ;no promotion.
+
+Nolan Cloud owns backend,MSIsolepromotionowner. Exact two reviewedSQLfiles applied
+as20261202115815/20261202115836;independent stored raw hashes match. MCP108 ACTIVE,
+69tools (67retained+2Studio),normal companyOAuthadminbootstrap succeeds. Newtables
+RLS/no directanon/auth grants;StudioRPCservice_role-only;settings preserved. No
+improvisedSQL,secondstage,other-agent write or fakeStudio report. Hostingpreflight
+3.26/20USD leaves16.74vs16.70reserve;very narrow/delayed;recheckbeforepromotion.
+No billing/hosting/retention/cap changes or on-demandspend authorised.
+
+Owner away. Found exact saved companyDynamics login through normalChromeautofill,
+but WindowsSecurity requires ownerPIN. No credentialrevealed/copied/PINentered/
+securitybypass. Protectedprompt couldnotbedismissed byordinarycontrol;do notloop.
+Stage signed-in Agentfield/taskreadback remainsUNVERIFIED;livefield/realstructured
+Studioreport alsoUNVERIFIED. Keep54abserving. Resume same stage after legitimate
+Windowsverification,checksignedinworkbook+budget,thenpromotesameID andhaveactual
+StudioCodex submit/readbackitsown genuine report. Otheragentsstayunverified.
+Routes6/assetshashes4 pass;invalidguideline404/noindex. Product#990,hosting#679,
+cross-lane#381. Exact[release receipt](WORKBOOK-RELEASE-2026-12-02.md).
+
+The earlier databaseincident below is superseded by #381 recoveryowner receipt
+7340357919 and zero-increaseMicro correction;do not repeat restart/resize. Exact
+GoogleControlCentre destination stillunknown;no guessedwrite. Otherlanespreserved.
+
+## 2 December — connector-first admin access LIVE106; database recovery pending (historical)
 
 Same PR1005. MCP106 ACTIVE, policy2026-12-02.2: actual initialize instructions,
 scoped live catalogue/access policy in context/bootstrap, and definite-token-only
