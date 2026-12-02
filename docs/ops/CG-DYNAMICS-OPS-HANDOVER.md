@@ -1,5 +1,20 @@
 ## 2 December — handouts resumed with exact-client quality checks
 
+Next verified handout after Peyper is **PSG Bloemfontein / PSG Donald Murray**
+`29a28efd-c998-45e2-a57c-4a751e779e66`. Same December row amended, separately
+approved and explicitly published **v4**,16:24:07UTC. Positive spaced
+START/BUILD/CLOSE uses exact local insurance services and prepared Canva work;
+1video/3posters, original source IDs/nulls/seed context and media status preserved.
+Issued login/profile/reports/4November FBposts/December public strategy200,
+foreign403, local-session logout204. Official modern logo URL applied through
+client editor and read back; desktop/390px report/plan verified. Facebook fresh
+PASS; no IG mapping verified, Ads unmapped/TikTok unconnected, website analytics
+not claimed. Owner-approved white OneDrive file recovered privately, not uploaded
+or publicly shared. Piek held on exact Meta access/permission failure at16:16UTC,
+last success1December; existing strategy/videos untouched, provider owner needed.
+No Vercel/runtime/schema/provider/package/access or other-agent worktree change.
+[PSG acceptance and Piek hold](PSG-CLIENT-READINESS-2026-12-02.md).
+
 Next verified handout after Loraclox is **Peyper Bonds**
 `a8dc70e6-fb42-4fbd-8a38-ce5f53fdee4b`. Same December row amended through
 normal staff editor, reviewed and explicitly published **v5** at16:03:01UTC.
