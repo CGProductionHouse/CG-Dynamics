@@ -1,5 +1,18 @@
 ## 2 December — handouts resumed with exact-client quality checks
 
+Next verified handout after Loraclox is **Peyper Bonds**
+`a8dc70e6-fb42-4fbd-8a38-ce5f53fdee4b`. Same December row amended through
+normal staff editor, reviewed and explicitly published **v5** at16:03:01UTC.
+Positive spaced START/BUILD/CLOSE now leads with the existing December film
+already sent to the client, not another invented shoot. Exact1video/3photos/
+3posters, prior notes/seed fields/source IDs and media statuses preserved.
+Issued login/profile/report/14posts/strategy200, foreign report403, local-session
+logout204. Correct logo and published client preview checked desktop/390px.
+Facebook fresh/PASS; Instagram fresh/PARTIAL; no Ads mapping/TikTok connection
+or website-analytics connection claimed. Mimosa/NCNA/Neshora remain exact
+scope/evidence holds, not fabricated ready clients. No Vercel/runtime release.
+[Peyper acceptance](PEYPER-BONDS-CLIENT-READINESS-2026-12-02.md).
+
 Next verified handout after Germoparts is exact active **Loraclox**
 `21300630-6755-4591-9a49-e22abbaf7e3d`: issued login200/own active client,
 November report200/12 posts, December published v5 client projection200/exact
