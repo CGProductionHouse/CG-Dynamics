@@ -1,3 +1,23 @@
+## 2 December — November reporting and December strategies
+
+The original 48-item November Meta run completed with 46 successes and two
+provider permission failures. Do not duplicate it. Four additional November
+reports and ten December strategies passed client-by-client publication and
+production staff Client View checks. The 63 active clients have 46 enabled
+exact-client logins, nine published November reports, 36 published November
+strategies and 12 published December strategies. See #668 and #731 for the
+remaining drafts and missing records.
+
+The staff Website Performance dashboard returned December month-to-date data
+for the four matched Builder sites. Piek's full staff portal preview also
+displayed recent traffic and the published November Plan. Its Monthly reports
+tab still opens September. The November report with its website snapshot needs
+the protected publication repair in draft PR #1007 before normal publication.
+PR #1007 has no Vercel dependency. The current branch repairs the independently
+confirmed report editor load race with exact client and month checks. It is
+source-only pending release. No client access, production configuration or
+hosting changed.
+
 ## 16 November — authorised brand panel merge reconciliation (#984)
 
 Owner requested #984 into main before #999 into the existing PR910 branch.

@@ -104,10 +104,16 @@ function deriveLegacyFields(strategy: StrategyData, fields: ReportFields): Repor
 
 export default function NewReport() {
   const { reportId } = useParams()
+  return <ReportEditor key={reportId ?? 'new'} reportId={reportId} />
+}
+
+function ReportEditor({ reportId }: { reportId: string | undefined }) {
   const [searchParams] = useSearchParams()
   const { profile } = useAuth()
   const { getInitialDraft: getReportDraft, saveDraft: saveReportDraft, clearDraft: clearReportDraft, hasDraft: hasReportDraft } =
     useLocalDraft<ReportDraft>(`cg_report_${profile?.id ?? 'anon'}`)
+  const [initialDraft] = useState(() => reportId ? null : getReportDraft())
+  const [queryClientId] = useState(() => searchParams.get('client'))
 
   const [clients, setClients] = useState<Client[]>([])
   const [clientId, setClientId] = useState('')
@@ -134,61 +140,60 @@ export default function NewReport() {
   const [optionsByCategory, setOptionsByCategory] = useState<Record<StrategyCategory, StrategyOption[]>>(DEFAULT_OPTIONS)
   const [usingDefaults, setUsingDefaults] = useState(true)
   const [strategyNotice, setStrategyNotice] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [clientsLoading, setClientsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [postsLoading, setPostsLoading] = useState(false)
   const [saving, setSaving] = useState<ReportStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const editMonth = reportId ? reportMonth(periodStart) : null
 
   useEffect(() => {
+    let active = true
     async function loadClients() {
-      setLoading(true)
-      setError(null)
       try {
         const { data, error } = await listClients('active')
+        if (!active) return
         if (error) {
-          setError('Could not load clients.')
+          setLoadError('Could not load clients.')
         } else {
           setClients(data)
           if (!reportId) {
-            const draft = getReportDraft()
-            // Deep link from the Clients page (?client=<id>) takes precedence so
-            // "New report" opens straight onto that client.
-            const queryClientId = searchParams.get('client')
             const validClientId =
               queryClientId && data.some(c => c.id === queryClientId)
                 ? queryClientId
-                : draft?.clientId && data.some(c => c.id === draft.clientId)
-                  ? draft.clientId
+                : initialDraft?.clientId && data.some(c => c.id === initialDraft.clientId)
+                  ? initialDraft.clientId
                   : data[0]?.id ?? ''
             setClientId(validClientId)
-            if (draft?.fields) setFields(draft.fields)
-            if (draft?.strategyData) setStrategyData(readStrategyData(draft.strategyData))
-          } else {
-            setClientId(data[0]?.id ?? '')
+            if (initialDraft?.fields) setFields(initialDraft.fields)
+            if (initialDraft?.strategyData) setStrategyData(readStrategyData(initialDraft.strategyData))
           }
         }
       } catch (error) {
-        setError(errorMessage(error, 'Could not load clients.'))
+        if (active) setLoadError(errorMessage(error, 'Could not load clients.'))
       } finally {
-        setLoading(false)
+        if (active) setClientsLoading(false)
       }
     }
 
     void loadClients()
-  }, [])
+    return () => {
+      active = false
+    }
+  }, [initialDraft, queryClientId, reportId])
 
   useEffect(() => {
     if (!reportId) return
+    let active = true
     const reportIdToLoad = reportId
 
     async function loadReportForEdit() {
-      setLoading(true)
-      setError(null)
       try {
         const { data, error } = await getReportWithPosts(reportIdToLoad)
-        if (error || !data) {
-          setError('Could not load this report.')
+        if (!active) return
+        if (error || !data || data.id !== reportIdToLoad || !data.client_id) {
+          setLoadError('Could not load this report.')
           return
         }
 
@@ -214,17 +219,19 @@ export default function NewReport() {
         // no strategy_data and resolve to an empty, valid structure).
         setStrategyData(readStrategyData(data.strategy_data))
       } catch (error) {
-        setError(errorMessage(error, 'Could not load this report.'))
-      } finally {
-        setLoading(false)
+        if (active) setLoadError(errorMessage(error, 'Could not load this report.'))
       }
     }
 
     void loadReportForEdit()
+    return () => {
+      active = false
+    }
   }, [reportId])
 
   useEffect(() => {
     if (!clientId) return
+    let active = true
 
     async function loadImportedPosts() {
       setPostsLoading(true)
@@ -232,6 +239,7 @@ export default function NewReport() {
       setSuccess(null)
       try {
         const { data, error } = await listImportedMetaPosts(clientId)
+        if (!active) return
         if (error) {
           setError('Could not load imported posts.')
         } else {
@@ -249,9 +257,11 @@ export default function NewReport() {
           )
 
           setImportedPosts(clientPosts)
-          if (detectedPeriod) {
-            setPeriodStart(detectedPeriod.start)
-            setPeriodEnd(detectedPeriod.end)
+          if (detectedPeriod && (!editMonth || reportMonth(detectedPeriod.start) === editMonth)) {
+            if (!editMonth) {
+              setPeriodStart(detectedPeriod.start)
+              setPeriodEnd(detectedPeriod.end)
+            }
             setPeriodSource(detectedPeriod.source)
             setPeriodBatchId(latestBatchId)
           } else {
@@ -260,14 +270,17 @@ export default function NewReport() {
           }
         }
       } catch (error) {
-        setError(errorMessage(error, 'Could not load imported posts.'))
+        if (active) setError(errorMessage(error, 'Could not load imported posts.'))
       } finally {
-        setPostsLoading(false)
+        if (active) setPostsLoading(false)
       }
     }
 
     void loadImportedPosts()
-  }, [clientId])
+    return () => {
+      active = false
+    }
+  }, [clientId, editMonth])
 
   // Load every manual summary for this client (all months) so we can both
   // match the report month and show what else is available.
@@ -322,6 +335,7 @@ export default function NewReport() {
   }, [clientId, fields, strategyData, reportId, saveReportDraft])
 
   const selectedClient = clients.find(client => client.id === clientId)
+  const editorLoading = clientsLoading || (!!reportId && savedReportId !== reportId)
   // The report month is the calendar month of the period START date. Using the
   // start keeps legacy partial ranges (e.g. 21 May - 10 June) resolving to their
   // intended month (May), matching the client-facing resolution.
@@ -477,7 +491,11 @@ export default function NewReport() {
   }
 
   async function handleSave(status: ReportStatus) {
-    if (saving) return
+    if (saving || editorLoading || loadError) return
+    if (reportId && !selectedClient) {
+      setError('This report is not linked to an active client.')
+      return
+    }
     if (!clientId) {
       setError('Select a client before saving.')
       return
@@ -560,6 +578,23 @@ export default function NewReport() {
     }
   }
 
+  if (loadError || (!editorLoading && reportId && !selectedClient)) {
+    return (
+      <div className="w-full max-w-7xl p-4 sm:p-6 lg:p-8">
+        <PremiumCard>
+          <p role="alert" className="mb-4 text-sm text-red-400">
+            {loadError ?? 'This report is not linked to an active client.'}
+          </p>
+          <ActionButton variant="secondary" onClick={() => window.location.reload()}>Retry</ActionButton>
+        </PremiumCard>
+      </div>
+    )
+  }
+
+  if (editorLoading) {
+    return <p role="status" className="p-4 text-sm text-brand-primary sm:p-6">Loading report editor…</p>
+  }
+
   return (
     <div className="w-full max-w-7xl p-4 sm:p-6 lg:p-8">
       <PremiumCard className="mb-6 lg:mb-8">
@@ -614,12 +649,14 @@ export default function NewReport() {
             <select
               value={clientId}
               onChange={event => {
+                setImportedPosts([])
+                setManualMetrics([])
                 setClientId(event.target.value)
                 setSavedReportId(null)
                 setPeriodSource(null)
                 setPeriodBatchId(null)
               }}
-              disabled={loading}
+              disabled={!!reportId}
               className="w-full bg-brand-bg border border-brand-muted rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-accent"
             >
               {clients.map(client => (
@@ -631,6 +668,7 @@ export default function NewReport() {
             <input
               type="date"
               value={periodStart}
+              disabled={!!reportId}
               onChange={event => {
                 setPeriodStart(event.target.value)
                 setSavedReportId(null)
@@ -644,6 +682,7 @@ export default function NewReport() {
             <input
               type="date"
               value={periodEnd}
+              disabled={!!reportId}
               onChange={event => {
                 setPeriodEnd(event.target.value)
                 setSavedReportId(null)
@@ -903,14 +942,14 @@ export default function NewReport() {
       {manualMonthMismatch.length > 0 && (
         <p className="mb-6 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
           Manual data exists for another month: {manualMonthMismatch.join(', ')}. This report is
-          currently set to {currentMonthLabel}. Set the report end date to the matching month to include it.
+          currently set to {currentMonthLabel}. {reportId ? 'Open the report for the matching month to include it.' : 'Set the report start date to the matching month to include it.'}
         </p>
       )}
 
       {importedMonthMismatch.length > 0 && periodImportedPosts.length === 0 && (
         <p className="mb-6 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
-          CSV data exists for {importedMonthMismatch.join(', ')}, but not for {currentMonthLabel}. Adjust the
-          date range or import data for the selected month.
+          CSV data exists for {importedMonthMismatch.join(', ')}, but not for {currentMonthLabel}.{' '}
+          {reportId ? 'Import data for this report month.' : 'Adjust the date range or import data for the selected month.'}
         </p>
       )}
 

@@ -144,7 +144,7 @@ function reportPayload(input: ReportInput) {
 export async function saveReport(input: ReportInput) {
   const payload = reportPayload(input)
   const reportResult = input.id
-    ? await supabase.from('reports').update(payload).eq('id', input.id).select('*').single()
+    ? await supabase.from('reports').update(payload).eq('id', input.id).eq('client_id', input.client_id).select('*').single()
     : await supabase.from('reports').insert(payload).select('*').single()
 
   if (reportResult.error || !reportResult.data) {
