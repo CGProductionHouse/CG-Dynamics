@@ -1,3 +1,9 @@
+## 2 December — Get Together and Braize website reporting
+
+Production remains on `54ab1ab4` at `dpl_C97JNzQ87dHZFQh6w7VA9cyRtu89`, including the EHP release. Signed-in Piek Client View showed 549 pageviews, most-viewed page, organic search and one saved enquiry over 2 November–1 December. The in-flight UI candidate `45acfa93` adds the exact Get Together and existing Braize client identities. All 29 focused tests, lint and the production build passed. Release only the identities with accepted live reporting. No client access or monthly report publication changed.
+
+Get Together Website 2 is bound to the new exact active client. Standard Analytics is live on the public site and the browser received a 200 view response. Tracking started 2 December. The guarded Edge reporting-map append was rejected before execution. Staff December still shows no analytics connection. Braize Website 14 is now bound to the active profile. Its first prebuilt was missing the provider route and was rolled back cleanly to its original live release. Standard Analytics is enabled, but no tracking start or provider data was recorded for Braize. See [Website Growth handover](https://github.com/CGProductionHouse/cg-website-editor/blob/fbeadaf67b20168a43e7259682157a0d75beeb46/docs/website-growth/CURRENT-HANDOVER.md).
+
 ## 2 December — redesigned Website Performance live
 
 Owner authorised the post-maintenance release of the existing artifact.
