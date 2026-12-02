@@ -1,5 +1,17 @@
 ## 2 December — handouts resumed with exact-client quality checks
 
+Next verified handout after Germoparts is exact active **Loraclox**
+`21300630-6755-4591-9a49-e22abbaf7e3d`: issued login200/own active client,
+November report200/12 posts, December published v5 client projection200/exact
+match, foreign Germoparts report403, local test-session sign-out204. Existing
+published strategy remains unchanged. Logo and report/plan layouts verified on
+desktop and 390 CSS px; prepared Canva CCTV/access/site-use context reviewed.
+Facebook PASS14:08:13UTC; Instagram fresh/PARTIAL14:08:17UTC. Ads not mapped,
+TikTok not connected; neither is a package exclusion or zero-performance claim.
+Ten intervening alphabetical entries retain exact evidence/scope holds instead
+of invented handout readiness. No Vercel or business-data/runtime change.
+[Loraclox acceptance and exact holds](LORACLOX-CLIENT-READINESS-2026-12-02.md).
+
 After Ehrlich, CA assigned its website follow-up to the website agent. Next core
 portal handout is HMHI / Hill, McHardy & Herbst: real issued login200, exact
 active client profile, published November report and December v5 plan200, own
