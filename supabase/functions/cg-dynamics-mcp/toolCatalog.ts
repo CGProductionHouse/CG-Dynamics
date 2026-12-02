@@ -1,3 +1,7 @@
+// Keep the first 512 characters useful on hosts that truncate MCP instructions.
+export const CONNECTOR_FIRST_INSTRUCTIONS =
+  'Use this authenticated CG Dynamics connector for Dynamics work; a Chrome website login is not required. For CA-authorised company operations resolve company_admin context on the existing admin connection. Keep personal staff work in its exact staff context. Read the live bootstrap before claiming an action is unavailable. A missing tool is a catalogue/implementation issue, not a request for CA to sign into the website. '
+
 export type McpToolDependency = 'main' | '#241/#294' | '#305' | '#307' | '#313' | '#341' | '#361' | '#450'
 
 export type JsonSchema = Readonly<Record<string, unknown>>
@@ -89,6 +93,28 @@ const GUIDELINE_SHARING_TOOLS: readonly CgDynamicsMcpTool[] = [
     inputSchema: objectSchema({ content_run_id: uuid, idempotency_key: idempotencyKeySchema }, ['content_run_id','idempotency_key']),
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: true },
     dependency: '#450', canonicalContract: 'manage_content_guideline_share_as_actor revoke: retained audit and source content',
+  },
+]
+
+const VIDEO_TRACKER_TOOLS: readonly CgDynamicsMcpTool[] = [
+  {
+    name: 'list_video_tracker', title: 'Read canonical video tracker',
+    description: 'Read the existing Video Pipeline for one exact client, optionally month YYYY-MM or video_id. Returns saved video IDs, current status, editor, updated_at revision and available workflow actions. Internal staff/client/company Projects supported with current permissions; ordinary staff see only their assigned edits. A client Project is pinned to its own client. Page with offset; no empty-success fallback on failed reads. Use this before updating; never use raw SQL or a parallel notes tracker.',
+    inputSchema: objectSchema({ client_id: uuid, video_id: uuid, month: { type: 'string', pattern: '^\\d{4}-(0[1-9]|1[0-2])$' }, offset: { type: 'integer', minimum: 0, maximum: 100000 } }, ['client_id']),
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    dependency: 'main', canonicalContract: 'canonical content_guide_ideas Video Pipeline, scoped by current actor/client',
+  },
+  {
+    name: 'update_video_tracker', title: 'Update video progress or editor',
+    description: 'Update ONE existing canonical video after explicit staff direction; first read list_video_tracker and copy its exact client/video IDs and updated_at. Uses the same production transitions as the UI, with optimistic concurrency and independent readback. Managers can assign an exact active editor, approve internal review, or reconcile_internal_progress for work genuinely completed/reviewed outside Dynamics; supply the confirmed internal production_status and evidence_note without inventing intermediate activity. Ordinary staff update only their assigned edits and cannot approve or reassign. Internal ready_for_client is NOT client approval. Client approval needs its distinct workflow and evidence. No public publishing, file movement, calendar or schedule changes. Reuse the same idempotency_key. A lost response is unverified: reread the same video before retrying, never overwrite a newer version. Missing films use register_existing_internal_video with actual export identity/hash, not a duplicate task or fake guideline.',
+    inputSchema: objectSchema({ client_id: uuid, video_id: uuid, expected_updated_at: { type: 'string', format: 'date-time' },
+      action: { enum: ['assign_editor','reconcile_internal_progress','mark_shot','mark_footage_uploaded','start_editing','send_to_internal_review','request_internal_changes','approve_internal','resume_editing','mark_sent_to_client','request_client_changes','mark_client_approved'] },
+      production_status: { enum: ['not_shot','shot','ready_to_edit','editing','internal_review','internal_changes','ready_for_client'] },
+      editor_profile_id: uuid, evidence_note: { type: 'string', minLength: 5, maxLength: 2000 },
+      footage_url: { type: 'string', format: 'uri' }, client_approval_url: { type: 'string', format: 'uri' }, idempotency_key: idempotencyKeySchema,
+    }, ['client_id','video_id','expected_updated_at','action','evidence_note','idempotency_key']),
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: true },
+    dependency: 'main', canonicalContract: 'content_guide_ideas + shared applyVideoTransition + saved MCP result receipt',
   },
 ]
 
@@ -759,8 +785,11 @@ export const CG_DYNAMICS_MCP_TOOLS: readonly CgDynamicsMcpTool[] = [
     dependency: '#361', canonicalContract: 'CG Hours main (b301e13967862e348da96b1483303739b66f273d) POST /api/staff-logger/invoke → edit_my_time_entry / edit_my_travel_km with canonical ownership and draft-only enforcement',
   },
   ...GUIDELINE_SHARING_TOOLS,
+  ...VIDEO_TRACKER_TOOLS,
 ] as const
 
-export const CG_DYNAMICS_MCP_SERVER_INSTRUCTIONS =
+const VIDEO_TRACKER_INSTRUCTIONS = 'For video progress/editor updates, read list_video_tracker for the exact client/video and use update_video_tracker with its saved updated_at and the same retry key. Managers can reconcile confirmed internal progress without inventing intermediate events; internal ready_for_client never means client approval. Register genuinely missing existing exports through register_existing_internal_video, preserving actual hash/identity and duplicate checks. Never attempt direct SQL or replace tracker rows with task notes. '
+
+export const CG_DYNAMICS_MCP_SERVER_INSTRUCTIONS = CONNECTOR_FIRST_INSTRUCTIONS + VIDEO_TRACKER_INSTRUCTIONS +
   'This connector is shared by the whole CG Production House ChatGPT account. The OAuth connection is the company admin account and is NOT the staff identity. In a fresh Project chat call resolve_project_context once, then pass that exact context object on every later tool call: a staff Project acts as that exact staff member, a client Project is pinned to that exact client, and broader company-admin work must be requested explicitly. Never reuse another Project\'s context, never infer identity from chat history or the connected account, and never fuzzy-match a staff or client name. Read before write when a target is ambiguous. Use only canonical Dynamics actions and RLS. Company-admin monthly strategy work must page through list_monthly_strategy_clients, read each exact get_monthly_strategy_brief, use only its cited approved evidence and confirmed package, and submit only an unpublished draft with its fingerprint/version. Surface blocked clients rather than inventing facts; monthly strategy tools do not approve or publish strategies. In a client Project, workspace updates use record_client_request, create_client_followup_task and record_client_update, pinned to that exact client; an assignee is the target of work, never the caller. Exact-client Content Guideline creation/editing and sharing tools are also available. When staff asks for a client-ready guideline or a link to send the client, use publish_content_guideline and return its client_share_url: this named public review link requires NO login, is distinct from staff guideline_url, and publishes only the saved client-safe snapshot. Use get_content_guideline_share to verify current sharing, and revoke_content_guideline_share when explicitly asked. Do not send /admin/ links to clients or ask staff to publish manually when this action is available. Publication for review is not client approval. Say created, assigned, published or recorded only after the action confirms the saved record. CG Hours actions require an exact staff Project and are draft-only: never submit, approve, reopen, run payroll or claim success without the durable CG Hours time-entry id. Never expose SQL, raw tables, service keys, cross-client fallbacks, or destructive actions.'
 

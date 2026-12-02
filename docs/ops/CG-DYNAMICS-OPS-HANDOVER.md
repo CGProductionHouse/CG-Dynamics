@@ -1,3 +1,55 @@
+## 2 December — connector-first admin access LIVE106; database recovery pending
+
+Same PR1005. MCP106 ACTIVE, policy2026-12-02.2: actual initialize instructions,
+scoped live catalogue/access policy in context/bootstrap, and definite-token-only
+reauthorisation. Verifier outages now503 without a false login challenge. Existing
+OAuth/roles/client isolation/Hours identity and parallel991publishing preserved.
+105actual admin/bootstrap67actions succeeded;106all77sources independently match,
+75files preserved. No data/schema/secrets/grants/Microsoft/provider/Vercel changes.
+
+Full app build nowPASS (128JS/app code verified), focused regressions/lint/diff,
+native helper check/official-runtime bundlePASS. Existing company Chrome reused;
+app permission alreadyAllow all,toolsRefresh run,one own read-only fresh chat.
+Catalogue adoption/current authenticated106acceptance NOT established: database
+incident stalls calls. Never present the earlier105success as current health.
+
+Supabase dashboardUnhealthy;health advisor08:44:48Z says100% of23Data API requests
+fail across2five-minute windows.2read-only SQL attempts timed out;do notloop.
+NANO memory commitment1.84GB SEVERE suggests pressure,not proven workload cause.
+ManagementACTIVE_HEALTHY is not service health. Function boots/public OAuth200/
+anonymous401. No other-agent workload stopped or paid upgrade made. Prepared one
+existing-project restart;CA approval pending because it interrupts production for
+a few minutes. No restart yet. After recovery verify boundedDBread,normalcompany
+context/bootstrap,fresh catalogue/exacttracker read;no fake live business writes.
+No website-login request needed. Caption/coverage-month followup stays existing
+1005ownership. Google Control Centre stillunidentified;no guessedwrite. Exact
+[access/release/incident receipt](CONNECTOR-ADMIN-ACCESS-2026-12-02.md).
+
+## 1 December — video tracker agent actions LIVE, MCP104 (superseded above)
+
+Owner's Nolan screenshot exposed missing canonical tracker read/update actions.
+Same PR1005 now adds `list_video_tracker` / `update_video_tracker`: exact-client
+read/revision, assigned-staff progress, manager editor assignment and evidenced
+internal-progress reconciliation. Existing genuine-film registration is reused.
+Role isolation, client-approval distinction, stale-write refusal and original
+retry receipts remain enforced; no direct-SQL/impersonation workaround.
+
+MCP104 ACTIVE: actual103 source overlay modifies2files/adds1/preserves73.
+Independent hosted readback matches all76prepared sources; OAuth/auth/config,
+parallel social helpers and other agents preserved. Normal company OAuth scope
+read succeeds after release. No production film edits/registration, schema,
+permissions, secrets, Microsoft, provider/posting or Vercel changes.
+
+88focused tests pass/1unrelated optional SQL skip; new helper Deno typecheck,
+scoped lint/diff and official Edge Runtime full76source bundle pass. Installed
+client tool snapshot remains stale; company Chrome identified but native input
+did not affect UI and local browser-extension access is unavailable. Do not claim
+Nolan catalogue refresh or genuine live tracker-write acceptance. Next: refresh
+existing client catalogue, exact-client read, then genuine requested update with
+saved-revision/readback. Full frontend build/commit/push held by MSI capacity
+guard; source delta remains in clean-at-start managed1005worktree. No guessed
+Google Control Centre destination/write. Exact [tracker release receipt](VIDEO-TRACKER-CONNECTOR-2026-12-01.md).
+
 ## 25 November — RC WhatsApp image correction LIVE
 
 CA's urgent follow-through authorised one bounded preview-only release. Prebuilt

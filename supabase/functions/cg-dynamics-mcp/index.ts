@@ -11,10 +11,12 @@
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { readMicrosoftScheduleSource } from './microsoftScheduleSource.ts'
 import { registerExistingInternalVideo } from './existingVideoTracking.ts'
+import { listVideoTracker, updateVideoTracker } from './videoTrackerActions.ts'
 import { resolveGuidelinePreparation, setPreparedGuidelineMonth } from './guidelinePreparation.ts'
 import { fetchAllRows, fetchAllRowsByIdChunks } from '../_shared/paginatedRows.ts'
 import { withMicrosoftTransitionHealth } from '../../../src/lib/microsoftTransitionHealth.ts'
-import { CG_DYNAMICS_MCP_TOOLS, CG_DYNAMICS_MCP_SECURITY_SCHEMES } from './toolCatalog.ts'
+import { CG_DYNAMICS_MCP_TOOLS, CG_DYNAMICS_MCP_SECURITY_SCHEMES, CG_DYNAMICS_MCP_SERVER_INSTRUCTIONS } from './toolCatalog.ts'
+import { buildConnectorAccessPolicy, CONNECTOR_FIRST_INSTRUCTIONS, CONNECTOR_ACCESS_VERSION, isDefiniteTokenRejection } from './connectorAccessPolicy.ts'
 import { filterCapabilitiesByScope } from './capabilityManifest.ts'
 import {
   inspectExactOneDriveFolder,
@@ -254,7 +256,7 @@ async function authenticateStaff(request: Request): Promise<{ ok: true; connecti
     return {
       ok: false,
       response: unauthorizedResponse('Authentication required.'),
-      challenge: { error: 'invalid_token', description: 'Sign in to CG Dynamics to use this action.' },
+      challenge: { error: 'invalid_token', description: 'Authorise the CG Dynamics app connection to use this action. A website login does not connect the app.' },
     }
   }
 
@@ -262,12 +264,23 @@ async function authenticateStaff(request: Request): Promise<{ ok: true; connecti
     auth: { autoRefreshToken: false, persistSession: false },
   })
 
-  const { data: { user }, error: authError } = await supabase.auth.getUser(match[1])
+  const unavailable = () => ({ ok: false as const, response: jsonResponse({
+    error: 'Connection verification temporarily unavailable.',
+    code: 'CONNECTOR_AUTH_SERVICE_UNAVAILABLE', retryable: true,
+  }, 503) })
+  let userRead
+  try {
+    userRead = await supabase.auth.getUser(match[1])
+  } catch {
+    return unavailable()
+  }
+  const { data: { user }, error: authError } = userRead
+  if (authError && !isDefiniteTokenRejection(authError) || !authError && !user) return unavailable()
   if (authError || !user) {
     return {
       ok: false,
       response: unauthorizedResponse('Invalid or expired token.', { error: 'invalid_token', errorDescription: 'The bearer token is invalid or expired.' }),
-      challenge: { error: 'invalid_token', description: 'The CG Dynamics connection has expired. Reconnect to continue.' },
+      challenge: { error: 'invalid_token', description: 'The CG Dynamics app connection rejected its token. Reauthorise that app connection; a separate website login is not required.' },
     }
   }
 
@@ -396,6 +409,7 @@ async function handleResolveProjectContext(
     return {
       resolved_context: { context_kind: 'company_admin' },
       display: { label: connection.fullName ?? 'CG Production House', role: connection.role },
+      connector_access: buildConnectorAccessPolicy(connection.role, 'company_admin', CG_DYNAMICS_MCP_TOOLS),
       usage: 'Pass this exact context object on every subsequent tool call in this Project.',
     }
   }
@@ -490,7 +504,7 @@ async function recordIdempotency(
   audit?: ContextAuditEnvelope,
   result?: unknown,
 ) {
-  if (GUIDELINE_WRITE_TOOLS.has(toolName) || toolName === 'register_existing_internal_video') {
+  if (GUIDELINE_WRITE_TOOLS.has(toolName) || ['register_existing_internal_video', 'update_video_tracker'].includes(toolName)) {
     // The deployed private audit table already has result_payload and its read
     // RPC replays it. Insert the original result + dual-principal audit together;
     // never rewrite historical status-only rows or downgrade to a status receipt.
@@ -505,7 +519,7 @@ async function recordIdempotency(
         effective_client_id: audit.effective_client_id,
       } : {}),
     })
-    if (error?.code === '23505' && toolName === 'ensure_content_guideline' && status === 'success') {
+    if (error?.code === '23505' && ['ensure_content_guideline', 'update_video_tracker'].includes(toolName) && status === 'success') {
       // A canonical ensure may safely recover its earlier failed preparation.
       // Upgrade ONLY that exact errored input receipt; successful/legacy/foreign
       // receipts and other editorial mutations remain immutable.
@@ -515,7 +529,9 @@ async function recordIdempotency(
         .eq('result_status', 'error').select('id').maybeSingle()
       if (!recovered.error && recovered.data) return
     }
-    if (error) throw new Error('Guideline work may have been saved, but its retry receipt could not be confirmed. Read the existing guideline before any new write; do not create a replacement blindly.')
+    if (error) throw new Error(toolName === 'update_video_tracker'
+      ? 'Tracker update may have saved but its retry receipt is unverified. Read the exact video before retrying with the same key.'
+      : 'Guideline work may have been saved, but its retry receipt could not be confirmed. Read the existing guideline before any new write; do not create a replacement blindly.')
     return
   }
   // Preferred: record the dual principal (#319) — communal connection principal AND the
@@ -2134,6 +2150,7 @@ const handleUpdateMyPreferences: ToolHandler = async (staff, input) => {
 }
 
 const handleGetMyAssistantBootstrap: ToolHandler = async (staff) => {
+  const connectorAccess = buildConnectorAccessPolicy(staff.connection.role, staff.contextKind, CG_DYNAMICS_MCP_TOOLS)
   const staffAssistantPolicy = buildStaffAssistantPolicy(staff.contextKind)
   const cgHoursLoggingPolicy = buildCgHoursLoggingPolicy(staff.contextKind)
   const dailyUpdateContract = buildDailyUpdateContract(staff.fullName)
@@ -2148,6 +2165,7 @@ const handleGetMyAssistantBootstrap: ToolHandler = async (staff) => {
 
   const hasTable = await tableExists(staff.supabase, 'staff_assistant_profiles')
   if (!hasTable) return {
+    connector_access: connectorAccess,
     staff_assistant_policy: staffAssistantPolicy,
     cg_hours_logging_policy: cgHoursLoggingPolicy,
     daily_update_contract: dailyUpdateContract,
@@ -2164,6 +2182,7 @@ const handleGetMyAssistantBootstrap: ToolHandler = async (staff) => {
     .maybeSingle()
 
   if (profileError) return {
+    connector_access: connectorAccess,
     staff_assistant_policy: staffAssistantPolicy,
     cg_hours_logging_policy: cgHoursLoggingPolicy,
     daily_update_contract: dailyUpdateContract,
@@ -2191,6 +2210,7 @@ const handleGetMyAssistantBootstrap: ToolHandler = async (staff) => {
   return {
     // #325: the canonical shared runtime policy. This OVERRIDES any stale hand-maintained
     // ChatGPT Project Instruction wording (e.g. "Dynamics is fallback-only").
+    connector_access: connectorAccess,
     staff_assistant_policy: staffAssistantPolicy,
     cg_hours_logging_policy: cgHoursLoggingPolicy,
     policy_meta: policyMeta,
@@ -2248,9 +2268,10 @@ const handleGetMyAssistantBootstrap: ToolHandler = async (staff) => {
     daily_update_contract: dailyUpdateContract,
     mcp_tools: mcpTools,
     operating_rules: [
+      CONNECTOR_FIRST_INSTRUCTIONS.trim(),
       'CG Dynamics is the durable source of truth. Retrieve current personal operating context before operational work.',
       'All CG company capabilities in this manifest are company-standard and expected to be connected. Before claiming a capability is unavailable, inspect the tools/plugins actually available in the current ChatGPT session and try the relevant connected tool.',
-      'If a company-standard capability is missing from this session, report it as a session/account issue (try reconnecting or using the correct CG workspace account). Never claim CG fundamentally cannot do the task.',
+      'For CG Dynamics, use connector_access to distinguish current OAuth authority, stale installed tool metadata and a genuinely missing action. Never request a Chrome website login as a substitute. For a different missing company-standard plugin, check its existing connection and the correct CG workspace account.',
       'Distinguish company-standard (always true for CG) from available-in-this-session (runtime result). The absence of a tool in one session does not change the company-standard fact.',
       'When a request can be materially reduced by a connected tool, proactively offer or perform the work within permission rules.',
       'Use exact client IDs and canonical CG standards for file/task/client actions.',
@@ -3685,6 +3706,7 @@ const handleRevokeContentGuidelineShare: ToolHandler = (staff, input) => manageG
 // ── Tool Router ─────────────────────────────────────────────────────────────
 
 const WRITE_TOOLS = new Set([
+  'update_video_tracker',
   'register_existing_internal_video',
   'submit_monthly_strategy_draft',
   'amend_monthly_strategy_draft',
@@ -3718,6 +3740,7 @@ const WRITE_TOOLS = new Set([
 // These backends own the durable idempotency receipt. An identical MCP retry must reach them so
 // they can return the original record id; the generic Dynamics log stores status/audit only.
 const CANONICAL_RECEIPT_REPLAY_TOOLS = new Set([
+  'update_video_tracker',
   'submit_monthly_strategy_draft',
   'amend_monthly_strategy_draft',
   ...CLIENT_WORKSPACE_ACTIONS,
@@ -3728,6 +3751,8 @@ const CANONICAL_RECEIPT_REPLAY_TOOLS = new Set([
 
 const toolHandlers: Record<string, ToolHandler> = {
   register_existing_internal_video: registerExistingInternalVideo,
+  list_video_tracker: listVideoTracker,
+  update_video_tracker: updateVideoTracker,
   publish_content_guideline: handlePublishContentGuideline,
   get_content_guideline_share: handleGetContentGuidelineShare,
   revoke_content_guideline_share: handleRevokeContentGuidelineShare,
@@ -3794,7 +3819,8 @@ function handleInitialize(id: string | number | null) {
   return jsonRpcResponse(id, {
     protocolVersion: MCP_PROTOCOL_VERSION,
     capabilities: { tools: {} },
-    serverInfo: { name: 'cg-dynamics-mcp', version: '1.0.0' },
+    serverInfo: { name: 'cg-dynamics-mcp', version: CONNECTOR_ACCESS_VERSION },
+    instructions: CG_DYNAMICS_MCP_SERVER_INSTRUCTIONS,
   })
 }
 
@@ -3894,6 +3920,12 @@ async function handleToolsCall(
     if (existing.duplicate) {
       const conflict = (existing.result as { status?: string } | undefined)?.status === 'conflict'
       const previousError = (existing.result as { status?: string } | undefined)?.status === 'error' || isMcpErrorResult(existing.result)
+      if (toolName === 'update_video_tracker' && !conflict && !previousError) {
+        const prior = existing.result as { id?: unknown; tracker_receipt?: { contract?: unknown; actor_id?: unknown; idempotency_key?: unknown; video_id?: unknown } }
+        if (prior?.id !== toolInput.video_id || prior.tracker_receipt?.contract !== 'video_tracker_update_v1'
+          || prior.tracker_receipt.actor_id !== staff.profileId || prior.tracker_receipt.idempotency_key !== canonicalIdempotencyKey
+          || prior.tracker_receipt.video_id !== toolInput.video_id) return jsonRpcError(id, -32603, 'Tracker receipt is unverified. Read the saved video before any new write.')
+      }
       if (toolName === 'register_existing_internal_video' && !conflict && !previousError
         && typeof (existing.result as { id?: unknown } | undefined)?.id !== 'string') {
         return jsonRpcError(id, -32603, 'Video tracking receipt has no original record ID. Read the Pipeline before any new write.')
@@ -3909,7 +3941,7 @@ async function handleToolsCall(
           next_read: nextRead, _context: audit,
         }) }], isError: true })
       }
-      if (toolName === 'ensure_content_guideline' && previousError && !conflict) {
+      if (['ensure_content_guideline', 'update_video_tracker'].includes(toolName) && previousError && !conflict) {
         // Retry the exact idempotent ensure against current canonical records.
         // A transient source failure must not trap staff in a cached error loop.
       } else if (operationalCreate && !conflict && !ownsOperationalReceipt(toolName, existing.result, { actorId: staff.profileId, key: canonicalIdempotencyKey })) {

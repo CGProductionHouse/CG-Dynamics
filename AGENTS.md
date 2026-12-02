@@ -49,6 +49,27 @@ CG Dynamics is CG Production House's internal operating system. Three product ar
 - Planner/Work (`planner_tasks`) is separate operational task truth.
 - One Content Run has one canonical Content Guideline.
 
+## Dynamics operational access through the shared connector
+
+For owner-authorised Dynamics operational work, use the existing CG Dynamics MCP
+connection first. Resolve `company_admin` context for company management work and
+read `get_my_assistant_bootstrap` / its `connector_access` policy. The existing
+company OAuth connection already authenticates supported admin actions; it does
+not depend on a signed-in Dynamics website in Chrome. Do not ask CA to sign into
+the website merely to update a tracker, task, guideline or other supported record.
+
+Compare the live catalog with the tools actually callable in the current session.
+A missing installed tool requires existing-app metadata refresh; a tool absent from
+the live catalog requires implementation in its owning lane. Neither is evidence
+of a missing browser login. Request app reauthorisation only for an actual OAuth
+authentication failure. Never copy tokens, use direct SQL or silently replace
+canonical updates with task notes. Report a missing capability precisely.
+
+Use actual admin/manager permissions for management actions; do not elevate staff
+roles or mix Projects. Personal Hours/preferences keep their exact staff identity,
+client Projects remain client-pinned, and specific publication, provider-consent,
+spending and destructive-action gates remain attached to their actions.
+
 ## Non-regression rules
 
 Do not redo solved architecture:
