@@ -1,3 +1,19 @@
+## 2 December — handouts resumed with exact-client quality checks
+
+After Ehrlich, CA assigned its website follow-up to the website agent. Next core
+portal handout is HMHI / Hill, McHardy & Herbst: real issued login200, exact
+active client profile, published November report and December v5 plan200, own
+posts200, foreign report403. Positive START/BUILD/CLOSE and three posters match
+the confirmed package. Facebook freshness passed; Brand Hub logo listing and
+actual PNG access passed. Header still uses initials; website analytics and
+unmapped extra channels are not claimed connected. No access reset/data change.
+Exact receipt: [#668](https://github.com/CGProductionHouse/CG-Dynamics/issues/668#issuecomment-7341390588).
+
+Germoparts December v2 is held from handout for its older/internal-style copy;
+the existing strategy author retains that correction. Preserve its published
+row and source/package guards. Earlier alphabetical reporting/access holds stay
+visible. [Author handoff](https://github.com/CGProductionHouse/CG-Dynamics/issues/731#issuecomment-7341391427).
+
 ## 2 December — Supabase service recovered; same-price Micro applied
 
 CA explicitly authorised fixing the production Supabase outage. Exact project
