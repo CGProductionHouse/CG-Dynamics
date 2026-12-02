@@ -1,3 +1,26 @@
+## 2 December — redesigned Website Performance live
+
+Owner authorised the post-maintenance release of the existing artifact.
+Production now serves dpl_B8QomUoYHiYYHoQGsxQmpuhtJtLw from
+8043ad046c912463d4a8c0c9db7a5ac6521320c4. The rollback is
+dpl_F2gSrdabhG9yURdaRFzVJE4gfvPY. The promotion reused the READY
+prebuilt deployment. Current credit was verified against the serving reserve.
+The login, client web deep link, staff preview and Nolan workflow served
+the approved bundle. The guideline negative route retained 404 and noindex.
+
+Company Chrome verified signed-in staff Client View with dated traffic for
+Piek Group, All Around PVC, Emmanuel Funerals and Red Oak. Piek showed
+separate page views, organic search, most-viewed page and a saved enquiry
+over 2 November through 1 December. The live 390px viewport had no horizontal
+overflow. Exact client-role browser acceptance remains separate from staff
+preview. The seven known live custom-domain homepages returned HTTP 200 before
+and after promotion.
+
+Builder staff coverage shows 12 registered sites. Four deliver live traffic,
+four require reporting setup and four require a confirmed public domain.
+See Website Growth #27 for each next action. The existing #1007 snapshot
+publication migration is separately governed.
+
 ## 2 December — Website Performance release staged during Supabase maintenance
 
 Owner approved the exact presentation candidate at
