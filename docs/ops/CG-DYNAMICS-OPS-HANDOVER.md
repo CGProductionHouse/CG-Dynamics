@@ -18,6 +18,12 @@ and 520 from /rest/v1/profiles. CA confirmed active maintenance. Recovery is
 owned by the existing supervisor lane. Public Dynamics routes and the four
 pilot websites returned 200 before and after the release and rollback.
 
+Recovery check at 11:16 SAST: Supabase reported ACTIVE_HEALTHY. Fresh
+company staff sessions rendered dated Website Performance for Piek Group,
+All Around PVC, Emmanuel Funerals and Red Oak on the restored deployment.
+The staged app renders its sign-in page. Hosted role acceptance of the new
+presentation is pending. The maintenance rollback used this release window.
+
 Current-cycle Vercel headroom and the serving reserve were verified before the release. Keep the READY artifact.
 After backend recovery, verify a fresh signed-in staff profile and exact-client
 Website Performance before the next #679 release decision. Reuse this stage
