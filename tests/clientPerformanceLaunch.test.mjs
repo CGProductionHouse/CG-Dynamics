@@ -110,6 +110,9 @@ test('presentation gate holds Piek internal contact copy while preserving the ot
 test('reviewed CG-built active-client website identities are exact and never inferred by name', () => {
   assert.equal(websiteFleet.cgManagedWebsiteForClient('ed7aa1ae-de21-4151-a8f9-54796b234c1f')?.canonicalHost, 'www.piekgroup.co.za')
   assert.equal(websiteFleet.cgManagedWebsiteForClient('cdb11a82-339e-4b46-9b09-bde1a23efeaf')?.canonicalHost, 'www.redoakgroup.co.za')
+  assert.equal(websiteFleet.cgManagedWebsiteForClient('8a5b23bc-4e07-4c5f-bb33-4eb62f11cae7')?.canonicalHost, 'www.gettogethercs.co.za')
+  assert.equal(websiteFleet.cgManagedWebsiteForClient('6b67a2df-e2ab-418b-bcee-03aef5963d37')?.canonicalHost, 'www.braize.co.za')
+  assert.equal(websiteFleet.cgManagedWebsiteForClient('075abb55-f45a-4865-b5a7-daa64da6a5cc'), null)
   assert.equal(websiteFleet.cgManagedWebsiteForClient('not-an-exact-client-id'), null)
   assert.doesNotMatch(websiteFleetSource, /websiteId|repository|provider/)
   assert.match(reportView, /CG manages \{managedWebsite\.canonicalHost\}/)

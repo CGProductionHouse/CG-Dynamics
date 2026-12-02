@@ -12,6 +12,8 @@ const ACTIVE_DYNAMICS_WEBSITES: readonly CgManagedWebsite[] = [
   { clientId: 'cdb11a82-339e-4b46-9b09-bde1a23efeaf', canonicalHost: 'www.redoakgroup.co.za' },
   { clientId: 'fd16ebae-a50b-4920-afe0-94c2631f8f06', canonicalHost: 'www.allaroundpvc.co.za' },
   { clientId: 'ec643c75-51f5-4839-829f-3f5b7f48829a', canonicalHost: 'www.ehpbutchery.co.za' },
+  { clientId: '8a5b23bc-4e07-4c5f-bb33-4eb62f11cae7', canonicalHost: 'www.gettogethercs.co.za' },
+  { clientId: '6b67a2df-e2ab-418b-bcee-03aef5963d37', canonicalHost: 'www.braize.co.za' },
 ]
 
 export function cgManagedWebsiteForClient(clientId: string | null | undefined): CgManagedWebsite | null {
