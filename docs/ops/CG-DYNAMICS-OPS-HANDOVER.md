@@ -1,3 +1,29 @@
+## 2 December — Website Performance release staged during Supabase maintenance
+
+Owner approved the exact presentation candidate at
+8043ad046c912463d4a8c0c9db7a5ac6521320c4. The production-target prebuilt
+dpl_B8QomUoYHiYYHoQGsxQmpuhtJtLw is READY. Source asset
+/assets/index-CNkXsqJE.js matched the local artifact digest
+c38265b3b2799c86cff8777361cc594fe023895a246f7f762f47985e9b08aaab.
+One stage upload used the local build. Protected login, client and staff
+deep links, Nolan workflow entry, JS bytes and the guideline route's expected
+404/noindex response passed. The 47-check release rerun used disposable local
+Supabase configuration and passed, in addition to the candidate's prior tests.
+
+The production alias briefly served the staged build. Fresh company Chrome
+profile loading failed, so the previous deployment dpl_F2gSrdabhG9yURdaRFzVJE4gfvPY
+was restored and read back. The same sign-in failure reproduced on its prior
+bundle. The production Supabase project reported RESTARTING and recorded 503
+and 520 from /rest/v1/profiles. CA confirmed active maintenance. Recovery is
+owned by the existing supervisor lane. Public Dynamics routes and the four
+pilot websites returned 200 before and after the release and rollback.
+
+Current-cycle Vercel headroom and the serving reserve were verified before the release. Keep the READY artifact.
+After backend recovery, verify a fresh signed-in staff profile and exact-client
+Website Performance before the next #679 release decision. Reuse this stage
+with refreshed credit evidence and the pinned rollback. The website-snapshot
+migration in #1007 is governed separately.
+
 ## 2 December — Website Performance presentation candidate
 
 The existing Website Performance release branch now shares one results layout
