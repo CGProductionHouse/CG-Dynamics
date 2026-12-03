@@ -1,3 +1,15 @@
+## 3 December — PICASSO attachment recheck and native photo adjustment
+
+Same #948 / draft #956. The previous sent batch remains held. New attachment
+checks re-open exact-export benchmark evidence, enforce reference rotation
+across the selected set and supplied scoped history, and recheck the original
+and final-crop bytes behind product claims. Existing Canva workbench proved
+native brightness, highlights and shadows, independent editable layer readback
+and a true HD PNG. Side-by-side craft still fell below the archive hero and
+source use history is open, so keep the proof private. See the dated update in
+[the tool verification record](../ai-workforce/graphic-designer/EFFICIENCY-RESEARCH-2026-11-29.md).
+No runtime deployment, spend, publication or new alert.
+
 ## 3 December — PICASSO native composition and product evidence
 
 Same #948 / draft #956. The private January review batch is held after owner

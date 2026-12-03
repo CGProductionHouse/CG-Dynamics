@@ -21,12 +21,22 @@ function fixture(t) {
     productionProof: 'production-proof.json' }
   const manifest = { clientId: 'synthetic-client', scopeKey: 'group', designId: 'synthetic-design', recipient: 'Internal review',
     feedbackReceipt: 'feedback.json', entries: [entry] }
+  const references = [
+    ['approved_comparison', 'approved archive page 12', Buffer.concat([png, Buffer.from('approved')])],
+    ['rejected_comparison', 'earlier draft DP01', Buffer.concat([png, Buffer.from('rejected')])],
+  ].map(([role, locator, bytes]) => {
+    const referenceFile = role + '.png'
+    writeFileSync(join(root, referenceFile), bytes)
+    return { role, locator, referenceFile, referenceSha256: sha(bytes), kind: 'visual',
+      artifactSha256: entry.sha256, observation: 'Compared the focal subject and headline integration.' }
+  })
   const time = new Date().toISOString()
   const feedback = { schemaVersion: 1, clientId: manifest.clientId, scopeKey: manifest.scopeKey,
     locator: 'Private feedback history', observedAt: time, latestRelevantAt: null, rejectedArtwork: [] }
   const writeFeedback = () => writeFileSync(join(root, manifest.feedbackReceipt), JSON.stringify(feedback))
   writeFeedback()
   const receipt = { systemVersion: version, status: 'checklist_complete', problems: [],
+    items: [{ id: 'concept', result: 'pass', evidence: references }],
     packetObservedAt: time, evaluatedAt: time, reviewedAt: time, context: { clientId: manifest.clientId, scopeKey: manifest.scopeKey,
       format: 'still_poster', stage: 'internal_review', artifactSha256: entry.sha256, captionSha256: sha(caption) } }
   const writeReceipt = () => writeFileSync(join(root, entry.creativeReceipt), JSON.stringify(receipt))
@@ -72,6 +82,22 @@ test('a good PNG and caption cannot bypass missing, failed, stale or mismatched 
   assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /Run the current Picasso creative preflight/)
 })
 
+test('attachment requires retained exact reference bytes and rotates the approved comparison', t => {
+  const { root, manifest, receipt, writeReceipt } = fixture(t)
+  const result = auditDelivery(manifest, root)
+  const approvedComparison = result.entries[0].approvedComparison
+  const historical = { ...manifest, entries: [{ approvedComparison }] }
+  assert.match(auditDelivery(manifest, root, [historical]).entries[0].findings.join(), /different approved benchmark/)
+
+  const [reference] = receipt.items[0].evidence
+  writeFileSync(join(root, reference.referenceFile), 'changed after the comparison')
+  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /retained approved_comparison/)
+
+  receipt.items = []
+  writeReceipt()
+  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /completed comparison evidence/)
+})
+
 test('new attachments require a current feedback receipt for the exact brand scope', t => {
   const { root, manifest, feedback, writeFeedback } = fixture(t)
   const goodFeedback = structuredClone(feedback)
@@ -108,8 +134,11 @@ test('a product comparison needs identified matching variants and the exact revi
   const { root, manifest, proof, writeProof } = fixture(t)
   function item(id, productFamilyId, cropFile) {
     writeFileSync(join(root, cropFile), id)
+    const sourceFile = 'original-' + cropFile
+    const source = 'original ' + id
+    writeFileSync(join(root, sourceFile), source)
     return { claim: id, claimedId: id, verifiedId: id, productFamilyId, cropFile, cropSha256: sha(id),
-      sourceSha256: sha(`original ${id}`), authorityKind: 'client_confirmation', authorityLocator: 'Client product brief' }
+      sourceFile, sourceSha256: sha(source), authorityKind: 'client_confirmation', authorityLocator: 'Client product brief' }
   }
   const a = item('bone-in chops', 'chops', 'crop-a.png')
   const b = item('boneless chops', 'chops', 'crop-b.png')
@@ -127,6 +156,8 @@ test('a product comparison needs identified matching variants and the exact revi
   assert.equal(auditDelivery(manifest, root).unrecordedCount, 1)
   writeFileSync(join(root, b.cropFile), 'different crop')
   assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /product crop/)
+  writeFileSync(join(root, b.sourceFile), 'source of a different product')
+  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /identified original/)
 })
 
 test('an artwork rejection survives a different caption, page, recipient and passing creative receipt', t => {

@@ -1,5 +1,34 @@
 # PICASSO efficiency and tool verification — 29 November 2026
 
+## 3 December validation — native craft and visual comparisons
+
+The earlier import path returned editable Canva elements and real Canva PNGs.
+It did not establish native art direction. A finished composition now starts
+on a blank authorised Canva page. The existing connector reads saved live
+text and elements from a small workbench. The in-app editor was used to set
+native tonal adjustments, select the exact page and export the 2160 × 2700 PNG.
+The comparison used that downloaded file at phone size. The photographic
+reference still directs attention to the hero more convincingly, so the proof
+stays private. The actual client material and visual comparisons live in the
+private production job.
+
+| Evidence | Apply it |
+| --- | --- |
+| [CalArts graphic design foundations](https://extendedstudies.calarts.edu/graphic-design) and [Ellen Lupton’s Thinking with Type](https://discover.library.unt.edu/catalog/b8031311) | Rough two arrangements before polishing. Give each a deliberate reading order, spacing, type scale and alignment. Judge both beside a real archive reference at equal size. |
+| [Pentagram’s 2024 campaign](https://www.pentagram.com/work/shakespeare-in-the-parks-2024) and [2026 campaign](https://www.pentagram.com/work/shakespeare-in-the-park-2026) | Identity can remain recognisable across concept-specific visual systems. The borough portraits carried location information in 2024, and expressive lettering carried the 2026 idea. Apply the underlying principle: tie the graphic device to the proposition and vary the visual mechanism across posts. |
+| [Canva Layers and gradients](https://www.canva.com/newsroom/news/highly-requested-launches/) and [Design Editing API](https://www.canva.dev/docs/apps/design-editing/) | Use the existing editor for art direction, then audit the saved page. Keep the source, live type, mark, cutout and effects separately editable where the concept uses them. The browser read and exact selected-page export were verified in the in-app session. |
+| [Photoshop non-destructive editing](https://helpx.adobe.com/photoshop/desktop/create-manage-layers/create-layer-compositions/non-destructive-editing-techniques.html) and [UXP scripting](https://developer.adobe.com/photoshop/uxp/2022/ps-reference/media/uxpscripting) | Use duplicate layers, masks, Smart Objects and local adjustments where the photograph needs more precise finishing. Photoshop 27.11 and 28.0 and Lightroom Classic 16.0.1 executables were observed. An authorised PSD/UXP round trip in the everyday company ChatGPT lane was not run. |
+| [Canva export API](https://www.canva.dev/docs/apps/rest-apis/reference/exports/create-design-export-job/) and [Canva in ChatGPT](https://openai.com/business/plugins/canva/) | REST documents numbered pages and dimensions. The native browser export is the verified route in this workspace. The normal company ChatGPT handoff and automated attachment enforcement still need a real invocation. |
+
+At attachment time, the local guard reopens the approved/rejected comparison
+files and validates their hashes against the review for the exact exported PNG.
+It rotates approved references across the batch and supplied same-scope
+history. Product comparisons require separately verified identities, original
+files and actual final crops. The check establishes evidence bindings;
+the reviewer still has to open the comparison, make a visual judgement and
+confirm product identity with independent authority. Incremental cost R0.
+
+
 Owner request: improve skill, creative execution and turnaround before the next
 brief. Same #948/draft#956 lane; no new application, subscription or hosting.
 This dated evidence supersedes conflicting tool/version assumptions in older

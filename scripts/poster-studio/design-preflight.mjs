@@ -57,7 +57,14 @@ export async function runPreflight(args) {
       await writeFile(flags.get('--init-review'),JSON.stringify(skeleton,null,2)+'\n',{flag:'wx'})
     }
     const review = flags.has('--review') ? await json('--review') : null
-    if (review && ctx.format !== 'video') blockers.push(...await checkComparisonFiles(review, flags.get('--review')))
+    if (review && ctx.format !== 'video') {
+      blockers.push(...await checkComparisonFiles(review, flags.get('--review')))
+      if (ctx.format === 'still_poster' && ctx.stage === 'internal_review') {
+        const reviewDir = dirname(await realpath(flags.get('--review')))
+        const outputDir = await realpath(dirname(resolve(flags.get('--out'))))
+        if (reviewDir !== outputDir) blockers.push('Keep the attachment preflight receipt with the private review and reference files.')
+      }
+    }
     const result = s.evaluateDesignReview(review,ctx,now)
     result.problems.unshift(...blockers)
     if (result.problems.length) result.status='hold'

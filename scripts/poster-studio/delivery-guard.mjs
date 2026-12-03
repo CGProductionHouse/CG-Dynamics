@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
-import { isAbsolute, relative, resolve } from 'node:path'
+import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { auditCaption } from './caption-guard.mjs'
 
@@ -60,6 +60,31 @@ function checkCreativeReceipt(entry, manifest, root, feedback, now) {
     throw new Error('Creative receipt or source packet is stale or has an invalid timestamp')
   }
   if (reviewed < feedback.latest) throw new Error('Newer approval feedback invalidates this review. Recheck the actual artwork against it')
+
+  // Reopen the exact references at attachment time; a valid PNG and a green
+  // checklist receipt can otherwise outlive, or be separated from, its evidence.
+  const concepts = Array.isArray(receipt.items) ? receipt.items.filter(item => item?.id === 'concept') : []
+  const [concept] = concepts
+  if (concepts.length !== 1 || concept.result !== 'pass' || !Array.isArray(concept.evidence)) {
+    throw new Error('The creative receipt must carry the completed comparison evidence')
+  }
+  const reviewRoot = dirname(realpathSync(resolve(root, entry.creativeReceipt)))
+  const comparisons = ['approved_comparison', 'rejected_comparison'].map(role => {
+    const matches = concept.evidence.filter(item => item?.role === role)
+    const [reference] = matches
+    if (matches.length !== 1 || reference.kind !== 'visual' || reference.artifactSha256 !== entry.sha256 ||
+        !hasText(reference.locator) || !hasText(reference.observation) || !hash(reference.referenceSha256) ||
+        digest(localBytes(reviewRoot, reference.referenceFile)) !== reference.referenceSha256) {
+      throw new Error('Reopen the retained ' + role + ' for the exact export')
+    }
+    return reference
+  })
+  const [approved, rejected] = comparisons
+  if (approved.locator === rejected.locator ||
+      new Set([entry.sha256, approved.referenceSha256, rejected.referenceSha256]).size !== 3) {
+    throw new Error('The approved reference, rejected reference and current export must be distinct')
+  }
+  return { locator: approved.locator, sha256: approved.referenceSha256 }
 }
 
 function checkProductionProof(entry, manifest, root) {
@@ -84,6 +109,9 @@ function checkProductionProof(entry, manifest, root) {
         !['client_confirmation', 'client_product_reference', 'readable_source_label'].includes(item.authorityKind) ||
         !hasText(item.authorityLocator) || !hash(item.sourceSha256)) {
       throw new Error('Every pictured product claim must match an identified original and independent client or label evidence')
+    }
+    if (!hasText(item.sourceFile) || digest(localBytes(root, item.sourceFile)) !== item.sourceSha256) {
+      throw new Error('Retain and verify the identified original behind the pictured product')
     }
     if (!hash(item.cropSha256) || digest(localBytes(root, item.cropFile)) !== item.cropSha256) {
       throw new Error('Retain and verify the product crop used in the final artwork')
@@ -125,6 +153,10 @@ export function auditDelivery(manifest, root, histories = []) {
   const seenPosters = new Set()
   const seenPages = new Set()
   const seenPayloads = new Set()
+  const approvedReferences = new Set()
+  const comparisonHistory = [manifest, ...histories].filter(item =>
+    item.clientId === manifest.clientId && item.scopeKey === manifest.scopeKey)
+    .flatMap(item => item.entries)
   const results = manifest.entries.map(entry => {
     const findings = []
     if (!hasText(entry.poster) || !hasText(entry.pageId)) findings.push('Missing poster or stable page identity')
@@ -164,17 +196,28 @@ export function auditDelivery(manifest, root, histories = []) {
     if (uncertain) findings.push('Delivery status lacks a message witness; inspect the live chat before retrying')
     const transportChecksPassed = findings.length === 0
     const needsCreativeReview = transportChecksPassed && !messageIds.length
+    let approvedComparison
     if (needsCreativeReview) {
       try {
         if (feedbackProblem) throw new Error(feedbackProblem)
-        checkCreativeReceipt(entry, manifest, root, feedback, now)
+        const reference = checkCreativeReceipt(entry, manifest, root, feedback, now)
         checkProductionProof(entry, manifest, root)
+        const reusedBenchmark = comparisonHistory.some(old => old.sha256 !== entry.sha256 &&
+          (old.approvedComparison?.locator === reference.locator || old.approvedComparison?.sha256 === reference.sha256))
+        if (reusedBenchmark || approvedReferences.has(reference.locator) || approvedReferences.has(reference.sha256)) {
+          throw new Error('Use a different approved benchmark for this poster')
+        }
+        approvedReferences.add(reference.locator)
+        approvedReferences.add(reference.sha256)
+        approvedComparison = reference
       } catch (error) {
         findings.push(error.message)
       }
     }
     return {
       poster: entry.poster, pageId: entry.pageId, sha256: entry.sha256,
+      ...(approvedComparison && { approvedComparison }),
+      captionSha256: entry.captionSha256,
       transportChecksPassed,
       creativeReceiptVerified: needsCreativeReview && !findings.length,
       state: findings.length ? 'hold' : messageIds.length ? 'already-recorded' : 'unrecorded',
@@ -182,7 +225,7 @@ export function auditDelivery(manifest, root, histories = []) {
     }
   })
   return {
-    schemaVersion: 3, clientId: manifest.clientId, designId: manifest.designId, recipient: manifest.recipient,
+    schemaVersion: 3, clientId: manifest.clientId, scopeKey: manifest.scopeKey, designId: manifest.designId, recipient: manifest.recipient,
     transportChecksPassed: results.every(item => item.transportChecksPassed),
     alreadyRecordedCount: results.filter(item => item.state === 'already-recorded').length,
     unrecordedCount: results.filter(item => item.state === 'unrecorded').length,
@@ -192,7 +235,7 @@ export function auditDelivery(manifest, root, histories = []) {
       'Unrecorded means no matching witness in the supplied history, not proof of an unsent message.',
       'History and recipient identity are caller supplied; recheck the exact live chat after an uncertain send.',
       'PNG header/hash checks do not decode pixels, establish HD source quality, colour management or creative approval.',
-      'Creative and feedback receipts are local prerequisites. Their checks do not authenticate feedback coverage, detect a visually similar redraw of rejected artwork, or verify visual judgment, human approval, schedule, live mention entities or send authority.',
+      'Creative and feedback receipts are local prerequisites. Benchmark rotation covers the current batch and supplied history. Their checks do not authenticate feedback coverage, detect a visually similar redraw of rejected artwork, or verify visual judgment, human approval, schedule, live mention entities or send authority.',
       'Does not send, mutate artwork/captions, reset delivery status or replace immutable historical receipts.',
     ],
   }

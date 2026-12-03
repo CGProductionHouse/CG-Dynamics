@@ -16,6 +16,13 @@ an approved visual and a known unsuitable visual. Log the first read before
 using the caption, the job that the main visual does, what a swap would break,
 and the strongest remaining criticism. Use the three `concept` evidence roles
 and retain both comparison files with their hashes in the private review folder.
+Open the final exported artwork beside the different, client-approved archive
+page at equal phone scale. Use its stable design and page locator. Compare
+what reads first, where the image and type share an edge or overlap, how tonal
+planes create depth, where the logo sits, and which crop or graphic advances
+the message. Write what changed as a result. Record a hold if the reference
+communicates more clearly. Include previous guard receipts in the next run and
+keep the preflight receipt next to the review JSON and reference evidence.
 Complete the structured critique. If the design needs its caption to make the
 point, carries forward a rejected device, or has an unresolved objection, keep
 the preflight on hold. Before attaching a still poster for approval, run
@@ -46,8 +53,8 @@ readable label tied to that original. An inferred identity, a filename or
 alt text produced during composition is insufficient. A variant comparison must
 show comparable versions of the same confirmed product with each label attached
 to its own crop. Drop the comparison or hold the poster when identity is unclear.
-Record these checks in the exact-page production proof consumed by the delivery
-guard. Run it before using the WhatsApp file picker. Renew it after any export
+Keep the identified original and actual crop in the private job. Record both
+paths and byte hashes in the exact-page proof consumed by the delivery guard. Run it before using the WhatsApp file picker. Renew it after any export
 or caption change.
 
 For a photo-led brief, write one sentence about what the chosen original proves
