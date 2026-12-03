@@ -322,6 +322,35 @@ Do not force JPEG export, sound, cutouts or a static layout on every motion job.
 
 ## Feedback and delivery discipline
 
+Compose client still posters in Canva and inspect the live editable layer stack.
+Approved assets may be prepared as separate photo, cutout, texture or graphic
+layers in Photoshop. Keep script-built layouts in the practice and QA lane.
+Work from the visual promise first. Compare at least two different roughs for
+a rejected concept, then inspect the chosen native export beside an approved
+design. A recognizable product or action and a sensible reading order carry
+more weight than an extra effect or a higher layer count. See
+[Canva's layer controls](https://www.canva.com/help/layer-group-align/),
+[Canva Design School's visual hierarchy](https://www.canva.com/design-school/resources/visual-hierarchy/),
+[Adobe's layout principles](https://www.adobe.com/learn/illustrator/web/layout-basics),
+and [Photoshop's reversible masks and adjustments](https://helpx.adobe.com/photoshop/desktop/create-manage-layers/create-layer-compositions/non-destructive-editing-techniques.html).
+
+[Percept’s Jack’s Creek work](https://percept.com.au/work/packaging/jacks-creek/)
+shows what a properly staged hero cut can do for appetite and product recognition.
+[SAINT’s Fin + Bone work](https://saintdesign.co.uk/our-work/fin-and-bone)
+uses a consistent brand device and distinct compositions across applications.
+Apply those tests to the actual client assets before placing type. For food,
+reject an ambiguous tray crop even when its colours fit. For layout, the hero
+should carry information that a different photo could not convey. Use the
+client’s own approved work to decide typography and brand expression.
+
+For any product identified by the artwork or caption, independently verify
+identity at the original and finished crop. Compare like-for-like when the
+concept promises variants. Use the exact-page production proof in the
+[existing delivery guard](../../../scripts/poster-studio/README.md#privacy-and-provenance)
+before attaching any review export. A source file hash establishes selected
+bytes. A client's confirmation, a product reference or a legible matching
+label establishes identity.
+
 Capture exact feedback and actual annotations, map it to affected item/revision,
 identify general craft lessons vs exact-client rules vs one-off amendments, and
 review the **whole relevant batch** for the general defect. Preserve accepted work;

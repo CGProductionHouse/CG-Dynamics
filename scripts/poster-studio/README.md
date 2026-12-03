@@ -191,6 +191,23 @@ receipt is missing, held, expired, on an old checklist version, or bound to
 another client, brand scope, stage, PNG or exact caption bytes. The caption's
 transport hash normalises line endings. Its preflight hash covers the raw bytes.
 
+Give each new still-poster entry a job-relative `productionProof` JSON file.
+Include `schemaVersion: 1`, the exact `designId`, `pageId`, `artworkSha256`
+and canonical `captionSha256`, `authoring: "canva_native"`, and short
+`layerEvidence` and `imageHeadlineRelationship` records from the real editor
+and export. Review the full caption and artwork before declaring
+`productReview: {kind: "no_product_specific_claims", items: []}`.
+Otherwise set its kind to `identified_products` or `product_variant_comparison`.
+For each identified product retain its `claim`, `claimedId`, independently
+established `verifiedId`, `authorityKind` (`client_confirmation`,
+`client_product_reference`, or `readable_source_label`), `authorityLocator`,
+`sourceSha256`, job-relative `cropFile`, and its `cropSha256`. Variant
+comparisons additionally require distinct crops and verified identities sharing
+one `productFamilyId`. A Photoshop-finished asset can be placed independently
+in Canva. Record native composition provenance honestly. The guard verifies
+the recorded bindings and crop bytes. It cannot authenticate an external
+reference or identify the product itself.
+
 `feedbackReceipt` is a job-relative JSON file for the exact `clientId` and
 `scopeKey`, with `schemaVersion: 1`, `observedAt` (ISO timestamp), `locator` (the
 private evidence recording the approval and owner history inspected),

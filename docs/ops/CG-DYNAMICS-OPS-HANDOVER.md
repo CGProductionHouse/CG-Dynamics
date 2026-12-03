@@ -1,3 +1,13 @@
+## 3 December — PICASSO native composition and product evidence
+
+Same #948 / draft #956. The private January review batch is held after owner
+rejection. A native Canva export and editable imported elements had been mistaken
+for native art direction, and an unverified product was labelled as a comparison
+variant. The existing local delivery guard now requires native Canva production
+evidence and binds independent product identity and actual crop evidence to the
+exact page, export and caption. Existing material and send records remain private.
+The gate is local. No change to the company ChatGPT or WhatsApp runtime.
+
 ## 1 December — PICASSO feedback before delivery
 
 Same #948 / draft #956. A new still-poster approval attachment needs both an

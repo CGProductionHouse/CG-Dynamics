@@ -62,6 +62,43 @@ function checkCreativeReceipt(entry, manifest, root, feedback, now) {
   if (reviewed < feedback.latest) throw new Error('Newer approval feedback invalidates this review. Recheck the actual artwork against it')
 }
 
+function checkProductionProof(entry, manifest, root) {
+  const expected = [manifest.designId, entry.pageId, entry.sha256, entry.captionSha256]
+  if (!hasText(entry.productionProof)) throw new Error('Attach the native Canva production proof before opening an approval attachment')
+  const proof = JSON.parse(localBytes(root, entry.productionProof).toString('utf8'))
+  if (proof?.schemaVersion !== 1 || ![proof.designId, proof.pageId, proof.artworkSha256, proof.captionSha256]
+    .every((value, index) => value === expected[index])) {
+    throw new Error('Production proof must match the exact Canva design, page, artwork and caption')
+  }
+  if (proof.authoring !== 'canva_native' || !hasText(proof.layerEvidence) || !hasText(proof.imageHeadlineRelationship)) {
+    throw new Error('Verify the composition was built in Canva and record its editable layers and image–headline relationship')
+  }
+  const product = proof.productReview
+  if (product?.kind === 'no_product_specific_claims' && Array.isArray(product.items) && product.items.length === 0) return
+  if (!['identified_products', 'product_variant_comparison'].includes(product?.kind) ||
+      !Array.isArray(product.items) || !product.items.length) {
+    throw new Error('Inventory product identities implied by the artwork and caption')
+  }
+  for (const item of product.items) {
+    if (!hasText(item?.claim) || !hasText(item.claimedId) || item.claimedId !== item.verifiedId ||
+        !['client_confirmation', 'client_product_reference', 'readable_source_label'].includes(item.authorityKind) ||
+        !hasText(item.authorityLocator) || !hash(item.sourceSha256)) {
+      throw new Error('Every pictured product claim must match an identified original and independent client or label evidence')
+    }
+    if (!hash(item.cropSha256) || digest(localBytes(root, item.cropFile)) !== item.cropSha256) {
+      throw new Error('Retain and verify the product crop used in the final artwork')
+    }
+  }
+  if (product.kind === 'product_variant_comparison') {
+    const [first] = product.items
+    if (!hasText(first.productFamilyId) || product.items.some(item => item.productFamilyId !== first.productFamilyId) ||
+        new Set(product.items.map(item => item.verifiedId)).size < 2 ||
+        new Set(product.items.map(item => item.cropSha256)).size < 2) {
+      throw new Error('A variant comparison requires distinct verified crops of comparable variants of the same product')
+    }
+  }
+}
+
 /** Read-only approval handoff audit. Caller-supplied evidence is not send authority. */
 export function auditDelivery(manifest, root, histories = []) {
   if (!manifest || !hasText(manifest.clientId) || !hasText(manifest.designId) || !hasText(manifest.recipient)) {
@@ -131,6 +168,7 @@ export function auditDelivery(manifest, root, histories = []) {
       try {
         if (feedbackProblem) throw new Error(feedbackProblem)
         checkCreativeReceipt(entry, manifest, root, feedback, now)
+        checkProductionProof(entry, manifest, root)
       } catch (error) {
         findings.push(error.message)
       }

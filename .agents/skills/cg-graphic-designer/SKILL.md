@@ -28,6 +28,28 @@ Use the brief's actual visual requirement. If it calls for real crew, work, or
 other real proof, an illustrated substitute fails. A creative or source hold
 means continue in private and keep the original delivery history.
 
+Compose client still posters directly in their authorised Canva working lane.
+Use HTML and scripts for private concept studies, exact-file comparisons and QA.
+An imported programmatic layout does not qualify for review delivery because
+Canva exposes editable elements after import. Photoshop may prepare a separately
+placed photo, mask, or graphic. Verify the actual hero crop, editable type and
+logo placement in Canva's Layers panel. Try two meaningfully different roughs
+when rebuilding a rejected design. Compare their rendered phone-size images to
+an approved design and name the stronger idea, eye path and image–headline
+relationship before finishing. Retire a weaker candidate, even if the export,
+typography and spacing tests all pass.
+
+Write a product claim inventory from the poster and caption. For every depicted
+product that the copy identifies, read the original and inspect the final crop.
+Use independent client confirmation, an approved client product reference, or a
+readable label tied to that original. An inferred identity, a filename or
+alt text produced during composition is insufficient. A variant comparison must
+show comparable versions of the same confirmed product with each label attached
+to its own crop. Drop the comparison or hold the poster when identity is unclear.
+Record these checks in the exact-page production proof consumed by the delivery
+guard. Run it before using the WhatsApp file picker. Renew it after any export
+or caption change.
+
 For a photo-led brief, write one sentence about what the chosen original proves
 before designing the headline. At feed size, hide the logo and caption and
 check that the visual still conveys the intended subject and that the headline

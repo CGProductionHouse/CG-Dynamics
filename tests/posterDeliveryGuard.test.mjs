@@ -17,7 +17,8 @@ function fixture(t) {
   writeFileSync(join(root, 'poster.png'), png)
   writeFileSync(join(root, 'caption.txt'), caption)
   const entry = { poster: 'DP01', pageId: 'page-one', png: 'poster.png', sha256: sha(png),
-    dimensions: [1, 1], caption: 'caption.txt', captionSha256: sha(caption), creativeReceipt: 'creative-receipt.json' }
+    dimensions: [1, 1], caption: 'caption.txt', captionSha256: sha(caption), creativeReceipt: 'creative-receipt.json',
+    productionProof: 'production-proof.json' }
   const manifest = { clientId: 'synthetic-client', scopeKey: 'group', designId: 'synthetic-design', recipient: 'Internal review',
     feedbackReceipt: 'feedback.json', entries: [entry] }
   const time = new Date().toISOString()
@@ -30,7 +31,13 @@ function fixture(t) {
       format: 'still_poster', stage: 'internal_review', artifactSha256: entry.sha256, captionSha256: sha(caption) } }
   const writeReceipt = () => writeFileSync(join(root, entry.creativeReceipt), JSON.stringify(receipt))
   writeReceipt()
-  return { root, manifest, entry, caption, receipt, writeReceipt, feedback, writeFeedback }
+  const proof = { schemaVersion: 1, designId: manifest.designId, pageId: entry.pageId, artworkSha256: entry.sha256,
+    captionSha256: entry.captionSha256, authoring: 'canva_native', layerEvidence: 'Canva Position layers',
+    imageHeadlineRelationship: 'Action in the photo supports the service headline',
+    productReview: { kind: 'no_product_specific_claims', items: [] } }
+  const writeProof = () => writeFileSync(join(root, entry.productionProof), JSON.stringify(proof))
+  writeProof()
+  return { root, manifest, entry, caption, receipt, writeReceipt, feedback, writeFeedback, proof, writeProof }
 }
 
 test('an unrecorded transport pass is never creative approval or send permission', t => {
@@ -84,6 +91,42 @@ test('new attachments require a current feedback receipt for the exact brand sco
   }
   delete manifest.feedbackReceipt
   assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /Inspect current approval feedback/)
+})
+
+test('an HTML composition imported into editable Canva layers still fails the native authoring gate', t => {
+  const { root, manifest, proof, writeProof } = fixture(t)
+  proof.authoring = 'html_import'
+  writeProof()
+  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /built in Canva/)
+  proof.authoring = 'canva_native'
+  proof.pageId = 'previous-page'
+  writeProof()
+  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /exact Canva design, page/)
+})
+
+test('a product comparison needs identified matching variants and the exact reviewed crops', t => {
+  const { root, manifest, proof, writeProof } = fixture(t)
+  function item(id, productFamilyId, cropFile) {
+    writeFileSync(join(root, cropFile), id)
+    return { claim: id, claimedId: id, verifiedId: id, productFamilyId, cropFile, cropSha256: sha(id),
+      sourceSha256: sha(`original ${id}`), authorityKind: 'client_confirmation', authorityLocator: 'Client product brief' }
+  }
+  const a = item('bone-in chops', 'chops', 'crop-a.png')
+  const b = item('boneless chops', 'chops', 'crop-b.png')
+  proof.productReview = { kind: 'product_variant_comparison', items: [a, b] }
+  b.verifiedId = 'ham'
+  writeProof()
+  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /pictured product claim/)
+  b.verifiedId = b.claimedId = 'ham'
+  b.productFamilyId = 'ham'
+  writeProof()
+  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /same product/)
+  b.verifiedId = b.claimedId = 'boneless chops'
+  b.productFamilyId = 'chops'
+  writeProof()
+  assert.equal(auditDelivery(manifest, root).unrecordedCount, 1)
+  writeFileSync(join(root, b.cropFile), 'different crop')
+  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /product crop/)
 })
 
 test('an artwork rejection survives a different caption, page, recipient and passing creative receipt', t => {
