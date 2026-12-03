@@ -1,3 +1,18 @@
+## 3 December — RC-Polypipe next handout verified, no Vercel
+
+CA requested next client after PSG. Exact active RC-Polypipe4f6106de: same
+December row publishedv4 at06:08:48UTC. Positive spaced plan now leads with the
+existing year-end film and prepared poster themes; confirmed1video/3photo/
+4poster scope, original seed fields/source IDs/nulls preserved. Existing media,
+eight-script undated guideline, planning run/cancelled records compare unchanged.
+Real issued login/profile/reports/16Novemberposts/Decemberstrategy200, foreign
+report403/foreignclient0rows, local test logout204. Static white RC logo and
+desktop/390px client preview passed, no horizontal overflow. Fresh FB/IG PASS
+02:06UTC. Google Ads mapped but November no_campaign_rows; actual portal says
+unavailable rather than zero. TikTok unconnected, website analytics not claimed.
+No Vercel/runtime/schema/provider/package/access/other-agent worktree change.
+[RC acceptance and exact remaining gap](RC-POLYPIPE-CLIENT-READINESS-2026-12-03.md).
+
 ## 2 December — handouts resumed with exact-client quality checks
 
 Next verified handout after Peyper is **PSG Bloemfontein / PSG Donald Murray**
