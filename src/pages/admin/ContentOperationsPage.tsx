@@ -67,7 +67,7 @@ export default function ContentOperationsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 pb-32 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="cg-workspace-heading flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold text-white">Content operations</h1>
         <div className="flex items-center gap-3">
           <Link to="/admin/content-reviews" className="min-h-11 text-sm text-brand-teal">Review queue</Link>
@@ -105,7 +105,7 @@ export default function ContentOperationsPage() {
             {OPS_BUCKET_ORDER.map(bucket => {
               const list = summary.buckets[bucket]
               return (
-                <section key={bucket} className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.015] p-4">
+                <section key={bucket} className="cg-section min-w-0 rounded-2xl border border-white/10 bg-white/[0.015] p-4">
                   <div className="flex items-baseline justify-between gap-2">
                     <h2 className="text-sm font-black uppercase tracking-[0.12em] text-white/50">{OPS_BUCKET_LABELS[bucket]}</h2>
                     <span className="text-lg font-black text-white/70">{list.length}</span>

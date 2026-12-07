@@ -15,6 +15,17 @@ mkdirSync(output,{recursive:true})
 const baseline=process.env.CG_DESIGN_BASELINE==='1'
 const existing=readFileSync('scripts/company-calendar-readiness-browser.mjs','utf8')
 const people=existing.match(/const peopleAdapter = `([\s\S]*?)`\r?\nconst fixture/)[1]
+const plannerData=readFileSync('scripts/planner-views-browser.mjs','utf8').match(/const adapter = `([\s\S]*?)`\r?\nconst fixture/)[1]
+ .replaceAll('2026-10','2026-12').replaceAll('Synthetic Studio','Example client').replaceAll('Synthetic Producer','Example teammate')
+ .replaceAll('Studio work','Production').replaceAll('Studio shoot','Client content shoot').replaceAll('Brief without date','Prepare the shoot brief').replaceAll('Date needs correction','Review the final cut').replaceAll('2026-02-30','2026-12-22');
+const contentData=`
+ export const listActiveClients=async()=>({data:[{id:'00000000-0000-4000-8000-000000000099',name:'Example client'}],error:null});
+ export const listStaffProfiles=async()=>({data:[{id:'person-a',full_name:'Example teammate',role:'staff'}],error:null,migrationNeeded:false});
+ export const listRuns=async()=>({data:[{id:'run-1',client_id:'00000000-0000-4000-8000-000000000099',name:'Product content shoot',run_date:'2026-12-16',start_time:'09:00',location:'Client location',lead_user_id:'person-a',lead_name:'Example teammate',helper_names:[],status:'planning',calendar_event_id:null,updated_at:'2026-12-01T08:00:00Z'}],error:null,migrationNeeded:false});
+ export const listContentGuidelineDocuments=async()=>({data:[],error:null,migrationNeeded:false}),listCompanyEventsByIds=async()=>({data:[],error:null}),listGuidelineVideos=async()=>({data:[],error:null}),listRunItems=async()=>({data:[],error:null}),getGuidelineForRun=async()=>({data:null,error:null});
+ const refuse=async()=>{window.__writes=(window.__writes??0)+1;throw Error('No content mutation in visual fixture')};
+ export const addRunItem=refuse,createRunWithCalendarEvent=refuse,ensureGuidelineForRun=refuse,removeRunItem=refuse,transitionVideo=refuse,updateRunLinked=refuse,updateRunItem=refuse;
+`;
 const data=`
  import {businessMonthKey} from '/src/lib/businessTime';
  export {EVENT_TYPES,EVENT_TYPE_LABELS,EVENT_STATUS_LABELS} from '/src/lib/companyCalendar';
@@ -51,21 +62,24 @@ const fixture={name:'staff-design',enforce:'pre',
   if(p.endsWith('/lib/notifications.ts'))return `export * from 'virtual:staff-design-data'`;
   if(p.endsWith('/components/CalendarPeoplePanel.tsx'))return code.replace("from '../lib/calendarPeople'","from 'virtual:staff-design-people'");
   if(p.endsWith('/pages/admin/CompanyCalendarPage.tsx'))return code.replace(/from '(\.\.\/\.\.\/(?:lib\/(?:companyCalendar|planner|recurrence)|contexts\/AuthContext))'/g,"from 'virtual:staff-design-data'");
+  if(p.endsWith('/pages/admin/PlannerPage.tsx'))return code.replace(/from '(\.\.\/\.\.\/(?:lib\/(?:planner|recurrence)|contexts\/AuthContext))'/g,"from 'virtual:staff-design-planner'");
+  if(p.endsWith('/pages/admin/ContentWorkflowPage.tsx'))return code.replace(/from '(\.\.\/\.\.\/lib\/(?:contentWorkflow|companyCalendar|commandCentre))'/g,"from 'virtual:staff-design-content'");
   if(p.endsWith('/pages/admin/MyDayPage.tsx')){for(const source of ['../../lib/commandCentre','../../lib/planner','../../lib/workforceMyDay'])code=code.replaceAll(`'${source}'`,"'virtual:staff-design-data'");return code}
   if(p.endsWith('/pages/admin/MyWorkPage.tsx'))return code.replace("from '../../lib/contentWorkflow'","from 'virtual:staff-design-data'").replace("from '../../lib/planner'","from 'virtual:staff-design-data'");
   return code
  },
- load(id){if(id==='\0virtual:staff-design-data')return data;if(id==='\0virtual:staff-design-people')return people;
+ load(id){if(id==='\0virtual:staff-design-data')return data;if(id==='\0virtual:staff-design-people')return people;if(id==='\0virtual:staff-design-planner')return plannerData;if(id==='\0virtual:staff-design-content')return contentData;
   if(id==='\0virtual:staff-design-entry')return `
    import React from 'react';import{createRoot}from'react-dom/client';import{BrowserRouter,Routes,Route}from'react-router-dom';
    import Layout from '/src/pages/admin/AdminLayout.tsx';import Calendar from '/src/pages/admin/CompanyCalendarPage.tsx';import Work from '/src/pages/admin/MyWorkPage.tsx';
+   import Content from '/src/pages/admin/ContentWorkflowPage.tsx';
    import {TaskDetailDrawer} from '/src/components/operations/TaskDetailDrawer.tsx';
    import{ClientPortalShell}from'/src/components/client/ClientPortalShell.tsx';import{ClientPortalContext}from'/src/components/client/ClientPortalContext.ts';import Home from'/src/pages/client/ClientPortalHome.tsx';
    import'/src/index.css';${baseline?'':"import'/src/styles/staff-workspace.css';"}
    const client={id:'00000000-0000-4000-8000-000000000099',name:'Garden & Home',logo_url:null};
    function Task(){return React.createElement(React.Fragment,null,React.createElement(Work),new URLSearchParams(location.search).has('task-editor')&&React.createElement(TaskDetailDrawer,{task:{id:'task-1',title:'Prepare the December client campaign',notes:'Review the finished designs and confirm the client feedback.',status:'to_do',priority:'normal',bucket:'Once-off',client_id:null,client_name:null,assigned_to_user_id:null,data_origin:'command_centre',assigned_to_name:'Camera operator',due_date:'2026-12-10'},staffProfiles:[{id:'person-a',full_name:'Camera operator'},{id:'person-b',full_name:'Producer'}],onClose:()=>{},onSaved:()=>{throw Error('No write')},isAdmin:true}))}
    createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement(Routes,null,
-    React.createElement(Route,{path:'/admin',element:React.createElement(Layout)},React.createElement(Route,{path:'cg-calendar',element:React.createElement(Calendar)}),React.createElement(Route,{path:'work',element:React.createElement(Task)})),
+    React.createElement(Route,{path:'/admin',element:React.createElement(Layout)},React.createElement(Route,{path:'cg-calendar',element:React.createElement(Calendar)}),React.createElement(Route,{path:'work',element:React.createElement(Task)}),React.createElement(Route,{path:'content',element:React.createElement(Content)})),
     React.createElement(Route,{path:'/client',element:React.createElement(ClientPortalContext.Provider,{value:{client}},React.createElement(ClientPortalShell,{client},React.createElement(Home)))}))));
   `
  },
@@ -99,6 +113,21 @@ try{
   if(width<768&&!baseline)assert.ok(await page.locator('[data-staff-task-editor] input').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16),'phone task fields must not trigger focus zoom');
   if(!baseline){assert.equal(await page.getByLabel('Status',{exact:true}).locator('option:checked').textContent(),'To do');await page.getByLabel('Assigned to',{exact:true}).selectOption('person-b');assert.equal(await page.getByLabel('Assigned to',{exact:true}).inputValue(),'person-b');await page.getByLabel('Assigned to',{exact:true}).selectOption('');await page.getByRole('button',{name:'Cancel changes',exact:true}).click();assert.equal(await page.getByLabel('Priority',{exact:true}).locator('option:checked').textContent(),'Normal');}
   await page.screenshot({path:join(output,`${baseline?'before':'after'}-task-${width}.png`),fullPage:false});
+  if(!baseline){
+   await page.goto('http://127.0.0.1:54047/admin/work?tab=board',{waitUntil:'domcontentloaded'});
+   const card=page.locator('.planner-work-card').filter({hasText:'Client content shoot'});await card.waitFor();
+   const neutral=await card.evaluate(el=>getComputedStyle(el).backgroundColor.match(/[\d.]+/g).map(Number));assert.ok(neutral[1]<=neutral[2]&&neutral[1]-neutral[0]<=8,'task cards must use neutral dark surfaces, not the rejected flat green');
+   await page.screenshot({path:join(output,`after-workspace-team-board-${width}.png`),fullPage:true});
+   await card.click();await page.getByRole('combobox',{name:'Assigned to',exact:true}).fill('Example');await page.getByRole('listbox',{name:'Active people',exact:true}).waitFor();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await page.screenshot({path:join(output,`after-workspace-team-people-${width}.png`),fullPage:false});
+   assert.equal(await page.evaluate(()=>window.__writes??0),0);
+   await page.goto('http://127.0.0.1:54047/admin/content',{waitUntil:'domcontentloaded'});await page.getByRole('heading',{name:'Content',exact:true}).waitFor();
+   await page.getByText('Product content shoot',{exact:true}).first().waitFor();
+   await page.screenshot({path:join(output,`after-content-workspace-${width}.png`),fullPage:true});
+   const runs=page.getByRole(width<768?'tab':'button',{name:width<768?/^Runs/:/^Content Runs/}).filter({visible:true});await runs.click();await page.getByText('Product content shoot',{exact:true}).first().waitFor();
+   assert.ok(page.url().includes('tab=runs'));assert.equal(await page.evaluate(()=>window.__writes??0),0);
+  }
   await page.goto('http://127.0.0.1:54047/client',{waitUntil:'domcontentloaded'});await page.getByRole('link',{name:'View the plan',exact:true}).waitFor();
   await page.getByText('GH',{exact:true}).nth(1).waitFor();
   await page.mouse.move(0,0);await page.screenshot({path:join(output,`${baseline?'before':'after'}-approved-client-benchmark-${width}.png`),fullPage:true});

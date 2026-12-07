@@ -483,7 +483,7 @@ export default function CommandCentrePage({ embedded = false }: { embedded?: boo
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
 
       {/* A — Header */}
-      <div className={`mb-5 ${embedded ? 'rounded-xl border border-white/8 bg-white/[0.025] p-4' : ''}`}>
+      <div className={`cg-workspace-heading mb-5 ${embedded ? 'rounded-xl border border-white/8 bg-white/[0.025] p-4' : ''}`}>
         <h1 className="mt-1 text-2xl font-black tracking-tight text-white sm:text-3xl">Daily Tasks</h1>
         <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
           <Link to="/admin/ops-hub?tab=client-work" className="rounded-lg border border-brand-teal/25 bg-brand-teal/[0.06] px-3 py-2 text-brand-teal hover:text-white">Capture client request</Link>
@@ -539,7 +539,7 @@ export default function CommandCentrePage({ embedded = false }: { embedded?: boo
       </div>
 
       <div className="mb-4 grid gap-2 rounded-xl border border-white/8 bg-white/[0.025] p-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex flex-wrap gap-1 sm:col-span-2 lg:col-span-2">
+        <div className="cg-switcher flex flex-wrap gap-1 sm:col-span-2 lg:col-span-2">
           {([
             ['focus', 'Focus'],
             ['today', `Today ${stats.today}`],
@@ -551,6 +551,7 @@ export default function CommandCentrePage({ embedded = false }: { embedded?: boo
             <button
               key={value}
               type="button"
+              aria-pressed={workFilter === value}
               onClick={() => setWorkFilter(value)}
               className={`rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
                 workFilter === value

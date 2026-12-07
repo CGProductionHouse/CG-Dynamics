@@ -1,7 +1,7 @@
 /* Staff presentation follows the approved ClientPortalShell/Home benchmark.
    Explicit staff scope preserves client portal, public guidelines and auth. */
 .workspace-icon { display:inline-block; flex:none; width:1.15rem; height:1.15rem; background:currentColor; mask-repeat:no-repeat; mask-position:center; mask-size:contain; -webkit-mask-repeat:no-repeat; -webkit-mask-position:center; -webkit-mask-size:contain; }
-[data-staff-shell] { --workspace-line:rgba(255,255,255,.09); --workspace-muted:#93a7a2; --workspace-accent:#6ee7d8; color:#edf5f2; background:radial-gradient(ellipse at 14% -5%,rgba(45,212,191,.12),transparent 36rem),radial-gradient(ellipse at 98% 10%,rgba(249,115,22,.07),transparent 31rem),#030807; }
+[data-staff-shell] { --workspace-line:rgba(255,255,255,.09); --workspace-muted:#9ba8ac; --workspace-accent:#6ee7d8; --workspace-surface:#0c1113; --workspace-field:#111719; --workspace-raised:#151c1f; color:#edf5f2; background:radial-gradient(ellipse at 14% -5%,rgba(45,212,191,.12),transparent 36rem),radial-gradient(ellipse at 98% 10%,rgba(249,115,22,.07),transparent 31rem),#030807; }
 [data-staff-shell] .staff-sidebar { background:rgba(4,13,11,.78); border-color:var(--workspace-line); }
 [data-staff-shell] :where(h1:not([data-client-portal] *)) { text-transform:none; letter-spacing:-.04em; font-weight:750; line-height:1.15; }
 [data-staff-shell] :where(label:not([data-client-portal] *)) { text-transform:none; letter-spacing:normal; }
@@ -15,7 +15,7 @@
 [data-staff-shell] .cg-action-primary:not([data-client-portal] *) { background:#f1f8f4; color:#071611; box-shadow:0 8px 28px -18px rgba(110,231,216,.6); }
 [data-staff-shell] .cg-action-primary:not([data-client-portal] *):hover { background:#dffcf3; }
 [data-staff-shell] .cg-action-outline:not([data-client-portal] *) { background:rgba(255,255,255,.025); color:#d0e4dd; border-color:rgba(255,255,255,.16); }
-[data-staff-shell] .cg-card:not([data-client-portal] *),[data-staff-shell] .cg-section:not([data-client-portal] *),[data-staff-shell] .cg-empty:not([data-client-portal] *) { border-radius:26px; border-color:var(--workspace-line); background:linear-gradient(140deg,rgba(255,255,255,.035),transparent 65%),rgba(8,23,19,.75); box-shadow:0 24px 65px -50px #000; }
+[data-staff-shell] .cg-card:not([data-client-portal] *),[data-staff-shell] .cg-section:not([data-client-portal] *),[data-staff-shell] .cg-empty:not([data-client-portal] *) { border-radius:26px; border-color:var(--workspace-line); background:linear-gradient(140deg,rgba(255,255,255,.025),transparent 65%),var(--workspace-surface); box-shadow:0 24px 65px -50px #000; }
 [data-staff-shell] .cg-page-header:not([data-client-portal] *) { margin-bottom:28px; gap:20px; }
 [data-staff-shell] .cg-page-header:not([data-client-portal] *) h1 { font-size:clamp(1.9rem,3vw,2.8rem); font-weight:750; letter-spacing:-.045em; line-height:1.1; }
 [data-staff-shell] .cg-card-header:not([data-client-portal] *) h2,[data-staff-shell] .cg-section:not([data-client-portal] *) h2 { font-size:20px; line-height:1.25; font-weight:650; letter-spacing:-.025em; text-transform:none; color:#edf5f2; }
@@ -81,7 +81,7 @@
 .people-check { color:#95e7cb; margin-left:auto; width:16px; height:16px; }
 .people-saved-chip { display:inline-flex; align-items:center; gap:6px; border-radius:99px; padding:5px 10px 5px 5px; background:rgba(255,255,255,.045); font-size:12px; color:#c9e2d4; }
 .people-saved-chip .people-avatar { width:24px; height:24px; font-size:9px; }
-[data-staff-task-editor] { background:radial-gradient(ellipse at 0 0,rgba(45,212,191,.06),transparent 50%),#08140f; border-radius:26px 0 0 26px; }
+[data-staff-shell] [data-staff-task-editor] { background:radial-gradient(ellipse at 0 0,rgba(45,212,191,.035),transparent 50%),#0a1012; border-radius:26px 0 0 26px; }
 [data-staff-task-editor] > header { padding:24px; }
 [data-staff-task-editor] > header p { font-size:18px; font-weight:650; letter-spacing:-.025em; text-transform:none; color:#d4e9dd; }
 [data-staff-task-editor] button { min-height:44px; border-radius:99px; }
@@ -90,7 +90,7 @@
 [data-staff-shell] .cg-day-header h1 { font-size:28px; font-weight:650; letter-spacing:-.04em; }
 [data-staff-shell] .staff-my-day section { border-radius:22px; }
 [data-staff-shell] .staff-my-day h2 { font-size:14px; text-transform:none; letter-spacing:normal; font-weight:650; color:#b8d0c2; }
-[data-staff-shell] .day-work-section { padding:22px; background:rgba(10,25,19,.55); }
+[data-staff-shell] .day-work-section { padding:22px; background:var(--workspace-surface); }
 [data-staff-shell] .day-work-card { padding:20px 0 20px 14px; border-left-width:2px; }
 [data-staff-shell] .day-work-card h3 { font-size:18px; line-height:1.35; letter-spacing:-.025em; font-weight:650; }
 [data-staff-shell] .day-work-meta > span + span::before { content:'·'; margin-right:10px; opacity:.35; }
@@ -120,15 +120,38 @@
 [data-staff-shell] :is([aria-label="Planner views"],[aria-label="Work boards"],[aria-label="Work history"]) { display:flex; flex-wrap:wrap; width:fit-content; gap:4px; padding:5px; border:1px solid var(--workspace-line); border-radius:24px; background:rgba(255,255,255,.025); }
 [data-staff-shell] :is([aria-label="Planner views"],[aria-label="Work boards"],[aria-label="Work history"]) > button { border:0; box-shadow:none; min-height:40px; border-radius:20px; padding:9px 16px; font-size:13px; font-weight:650; color:#94a9a1; background:transparent; }
 [data-staff-shell] :is([aria-label="Planner views"],[aria-label="Work boards"],[aria-label="Work history"]) > [aria-pressed="true"] { background:#f2f7f3; color:#081711; }
-[data-staff-shell] [data-staff-planner] :is(input:not([type="checkbox"]),select) { min-height:44px; border-radius:14px; font-size:14px; background:#102019; padding:10px 12px; }
-[data-staff-shell] .planner-work-column { border-radius:24px; padding:16px; background:rgba(10,25,19,.6); }
+[data-staff-shell] [data-staff-planner] :is(input:not([type="checkbox"]),select) { min-height:44px; border-radius:14px; font-size:14px; background:var(--workspace-field); padding:10px 12px; }
+[data-staff-shell] .planner-work-column { border-radius:24px; padding:16px; background:#080d0f; }
 [data-staff-shell] .planner-work-column > div:first-child h2 { text-transform:none; letter-spacing:normal; font-size:15px; font-weight:650; color:#c4dacf; }
-[data-staff-shell] .planner-work-card { border-radius:18px; padding:18px; background:#0e2119; }
+[data-staff-shell] .planner-work-card { border-radius:18px; padding:18px; background:var(--workspace-surface); }
 [data-staff-shell] .planner-work-card > p:first-child { font-size:16px; line-height:1.4; letter-spacing:-.02em; }
 [data-staff-shell] .planner-people-picker > label { text-transform:none; letter-spacing:normal; color:#a7bbb2; }
-[data-staff-shell] .planner-people-picker input { min-height:46px; border-radius:14px; background:#102019; font-size:14px; padding:11px 13px; }
-[data-staff-shell] .planner-people-picker [role="listbox"] { background:#102019; border-radius:18px; padding:6px; }
+[data-staff-shell] .planner-people-picker input { min-height:46px; border-radius:14px; background:var(--workspace-field); font-size:14px; padding:11px 13px; }
+[data-staff-shell] .planner-people-picker [role="listbox"] { background:var(--workspace-raised); border-radius:18px; padding:6px; }
 [data-staff-shell] .planner-people-picker [role="option"] { border-radius:12px; min-height:56px; }
 [data-staff-shell] .planner-people-picker [role="option"][aria-selected="true"] { background:rgba(110,231,216,.08); }
 [data-staff-task-editor] > div:first-child h2 { font-size:23px; letter-spacing:-.035em; }
 @media(max-width:767px) { [data-staff-shell] [data-staff-planner] :is(input:not([type="checkbox"]),select),[data-staff-shell] .planner-people-picker input { font-size:16px; } }
+
+/* One neutral staff surface across remaining workspaces. Teal is an accent,
+   not a solid green fill. The approved Calendar hero remains unchanged. */
+[data-staff-shell] .cg-workspace-heading:not([data-client-portal] *) { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; padding:28px; margin-bottom:24px; border:1px solid var(--workspace-line); border-radius:28px; background:radial-gradient(ellipse at 0 0,rgba(45,212,191,.11),transparent 65%),radial-gradient(ellipse at 100% 0,rgba(249,115,22,.045),transparent 55%),#080e10; }
+[data-staff-shell] .cg-workspace-heading:not([data-client-portal] *) h1 { font-family:inherit; font-size:clamp(30px,3vw,42px); line-height:1.1; letter-spacing:-.045em; text-transform:none; font-weight:750; }
+[data-staff-shell] .cg-workspace-heading:not([data-client-portal] *) :is(button,a) { border-radius:99px; min-height:44px; }
+[data-staff-shell] :is(input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="number"],input[type="date"],input[type="datetime-local"],select,textarea):not([data-client-portal] *):not(.calendar-title-input) { background:var(--workspace-field); color:#e7eef0; border-radius:14px; min-height:44px; font-size:14px; }
+[data-staff-shell] :is(input,select,textarea,button,a):not([data-client-portal] *):focus-visible { --tw-ring-color:rgba(110,231,216,.3); outline:2px solid #6ee7d8; outline-offset:3px; }
+[data-staff-shell] :is(.cg-switcher,[aria-label="Content sections"],[aria-label="Filter user accounts"]):not([data-client-portal] *) { display:flex; flex-wrap:wrap; width:fit-content; max-width:100%; align-items:center; gap:4px; border:1px solid var(--workspace-line); border-radius:24px; background:rgba(255,255,255,.025); padding:5px; }
+[data-staff-shell] :is(.cg-switcher,[aria-label="Content sections"],[aria-label="Filter user accounts"]):not([data-client-portal] *) > button { border-radius:20px; min-height:40px; padding:9px 16px; border-color:transparent; box-shadow:none; font-size:13px; font-weight:650; text-transform:none; letter-spacing:normal; color:#9aa9af; background:transparent; }
+[data-staff-shell] :is(.cg-switcher,[aria-label="Content sections"],[aria-label="Filter user accounts"]):not([data-client-portal] *) > :is([aria-pressed="true"],[aria-selected="true"]) { color:#0c1518; background:#f2f7f6; }
+[data-staff-shell] .cg-switcher > a { display:inline-flex; align-items:center; min-height:40px; padding:9px 16px; border-radius:20px; font-size:13px; }
+[data-staff-shell] table:not([data-client-portal] *) th { padding:14px; font-size:12px; font-weight:650; text-transform:none; letter-spacing:normal; color:#a4b1b6; }
+[data-staff-shell] table:not([data-client-portal] *) td { padding:14px; line-height:1.5; }
+[data-staff-shell] table:not([data-client-portal] *) :is(button,a) { border-radius:99px; }
+[data-staff-shell] dialog:not([data-client-portal] *) { background:var(--workspace-surface); border-radius:24px; }
+[data-staff-shell] dialog:not([data-client-portal] *) > div:first-child { background:var(--workspace-surface); }
+@media(max-width:767px) {
+  [data-staff-shell] .cg-workspace-heading:not([data-client-portal] *) { padding:22px; border-radius:24px; align-items:flex-start; }
+  [data-staff-shell] .cg-workspace-heading:not([data-client-portal] *) form { width:100%; }
+  [data-staff-shell] :is(input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="number"],input[type="date"],input[type="datetime-local"],select,textarea):not([data-client-portal] *):not(.calendar-title-input) { font-size:16px; }
+  [data-staff-shell] :is(.cg-switcher,[aria-label="Content sections"]):not([data-client-portal] *) > button { padding:9px 12px; }
+}

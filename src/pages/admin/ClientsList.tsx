@@ -23,6 +23,7 @@ import { ClientLogo } from '../../components/ClientLogo'
 import { CopyClientLoginButton } from '../../components/clients/CopyClientLoginButton'
 import { ActionSheet } from '../../components/ui/ActionSheet'
 import { PageContainer } from '../../components/layout/PageShell'
+import { WorkspaceIcon } from '../../components/ui/WorkspaceIcon'
 import { mobilePackageSummary } from '../../lib/mobilePackageSummary'
 import { PACKAGE_NUMBER_FIELDS, type PackageVerificationReceipt } from '../../lib/packageAuthority'
 import { loadActiveClientPackageEvidenceMatrix, type ActiveClientPackageEvidence } from '../../lib/packageEvidence'
@@ -250,7 +251,7 @@ export default function ClientsList() {
 
   return (
     <PageContainer gap={false}>
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="cg-workspace-heading mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">Clients</h1>
           <p className="mt-1 text-xs text-brand-primary">
@@ -305,7 +306,7 @@ export default function ClientsList() {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <div className="flex w-fit gap-1 rounded-md border border-white/10 bg-white/[0.04] p-1">
+            <div className="cg-switcher flex w-fit gap-1 rounded-md border border-white/10 bg-white/[0.04] p-1">
               {(['active', 'archived', 'all'] as const).map(f => (
                 <button
                   key={f}
@@ -364,7 +365,7 @@ export default function ClientsList() {
             )}
           </div>
 
-          <div className="hidden overflow-hidden rounded-xl border border-white/10 bg-brand-surface/90 md:block">
+          <div className="cg-card hidden overflow-hidden rounded-xl border border-white/10 bg-brand-surface/90 md:block">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-white/10 bg-white/[0.025] text-left">
@@ -619,7 +620,7 @@ function ClientMoreActions({ client, isAdmin, onEdit, onArchive }: { client: Cli
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button type="button" aria-label={`Actions for ${client.name}`} aria-haspopup="dialog" onClick={() => setOpen(true)} className="min-h-11 min-w-11 shrink-0 rounded-lg px-2 text-sm font-bold text-brand-primary hover:bg-white/5">•••</button>
+      <button type="button" aria-label={`Actions for ${client.name}`} aria-haspopup="dialog" onClick={() => setOpen(true)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-2 text-sm font-bold text-brand-primary hover:bg-white/5"><WorkspaceIcon name="more" /></button>
       {open && <ActionSheet title={client.name} onClose={() => setOpen(false)}>
       <div className="mb-4"><PackageChips client={client} /></div>
       <div className="client-action-list grid gap-1" onClick={event => { if ((event.target as HTMLElement).closest('a')) setOpen(false) }}>

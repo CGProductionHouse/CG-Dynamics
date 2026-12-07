@@ -1,3 +1,4 @@
+import { staffWorkspaceVisual } from './lib/staff-workspace-visual.mjs'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -49,7 +50,7 @@ const fixture = {
       export const formatBusinessDate = () => 'Thu, 8 Oct 2026';
       export const formatBusinessTime = () => '10:00';
       export const buildHubSevenDayCalendar = events => Array.from({length:7},(_,i)=>({date:'2026-10-'+String(8+i).padStart(2,'0'),isToday:i===0,events:i===0?events:[]}));
-      export const formatHubCalendarDay = day => day;
+      export { formatHubCalendarDay } from '/src/lib/hubCalendar.ts';
       export const listRuns = async () => ({ data:[], error:null, migrationNeeded:false });
       export const listPipelineVideos = async () => ({ data:[], error:null, migrationNeeded:false });
       export const isRunUpcoming = () => false;
@@ -73,13 +74,20 @@ const fixture = {
     })
   },
 }
-const server = await createServer({ configFile:false, plugins:[fixture,react()], cacheDir:join(tmpdir(),'cg-hub-workspace-cache'), optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-dev-runtime','react-router-dom']}, server:{host:'127.0.0.1',port:53993,strictPort:true,hmr:false} })
+const server = await createServer({ configFile:false, plugins: [staffWorkspaceVisual(fixture), react()], cacheDir:join(tmpdir(),'cg-hub-workspace-cache'), optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-dev-runtime','react-router-dom']}, server:{host:'127.0.0.1',port:53993,strictPort:true,hmr:false} })
 let browser
 try {
   await server.listen()
-  browser = await chromium.launch({headless:true})
+  browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined})
   for (const width of [1440, 375]) {
     const page = await browser.newPage({viewport:{width,height:850}})
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url())
+      if (url.origin === new URL(server.resolvedUrls.local[0]).origin && route.request().method() === 'GET') return route.continue()
+      if (url.origin === 'http://127.0.0.1:1' && route.request().method() === 'GET') return route.fulfill({json:[]})
+      errors.push('Workspace fixture refused non-local or write request')
+      return route.abort()
+    })
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto('http://127.0.0.1:53993/__hub-workspace')

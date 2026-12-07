@@ -1,3 +1,4 @@
+import { staffWorkspaceVisual } from './lib/staff-workspace-visual.mjs'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -36,7 +37,8 @@ const fixture = {
       export const SourceBadge=({source})=>React.createElement('span',null,source);
       export const PremiumCard=({children})=>React.createElement('article',{className:'rounded-xl border border-white/10 p-3'},children);
       export const EmptyState=({title,message})=>React.createElement('p',null,title+' '+message);
-      export const supabase={from:()=>({select:async()=>({data:[],error:null})})};
+      export { fetchAllPages } from '/src/lib/paginatedQuery.ts';
+      export const supabase={from:()=>({select:()=>({order(){return this},range:async()=>({data:[],error:null})})})};
     `
     if (id === '\0virtual:reports-workspace') return `
       import React from 'react'; import { createRoot } from 'react-dom/client'; import { MemoryRouter } from 'react-router-dom';
@@ -52,13 +54,20 @@ const fixture = {
     })
   },
 }
-const server = await createServer({ configFile: false, plugins: [fixture, react()], cacheDir: join(tmpdir(), 'cg-reports-workspace-cache'), optimizeDeps: { noDiscovery: true, include: ['react', 'react-dom/client', 'react/jsx-dev-runtime', 'react-router-dom'] }, server: { host: '127.0.0.1', port: 54001, strictPort: true, hmr: false } })
+const server = await createServer({ configFile: false, plugins: [staffWorkspaceVisual(fixture), react()], cacheDir: join(tmpdir(), 'cg-reports-workspace-cache'), optimizeDeps: { noDiscovery: true, include: ['react', 'react-dom/client', 'react/jsx-dev-runtime', 'react-router-dom'] }, server: { host: '127.0.0.1', port: 54001, strictPort: true, hmr: false } })
 let browser
 try {
   await server.listen()
-  browser = await chromium.launch({ headless: true })
+  browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined})
   for (const width of [1440, 375]) {
     const page = await browser.newPage({ viewport: { width, height: 850 } })
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url())
+      if (url.origin === new URL(server.resolvedUrls.local[0]).origin && route.request().method() === 'GET') return route.continue()
+      if (url.origin === 'http://127.0.0.1:1' && route.request().method() === 'GET') return route.fulfill({json:[]})
+      errors.push('Workspace fixture refused non-local or write request')
+      return route.abort()
+    })
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto('http://127.0.0.1:54001/__reports-workspace')

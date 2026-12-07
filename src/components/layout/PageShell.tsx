@@ -45,7 +45,7 @@ export function PageHeader({
   className?: string
 }) {
   return (
-    <header className={`cg-page-header flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between ${className}`.trim()}>
+    <header className={`cg-page-header cg-workspace-heading flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between ${className}`.trim()}>
       <div className="min-w-0">
         {eyebrow && <p className={PAGE_EYEBROW}>{eyebrow}</p>}
         <h1 className={`${eyebrow ? 'mt-1.5' : ''} ${PAGE_HEADING} break-words`}>{title}</h1>

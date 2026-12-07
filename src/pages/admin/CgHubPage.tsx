@@ -354,8 +354,8 @@ export default function CgHubPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8">
       {/* A — Hero Header */}
-      <div className="mb-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="cg-workspace-heading mb-5">
+        <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-medium text-brand-primary/70">{todayNice}</p>
             <h1 className="mt-1 font-display text-3xl font-black tracking-tight text-white sm:text-4xl">Hub</h1>
@@ -373,7 +373,7 @@ export default function CgHubPage() {
             <button
               type="submit"
               disabled={!quickTitle.trim() || quickSaving}
-              className="shrink-0 rounded-lg bg-[#2dd4bf] px-4 py-2.5 text-xs font-black uppercase tracking-[0.1em] text-black transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+              className="cg-action cg-action-primary shrink-0 rounded-lg bg-[#2dd4bf] px-4 py-2.5 text-xs font-bold text-black transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {quickSaving ? '...' : 'Add'}
             </button>
@@ -422,7 +422,7 @@ export default function CgHubPage() {
 
           {/* D1 — Video pipeline snapshot (compact) */}
           {hasVideoCounts && (
-            <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
+            <section className="cg-section rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h2 className="text-sm font-black uppercase tracking-[0.12em] text-white/45">Video Pipeline</h2>
                 <Link to="/admin/content?tab=pipeline" className="text-xs font-bold text-brand-teal hover:text-white">Open</Link>
@@ -440,7 +440,7 @@ export default function CgHubPage() {
 
           {/* D2 — Upcoming Content Runs (next seven days) */}
           {upcomingRuns.length > 0 && (
-            <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
+            <section className="cg-section rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h2 className="text-sm font-black uppercase tracking-[0.12em] text-white/45">Upcoming Content Runs</h2>
                 <Link to="/admin/content?tab=runs" className="text-xs font-bold text-brand-teal hover:text-white">Open</Link>
@@ -491,7 +491,7 @@ function MyDayHubCard({ context }: { context: MyDayContext | null }) {
   const plannedHours = Math.round(context.summary.plannedMinutes / 60)
 
   return (
-    <section className="mb-6 rounded-xl border border-white/10 bg-white/[0.025] p-4" aria-label="My Day summary">
+    <section className="cg-section mb-6 rounded-xl border border-white/10 bg-white/[0.025] p-4" aria-label="My Day summary">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold text-brand-teal">My Day</p>
@@ -574,10 +574,10 @@ function TodayFocusSection({
         <h2 id="hub-focus-heading" className="text-xl font-bold tracking-tight text-white">Focus</h2>
         <Link to="/admin/work" className="text-xs font-semibold text-brand-teal hover:text-white">Open Work →</Link>
       </div>
-      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Choose work queue">
+      <div className="cg-switcher mb-3 flex flex-wrap gap-2" role="group" aria-label="Choose work queue">
         {queues.map(queue => (
           <button key={queue.id} type="button" aria-pressed={selectedQueue === queue.id} onClick={() => setSelectedQueue(queue.id)} className={`min-h-9 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-white/[0.08] ${selectedQueue === queue.id ? 'border-brand-teal/50 bg-brand-teal/10 text-white' : queue.id === 'overdue' && queue.tasks.length > 0 ? 'border-amber-400/30 text-amber-200' : 'border-white/10 text-brand-primary'}`}>
-            {queue.label} <strong className="ml-1 text-white">{queue.tasks.length}</strong>
+            {queue.label} <strong className="ml-1 text-current">{queue.tasks.length}</strong>
           </button>
         ))}
       </div>

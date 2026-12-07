@@ -700,11 +700,12 @@ export default function MarketingWorkspacePage() {
         title="Marketing"
         description="Trusted knowledge, source review and client guides."
       />
-      <div className="flex flex-wrap gap-2">
+      <div className="cg-switcher flex flex-wrap gap-2">
         {tabs.map(tab => (
           <button
             key={tab.key}
             type="button"
+            aria-pressed={section === tab.key}
             onClick={() => setSearchParams(prev => { const next = new URLSearchParams(prev); next.set('section', tab.key); return next })}
             className={`rounded-full border px-4 py-2 text-sm font-black transition-colors ${section === tab.key ? 'border-brand-teal/50 bg-brand-teal/10 text-brand-teal' : 'border-white/10 text-white/45 hover:text-white/70'}`}
           >
