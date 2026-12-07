@@ -197,7 +197,7 @@ test('AdminLayout has mobile drawer and quick nav bar', () => {
 
 test('AdminLayout has collapsible desktop sidebar', () => {
   assert.match(layout, /desktopCollapsed/)
-  assert.match(layout, /w-20.*w-60/)
+  assert.match(layout, /desktopCollapsed \? 'w-20' : 'w-64'/)
 })
 
 // ── Content Overview ────────────────────────────────────────────────────────

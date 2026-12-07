@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 import { pathToFileURL } from 'node:url'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { mkdirSync } from 'node:fs'
 
 if (!process.env.CG_PLAYWRIGHT_MODULE) throw new Error('Set CG_PLAYWRIGHT_MODULE to a local Playwright module')
 const { chromium } = await import(pathToFileURL(process.env.CG_PLAYWRIGHT_MODULE).href)
@@ -65,15 +66,15 @@ const fixture = {
   resolveId(id) { if (id.startsWith('virtual:staff-planner-')) return `\0${id}` },
   transform(code, id) {
     if (!id.replaceAll('\\', '/').endsWith('/pages/admin/PlannerPage.tsx')) return
-    return code.replace(/from '(\.\.\/\.\.\/(?:lib\/(?:planner|recurrence)|contexts\/AuthContext|components\/ClientPicker))'/g, "from 'virtual:staff-planner-adapter'")
+    return code.replace(/from '(\.\.\/\.\.\/(?:lib\/(?:planner|recurrence)|contexts\/AuthContext))'/g, "from 'virtual:staff-planner-adapter'")
   },
   load(id) {
     if (id === '\0virtual:staff-planner-adapter') return adapter
     if (id === '\0virtual:staff-planner-entry') return `
       import React from 'react'; import {createRoot} from 'react-dom/client'; import {BrowserRouter} from 'react-router-dom';
-      import PlannerPage from '/src/pages/admin/PlannerPage.tsx'; import '/src/index.css';
+      import PlannerPage from '/src/pages/admin/PlannerPage.tsx'; import '/src/index.css'; import '/src/styles/staff-workspace.css';
       const params=new URLSearchParams(location.search); window.__readError=params.has('readError'); window.__slow=params.has('slow'); window.__recurrencePending=params.has('recurrencePending'); window.__editFixture=params.has('editFixture');
-      createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement(PlannerPage)));
+      createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement('div',{'data-staff-shell':true},React.createElement(PlannerPage))));
     `
   },
   configureServer(server) { server.middlewares.use((req,res,next) => {
@@ -86,13 +87,18 @@ const server = await createServer({configFile:false,plugins:[fixture,react()],ca
 let browser
 try {
   await server.listen()
-  browser=await chromium.launch({headless:true})
+  browser=await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined})
   for (const width of [1440,375]) {
     const page=await browser.newPage({viewport:{width,height:900},timezoneId:'America/Los_Angeles'})
     await page.clock.install({time:new Date('2026-10-20T22:30:00Z')})
     const errors=[]
     page.on('pageerror',error=>errors.push(error.message))
-    await page.route('**/*',route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort())
+    await page.route('**/*',route => {
+      const url=new URL(route.request().url())
+      if(url.origin==='http://127.0.0.1:54041')return route.continue()
+      if(url.origin==='http://127.0.0.1:1'&&route.request().method()==='GET')return route.fulfill({json:[]})
+      return route.abort()
+    })
     await page.goto('http://127.0.0.1:54041/__staff-planner?plannerView=grid&plannerMonth=2026-10&scope=all')
     await page.getByRole('region',{name:'Planner grid'}).waitFor()
     await page.getByRole('button',{name:'Open task Studio shoot',exact:true}).waitFor()
@@ -146,6 +152,17 @@ try {
     await page.goto('http://127.0.0.1:54041/__staff-planner?plannerView=charts&readError=1')
     await page.getByRole('alert').getByText('Synthetic read unavailable').waitFor()
     assert.equal(await page.getByRole('region',{name:'Planner charts'}).count(),0,'read failure must not become zero tasks')
+    if(process.env.CG_DESIGN_OUTPUT){
+      mkdirSync(process.env.CG_DESIGN_OUTPUT,{recursive:true});
+      await page.goto('http://127.0.0.1:54041/__staff-planner?plannerView=board&scope=all');
+      await page.locator('.planner-work-card').filter({hasText:'Studio shoot'}).waitFor();
+      await page.screenshot({path:join(process.env.CG_DESIGN_OUTPUT,`after-team-board-${width}.png`),fullPage:true});
+      await page.locator('.planner-work-card').filter({hasText:'Studio shoot'}).click();
+      await page.getByRole('combobox',{name:'Assigned to',exact:true}).focus();
+      await page.getByRole('listbox',{name:'Active people',exact:true}).waitFor();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.screenshot({path:join(process.env.CG_DESIGN_OUTPUT,`after-team-assignment-${width}.png`),fullPage:false});
+    }
     assert.deepEqual(errors,[])
     await page.goto('http://127.0.0.1:54041/__staff-planner?plannerView=grid&scope=overdue')
     await page.getByRole('button',{name:'Open task Studio shoot',exact:true}).waitFor()
@@ -257,7 +274,7 @@ try {
     await drawer.getByPlaceholder('Add checklist item').fill('Verify the final cut')
     await drawer.getByRole('button',{name:'Add',exact:true}).click()
     await drawer.getByRole('checkbox').check()
-    await drawer.getByRole('combobox',{name:'Assignees',exact:true}).fill('Synthetic Producer')
+    await drawer.getByRole('combobox',{name:'Assigned to',exact:true}).fill('Synthetic Producer')
     await drawer.getByRole('option').filter({hasText:'Synthetic Producer'}).click()
     await drawer.getByLabel('Status',{exact:true}).selectOption('in_progress')
     await drawer.getByRole('button',{name:'Save',exact:true}).click()

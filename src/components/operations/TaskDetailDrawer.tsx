@@ -241,6 +241,7 @@ export function TaskDetailDrawer({ task, onClose, onSaved, clients, staffProfile
       />
 
       <div
+        data-staff-task-editor
         className={`fixed z-50 flex flex-col bg-brand-surface border-l border-white/10 shadow-2xl transition-transform ${
           showMobile
             ? 'inset-x-0 bottom-0 top-16 md:top-0 md:left-auto md:right-0 md:w-[480px] md:max-w-[90vw]'
@@ -284,8 +285,9 @@ export function TaskDetailDrawer({ task, onClose, onSaved, clients, staffProfile
             )}
 
             <div>
-              <label className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Title</label>
+              <label htmlFor="task-detail-title" className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Title</label>
               <input
+                id="task-detail-title"
                 value={draft.title}
                 onChange={e => updateField('title', e.target.value)}
                 className="w-full rounded-lg border border-white/10 bg-[#111] px-3 py-2 text-sm text-white outline-none focus:border-brand-teal/50"
@@ -293,8 +295,9 @@ export function TaskDetailDrawer({ task, onClose, onSaved, clients, staffProfile
             </div>
 
             <div>
-              <label className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Notes</label>
+              <label htmlFor="task-detail-notes" className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Notes</label>
               <textarea
+                id="task-detail-notes"
                 value={draft.notes}
                 onChange={e => updateField('notes', e.target.value)}
                 rows={4}
@@ -304,30 +307,33 @@ export function TaskDetailDrawer({ task, onClose, onSaved, clients, staffProfile
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Status</label>
+                <label htmlFor="task-detail-status" className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Status</label>
                 <select
+                  id="task-detail-status"
                   value={draft.status}
                   onChange={e => updateField('status', e.target.value as TaskStatus)}
                   className="w-full rounded border border-white/10 bg-[#111] px-2 py-1.5 text-xs text-white outline-none focus:border-brand-teal/50"
                 >
-                  {statusOptions.map(s => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}
+                  {statusOptions.map(s => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1).replace(/_/g, ' ')}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Priority</label>
+                <label htmlFor="task-detail-priority" className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Priority</label>
                 <select
+                  id="task-detail-priority"
                   value={draft.priority}
                   onChange={e => updateField('priority', e.target.value as TaskPriority)}
                   className="w-full rounded border border-white/10 bg-[#111] px-2 py-1.5 text-xs text-white outline-none focus:border-brand-teal/50"
                 >
-                  {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
+                  {PRIORITIES.map(p => <option key={p} value={p}>{p[0].toUpperCase() + p.slice(1).replace(/_/g, ' ')}</option>)}
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Bucket</label>
+              <label htmlFor="task-detail-type" className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Work type</label>
               <select
+                id="task-detail-type"
                 value={draft.bucket}
                 onChange={e => updateField('bucket', e.target.value as TaskBucket)}
                 className="w-full rounded border border-white/10 bg-[#111] px-2 py-1.5 text-xs text-white outline-none focus:border-brand-teal/50"
@@ -338,8 +344,9 @@ export function TaskDetailDrawer({ task, onClose, onSaved, clients, staffProfile
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Client</label>
+                <label htmlFor="task-detail-client" className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Client</label>
                 <select
+                  id="task-detail-client"
                   value={draft.clientId}
                   onChange={e => handleClientSelect(e.target.value)}
                   className="w-full rounded border border-white/10 bg-[#111] px-2 py-1.5 text-xs text-white outline-none focus:border-brand-teal/50"
@@ -349,8 +356,9 @@ export function TaskDetailDrawer({ task, onClose, onSaved, clients, staffProfile
                 </select>
               </div>
               <div>
-                <label className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Assignee</label>
+                <label htmlFor="task-detail-assignee" className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Assigned to</label>
                 <select
+                  id="task-detail-assignee"
                   value={draft.assigneeId}
                   onChange={e => handleAssigneeSelect(e.target.value)}
                   className="w-full rounded border border-white/10 bg-[#111] px-2 py-1.5 text-xs text-white outline-none focus:border-brand-teal/50"
@@ -362,8 +370,9 @@ export function TaskDetailDrawer({ task, onClose, onSaved, clients, staffProfile
             </div>
 
             <div>
-              <label className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Due Date</label>
+              <label htmlFor="task-detail-due" className="mb-0.5 block text-[10px] font-bold uppercase tracking-wider text-white/40">Due date</label>
               <input
+                id="task-detail-due"
                 type="date"
                 value={draft.dueDate}
                 onChange={e => updateField('dueDate', e.target.value)}
@@ -449,15 +458,16 @@ export function TaskDetailDrawer({ task, onClose, onSaved, clients, staffProfile
 
             <hr className="border-white/10" />
 
-            <div className="space-y-1.5 text-[11px] text-white/40">
-              <p>Source: {task.source}</p>
+            <details className="space-y-1.5 text-xs text-white/50">
+              <summary className="cursor-pointer py-2 text-sm text-white/70">Task history</summary>
+              {task.source && <p>Source: {task.source.replace(/_/g, ' ')}</p>}
               {task.created_at && <p>Created: {new Date(task.created_at).toLocaleDateString('en-GB')}</p>}
               {task.updated_at && <p>Updated: {new Date(task.updated_at).toLocaleDateString('en-GB')}</p>}
               {task.deliverable_id && <p>Linked deliverable ID: {task.deliverable_id}</p>}
               {task.helper_names && task.helper_names.length > 0 && (
                 <p>Helpers: {task.helper_names.join(', ')}</p>
               )}
-            </div>
+            </details>
           </div>
         </div>
 

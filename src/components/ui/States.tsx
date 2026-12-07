@@ -22,7 +22,7 @@ export function EmptyState({
   return (
     <div
       className={`
-        rounded-xl border border-white/8 bg-brand-surface/90 text-center
+        cg-empty rounded-xl border border-white/8 bg-brand-surface/90 text-center
         ${compact ? 'px-4 py-3' : 'p-5 sm:p-6'}
         ${centered ? 'mx-auto max-w-xl' : ''}
         ${className}

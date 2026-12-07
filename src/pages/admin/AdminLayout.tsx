@@ -3,6 +3,8 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { MyDayContextStoreProvider } from '../../contexts/MyDayContextStore'
 import BrandMark from '../../components/BrandMark'
+import { WorkspaceIcon, type WorkspaceIconName } from '../../components/ui/WorkspaceIcon'
+import '../../styles/staff-workspace.css'
 import { ActionSheet } from '../../components/ui/ActionSheet'
 import { mobileNavigationGroups } from '../../lib/mobileStaffNavigation'
 import { roleLabel } from '../../lib/roles'
@@ -66,9 +68,19 @@ function initials(name: string) {
   return `${parts[0]?.[0] ?? ''}${parts.length > 1 ? parts.at(-1)?.[0] ?? '' : ''}`.toUpperCase()
 }
 
+function navigationIcon(item: NavItem): WorkspaceIconName {
+  if (item.to.includes('calendar') || item.to.includes('schedule')) return 'calendar'
+  if (item.to.includes('cg-hub')) return 'home'
+  if (item.to.includes('content')) return 'content'
+  if (item.to.includes('client') && !item.to.includes('performance')) return 'users'
+  if (item.to.includes('assistant') || item.to.includes('knowledge')) return 'assistant'
+  if (item.to.includes('performance') || item.to.includes('report') || item.to.includes('integration')) return 'chart'
+  return 'work'
+}
+
 function NavSection({ label, collapsed = false }: { label: string; collapsed?: boolean }) {
   return (
-    <p className={`${collapsed ? 'sr-only' : 'mb-1 mt-3 px-3'} text-[10px] font-black uppercase tracking-[0.2em] text-brand-primary/40`}>
+    <p className={`staff-nav-section ${collapsed ? 'sr-only' : 'mb-1 mt-3 px-3'} text-[10px] font-black uppercase tracking-[0.2em] text-brand-primary/40`}>
       {label}
     </p>
   )
@@ -82,13 +94,13 @@ function NavigationLink({ item, active, collapsed = false, onClick }: { item: Na
       aria-current={active ? 'page' : undefined}
       aria-label={collapsed ? item.label : undefined}
       title={collapsed ? item.label : undefined}
-      className={`group relative flex min-h-11 items-center rounded-md px-3 text-sm font-bold transition-colors ${collapsed ? 'justify-center' : 'justify-between'} ${
+      className={`staff-nav-link group relative flex min-h-11 items-center rounded-md px-3 text-sm font-bold transition-colors ${collapsed ? 'justify-center' : ''} ${
         active
           ? 'bg-white/[0.07] text-white shadow-[inset_3px_0_0_rgba(45,212,191,0.75)]'
           : 'text-brand-primary hover:bg-white/[0.05] hover:text-white'
       }`}
     >
-      {collapsed ? <span className="text-[11px] font-black tracking-tight">{item.marker}</span> : <span>{item.label}</span>}
+      <WorkspaceIcon name={navigationIcon(item)} />{!collapsed && <span>{item.label}</span>}
     </Link>
   )
 }
@@ -252,7 +264,7 @@ export default function AdminLayout() {
         aria-controls="staff-notification-center"
         title={label}
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+        <WorkspaceIcon name="bell" />
         {text && <span className="text-sm font-bold">{text}</span>}
         {unreadCount > 0 && (
           <span className="absolute -right-1 -top-1 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-brand-teal px-1 text-[10px] font-black text-black">
@@ -292,7 +304,7 @@ export default function AdminLayout() {
     <div data-staff-shell className="min-h-screen bg-brand-bg md:flex md:h-screen md:overflow-hidden">
       <div className="pointer-events-none fixed inset-x-0 top-0 z-50 h-px bg-gradient-to-r from-transparent via-brand-teal/70 to-transparent" />
 
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-black/90 backdrop-blur md:hidden">
+      <header className="staff-mobile-header sticky top-0 z-40 border-b border-white/10 bg-black/90 backdrop-blur md:hidden">
         <div className="flex items-center gap-2 px-3 py-2.5">
           <BrandMark subtitle={zone === 'performance' ? 'Clients & reporting' : 'Daily work'} compact />
           <ZoneSwitcher zone={zone} onChange={changeZone} className="ml-auto hidden max-w-[12.5rem] shrink min-[560px]:flex" />
@@ -320,11 +332,11 @@ export default function AdminLayout() {
         </ActionSheet>
       )}
 
-      <aside className={`${desktopCollapsed ? 'w-20' : 'w-60'} hidden shrink-0 border-r border-white/10 bg-black/72 transition-[width] md:flex md:h-screen md:flex-col`} aria-label="Staff navigation">
+      <aside className={`staff-sidebar ${desktopCollapsed ? 'w-20' : 'w-64'} hidden shrink-0 border-r border-white/10 bg-black/72 transition-[width] md:flex md:h-screen md:flex-col`} aria-label="Staff navigation">
         <div className={`flex items-center border-b border-white/10 py-4 ${desktopCollapsed ? 'flex-col justify-center gap-2 px-2' : 'justify-between gap-2 px-4'}`}>
           {desktopCollapsed ? <div className="w-9 overflow-hidden" title="CG Dynamics"><BrandMark subtitle="" compact /></div> : <BrandMark subtitle={displayRole} compact />}
           <button type="button" onClick={() => setDesktopCollapsed(value => !value)} className="min-h-9 min-w-9 rounded-md border border-white/10 px-2 text-xs font-black text-brand-primary hover:text-white" aria-label={desktopCollapsed ? 'Expand navigation' : 'Collapse navigation'} title={desktopCollapsed ? 'Expand navigation' : 'Collapse navigation'}>
-            {desktopCollapsed ? '>' : '<'}
+            <WorkspaceIcon name={desktopCollapsed ? 'expand' : 'collapse'} />
           </button>
         </div>
         <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-2.5">{renderNav(desktopCollapsed)}</nav>
@@ -349,7 +361,7 @@ export default function AdminLayout() {
             assistant is full-screen, so it cannot be tapped through and does not
             compete with the keyboard. It returns as soon as the sheet closes. */}
         {!assistantFullscreen && (
-          <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-black/92 backdrop-blur md:hidden" aria-label="Primary mobile navigation">
+          <nav className="staff-mobile-nav fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-black/92 backdrop-blur md:hidden" aria-label="Primary mobile navigation">
             <div className="grid grid-cols-5 gap-1 px-2 pt-1.5" style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))' }}>
               {mobilePrimaryItems.map(item => <MobileNavItem key={item.to} item={item} active={isNavItemActive(location.pathname, item)} />)}
               <button
@@ -359,7 +371,7 @@ export default function AdminLayout() {
                 aria-expanded={mobileMenuOpen}
                 aria-controls="staff-mobile-navigation"
               >
-                More
+                <WorkspaceIcon name="more" />More
               </button>
             </div>
           </nav>
@@ -436,8 +448,8 @@ function UserBlock({ name, role, onSignOut, onNavigate, collapsed = false }: { n
     return (
       <div className="space-y-1.5 text-center" title={`${name}, ${role}`}>
         <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-brand-teal/10 text-xs font-black text-brand-teal" aria-label={`${name}, ${role}`}>{initials(name)}</div>
-        <Link to="/admin/my-assistant" onClick={onNavigate} className="flex min-h-9 w-full items-center justify-center rounded-md text-[10px] font-black text-brand-teal hover:bg-white/[0.06] hover:text-white" aria-label="Open My Assistant" title="My Assistant">AI</Link>
-        <button onClick={onSignOut} className="min-h-9 w-full rounded-md text-xs font-black text-brand-primary hover:bg-white/[0.06] hover:text-white" aria-label="Sign out" title="Sign out">X</button>
+        <Link to="/admin/my-assistant" onClick={onNavigate} className="flex min-h-9 w-full items-center justify-center rounded-md text-brand-teal hover:bg-white/[0.06] hover:text-white" aria-label="Open My Assistant" title="My Assistant"><WorkspaceIcon name="assistant" /></Link>
+        <button onClick={onSignOut} className="flex min-h-9 w-full items-center justify-center rounded-md text-brand-primary hover:bg-white/[0.06] hover:text-white" aria-label="Sign out" title="Sign out"><WorkspaceIcon name="signout" /></button>
       </div>
     )
   }
@@ -447,8 +459,8 @@ function UserBlock({ name, role, onSignOut, onNavigate, collapsed = false }: { n
         <p className="min-w-0 truncate text-sm font-bold text-white">{name}</p>
         <p className="shrink-0 text-xs text-brand-primary/65">{role}</p>
       </div>
-      <Link to="/admin/my-assistant" onClick={onNavigate} className="flex min-h-11 w-full items-center rounded-md px-3 text-sm font-bold text-brand-teal transition-colors hover:bg-white/[0.06] hover:text-white">My Assistant</Link>
-      <button onClick={onSignOut} className="min-h-11 w-full rounded-md px-3 text-left text-sm font-semibold text-brand-primary transition-colors hover:bg-white/[0.06] hover:text-white">Sign out</button>
+      <Link to="/admin/my-assistant" onClick={onNavigate} className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm font-bold text-brand-teal transition-colors hover:bg-white/[0.06] hover:text-white"><WorkspaceIcon name="assistant" />My Assistant</Link>
+      <button onClick={onSignOut} className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-semibold text-brand-primary transition-colors hover:bg-white/[0.06] hover:text-white"><WorkspaceIcon name="signout" />Sign out</button>
     </div>
   )
 }
@@ -460,7 +472,7 @@ function MobileNavItem({ item, active }: { item: NavItem; active: boolean }) {
       aria-current={active ? 'page' : undefined}
       className={`flex min-h-11 min-w-11 items-center justify-center rounded-md px-1 py-2 text-center text-[11px] font-bold transition-colors ${active ? 'bg-white/[0.08] text-white shadow-[inset_0_2px_0_rgba(45,212,191,0.85)]' : 'text-brand-primary hover:text-white'}`}
     >
-      {item.shortLabel}
+      <WorkspaceIcon name={navigationIcon(item)} />{item.shortLabel}
     </Link>
   )
 }

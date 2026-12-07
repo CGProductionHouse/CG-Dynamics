@@ -25,7 +25,7 @@ export function PremiumCard({
   return (
     <article
       className={`
-        rounded-xl
+        cg-card rounded-xl
         bg-brand-surface/92
         ${border ? 'border border-white/8' : ''}
         ${paddingClasses[padding]}
@@ -54,7 +54,7 @@ export function PremiumCardHeader({
   className = '',
 }: PremiumCardHeaderProps) {
   return (
-    <div className={`mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between ${className}`}>
+    <div className={`cg-card-header mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between ${className}`}>
       <div>
         {eyebrow && (
           <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#f2b66f]">{eyebrow}</p>

@@ -45,7 +45,7 @@ export function PageHeader({
   className?: string
 }) {
   return (
-    <header className={`flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between ${className}`.trim()}>
+    <header className={`cg-page-header flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between ${className}`.trim()}>
       <div className="min-w-0">
         {eyebrow && <p className={PAGE_EYEBROW}>{eyebrow}</p>}
         <h1 className={`${eyebrow ? 'mt-1.5' : ''} ${PAGE_HEADING} break-words`}>{title}</h1>
@@ -67,7 +67,7 @@ export function Section({
   className?: string
 }) {
   return (
-    <section className={`rounded-2xl border border-white/10 bg-white/[0.02] ${CARD_PADDING} ${className}`.trim()}>
+    <section className={`cg-section rounded-2xl border border-white/10 bg-white/[0.02] ${CARD_PADDING} ${className}`.trim()}>
       {(title || actions) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-sm font-black uppercase tracking-[0.12em] text-white/45">{title}</h2>}

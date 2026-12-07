@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useVisibleReadRefresh } from '../../hooks/useVisibleReadRefresh'
+import { WorkspaceIcon } from '../../components/ui/WorkspaceIcon'
 import { updateTaskStatus } from '../../lib/commandCentre'
 import { updatePlannerTaskStatus } from '../../lib/planner'
 import { updateMonthlyDeliverableStatus } from '../../lib/planner'
@@ -106,8 +107,8 @@ export default function MyDayPage({ embedded = false }: { embedded?: boolean }) 
   }
 
   return (
-    <div className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 ${embedded ? 'pb-6 pt-2' : 'py-4 sm:py-6'}`}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+    <div className={`staff-my-day mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 ${embedded ? 'pb-6 pt-2' : 'py-4 sm:py-6'}`}>
+      <div className="cg-day-header mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold text-brand-teal">My Day</p>
           <h1 className="mt-0.5 truncate text-xl font-bold tracking-tight text-white sm:text-2xl">
@@ -278,7 +279,7 @@ function WorkSection({
   }
 
   return (
-    <section className="rounded-xl border border-white/10 bg-white/[0.025] px-3 py-3 sm:p-4">
+    <section className="day-work-section rounded-xl border border-white/10 bg-white/[0.025] px-3 py-3 sm:p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-black uppercase tracking-[0.14em] text-white">{title}</h2>
         <span className="text-xs font-semibold text-brand-primary/45">{items.length}</span>
@@ -316,18 +317,18 @@ function WorkItemCard({
   const canReview = Boolean(item.nativePlannerId) || item.source === 'client_deliverable'
 
   return (
-    <article className={`border-l-2 py-3 pl-3 pr-1 ${itemTone(item, context.today)}`}>
+    <article className={`day-work-card border-l-2 py-3 pl-3 pr-1 ${itemTone(item, context.today)}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] ${sourceAccent(item.source)}`}>
-              {sourceLabel(item.source)}
+            <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${sourceAccent(item.source)}`}>
+              <WorkspaceIcon name={item.source === 'calendar_event' ? 'calendar' : 'work'} />{sourceLabel(item.source)}
             </span>
             <span className="text-xs font-semibold text-brand-primary/55">{myDayDateLabel(item, context.today)}</span>
             {item.timeLabel && <span className="text-xs font-semibold text-brand-primary/55">{item.timeLabel}</span>}
           </div>
-          <h3 className="truncate text-base font-semibold text-white">{item.title}</h3>
-          <div className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-brand-primary/70">
+          <h3 className="text-base font-semibold text-white">{item.title}</h3>
+          <div className="day-work-meta mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-brand-primary/70">
             {item.clientName && <span>{item.clientName}</span>}
             <span>{item.statusLabel}</span>
             {item.assignedTo && <span>{item.assignedTo}</span>}
@@ -339,7 +340,7 @@ function WorkItemCard({
               type="button"
               onClick={() => onStart(item)}
               disabled={busy}
-              className="rounded-lg border border-brand-teal/30 bg-brand-teal/[0.08] px-3 py-2 text-xs font-bold text-[#2dd4bf] transition hover:border-brand-teal/60 hover:text-white disabled:opacity-50"
+              className="cg-action rounded-lg border border-brand-teal/30 bg-brand-teal/[0.08] px-3 py-2 text-xs font-bold text-[#2dd4bf] transition hover:border-brand-teal/60 hover:text-white disabled:opacity-50"
             >
               Start
             </button>
@@ -349,14 +350,14 @@ function WorkItemCard({
               type="button"
               onClick={() => onReview(item)}
               disabled={busy}
-              className="rounded-lg border border-amber-300/25 bg-amber-300/[0.08] px-3 py-2 text-xs font-bold text-amber-200 transition hover:border-amber-300/60 hover:text-white disabled:opacity-50"
+              className="cg-action rounded-lg border border-amber-300/25 bg-amber-300/[0.08] px-3 py-2 text-xs font-bold text-amber-200 transition hover:border-amber-300/60 hover:text-white disabled:opacity-50"
             >
               Ready for review
             </button>
           )}
           <Link
             to={item.href}
-            className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-brand-primary transition hover:text-white"
+            className="cg-action rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-brand-primary transition hover:text-white"
           >
             Open
           </Link>
@@ -418,7 +419,7 @@ function TimelineBlock({ block }: { block: MyDayTimelineBlock }) {
 function SourceSummary({ context }: { context: MyDayContext }) {
   return (
     <details className="rounded-xl border border-white/10 bg-white/[0.025] p-3 sm:p-4">
-      <summary className="cursor-pointer text-sm font-semibold text-white">Connected work sources</summary>
+      <summary className="cursor-pointer text-sm font-semibold text-white">More about your day</summary>
       <div className="mt-3 divide-y divide-white/10">
         <SourceRow label="Planner tasks" value={context.tasks.length} to="/admin/work?tab=board" />
         <SourceRow label="CG Calendar events" value={context.events.length} to="/admin/cg-calendar" />

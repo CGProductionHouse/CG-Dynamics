@@ -35,11 +35,12 @@ import { changedCompanyEventFields } from '../../lib/companyCalendarDraft'
 import { CalendarPeoplePanel } from '../../components/CalendarPeoplePanel'
 import { useVisibleReadRefresh } from '../../hooks/useVisibleReadRefresh'
 import { isCalendarEventId } from '../../lib/calendarEventLink'
+import { WorkspaceIcon } from '../../components/ui/WorkspaceIcon'
 
 type EventFilter = 'all' | 'cancelled' | CompanyEventType
 type CalendarViewMode = 'calendar' | 'agenda'
 
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 const EVENT_ORDER: Record<CompanyEventType, number> = {
   meeting: 0,
@@ -433,12 +434,14 @@ export default function CompanyCalendarPage() {
   ]
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="staff-calendar">
+      <div className="calendar-hero">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">CG Calendar</h1>
+          <p className="calendar-eyebrow"><WorkspaceIcon name="calendar" />Made for your team</p>
+          <h1 className="text-white">CG Calendar</h1>
+          <p className="calendar-intro">Shoots, meetings and everything ahead. All in one place.</p>
         </div>
-        <div className="flex items-center gap-2"><button type="button" disabled={loading || refreshing || drawerEvent !== null} onClick={() => void load(true)} className="min-h-11 rounded-lg border border-white/15 px-3 text-xs text-white disabled:opacity-50" aria-label="Refresh calendar">{refreshing ? 'Updating…' : 'Refresh'}</button>{canManage && <ActionButton variant="primary" onClick={() => handleCreateEvent()}>
+        <div className="calendar-hero-actions"><button type="button" disabled={loading || refreshing || drawerEvent !== null} onClick={() => void load(true)} className="calendar-quiet-action" aria-label="Refresh calendar"><WorkspaceIcon name="refresh" />{refreshing ? 'Updating…' : 'Refresh'}</button>{canManage && <ActionButton variant="primary" leftIcon={<WorkspaceIcon name="plus" />} onClick={() => handleCreateEvent()}>
           New event
         </ActionButton>}</div>
       </div>
@@ -446,35 +449,35 @@ export default function CompanyCalendarPage() {
       {linkError && <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 text-sm text-amber-100"><span>{linkError}</span>{isCalendarEventId(requestedEventId) && <button type="button" onClick={() => setLinkRetry(value => value + 1)} className="min-h-11 rounded-lg border border-white/15 px-3">Retry linked event</button>}</div>}
       {pendingLinkedEvent && <div role="status" className="mb-4 flex flex-wrap items-center gap-3 text-sm text-brand-primary"><span>Close the current event before opening the linked event.</span><button type="button" disabled={drawerEvent !== null} onClick={() => { setPendingLinkedEvent(null); setLinkRetry(value => value + 1) }} className="min-h-11 rounded-lg border border-white/15 px-3 disabled:opacity-50">Open linked event</button></div>}
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setSelectedMonth(monthKey(new Date()))} className="rounded-md border border-brand-teal/25 bg-brand-teal/[0.07] px-3 py-2 text-xs font-bold text-[#2dd4bf] hover:text-white">Today</button>
-        <button type="button" onClick={() => setSelectedMonth(shiftMonth(selectedMonth, -1))} className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold text-brand-primary hover:text-white">Prev</button>
-        <button type="button" onClick={() => setSelectedMonth(shiftMonth(selectedMonth, 1))} className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold text-brand-primary hover:text-white">Next</button>
-        <input type="month" aria-label="Displayed month" value={selectedMonth} onChange={event => setSelectedMonth(event.target.value)} className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-sm font-bold text-white outline-none focus:border-brand-accent/50" />
-        <div role="group" aria-label="Calendar view" className="ml-auto flex rounded-lg border border-white/[0.08] bg-white/[0.03] p-1">
+      <div className="calendar-controls">
+        <div className="calendar-date-nav">
+        <button type="button" onClick={() => setSelectedMonth(monthKey(new Date()))}>Today</button>
+        <button type="button" aria-label="Prev" onClick={() => setSelectedMonth(shiftMonth(selectedMonth, -1))}><WorkspaceIcon name="left" /></button>
+        <button type="button" aria-label="Next" onClick={() => setSelectedMonth(shiftMonth(selectedMonth, 1))}><WorkspaceIcon name="right" /></button>
+        <input type="month" aria-label="Displayed month" value={selectedMonth} onChange={event => setSelectedMonth(event.target.value)} />
+        </div>
+        <div role="group" aria-label="Calendar view">
           {(['calendar', 'agenda'] as const).map(option => (
-            <button key={option} type="button" aria-pressed={viewMode === option} onClick={() => setViewMode(option)} className={`rounded-md px-3 py-1.5 text-xs font-bold capitalize transition-colors ${viewMode === option ? 'bg-brand-accent text-black' : 'text-brand-primary/60 hover:text-brand-primary'}`}>{option === 'calendar' ? 'Month' : 'Agenda'}</button>
+            <button key={option} type="button" aria-pressed={viewMode === option} onClick={() => setViewMode(option)} className="inline-flex items-center gap-2"><WorkspaceIcon name={option === 'calendar' ? 'grid' : 'list'} />{option === 'calendar' ? 'Month' : 'Agenda'}</button>
           ))}
         </div>
       </div>
 
       {/* Events are the default calendar. Planner tasks are an optional operational overlay. */}
-      <div className="mb-4 flex flex-wrap items-center gap-4 rounded-lg border border-white/[0.08] bg-white/[0.025] px-3 py-2">
-        <span className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-primary/45">Layers</span>
-        <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-sky-200">
+      <div className="calendar-display-options">
+        <label>
           <input type="checkbox" checked={layers.events} onChange={event => setLayers(prev => ({ ...prev, events: event.target.checked }))} className="h-3.5 w-3.5 accent-teal-400" />
           Events ({monthEvents.length})
         </label>
-        <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-amber-200">
+        <label>
           <input type="checkbox" checked={layers.tasks} onChange={event => setLayers(prev => ({ ...prev, tasks: event.target.checked }))} className="h-3.5 w-3.5 accent-amber-400" />
           Planner tasks ({!layers.tasks ? 'off' : taskLayerPending ? 'Loading…' : layerErrors.tasks ? 'Unavailable' : monthTasks.length})
         </label>
-        <label className="flex w-full items-center gap-2 text-xs text-brand-primary/65 sm:ml-auto sm:w-auto">
-          <span className="shrink-0">Event type</span>
+        <label className="ml-auto">
+          <WorkspaceIcon name="filters" /><span className="sr-only">Event type</span>
           <select
             value={filter}
             onChange={event => setFilter(event.target.value as EventFilter)}
-            className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#111111] px-3 py-2 text-sm font-bold text-white outline-none focus:border-brand-teal/50 sm:w-44"
           >
             {filterTabs.map(tab => <option key={tab.value} value={tab.value}>{tab.label} ({tab.count})</option>)}
           </select>
@@ -707,7 +710,7 @@ function CgCalendarGrid({
   coveragePending: boolean
 }) {
   const [year, m] = month.split('-').map(Number)
-  const firstDay = new Date(year, m - 1, 1).getDay()
+  const firstDay = (new Date(year, m - 1, 1).getDay() + 6) % 7
   const daysInMonth = new Date(year, m, 0).getDate()
   const cells: Array<number | null> = [
     ...Array.from({ length: firstDay }, () => null),
@@ -723,12 +726,12 @@ function CgCalendarGrid({
     <div>
       <div className="mb-1 hidden grid-cols-7 gap-px sm:grid">
         {DAY_NAMES.map(day => (
-          <div key={day} className="py-1 text-center text-[10px] font-bold uppercase tracking-wider text-white/30">{day}</div>
+          <div key={day} className="calendar-weekday text-center">{day}</div>
         ))}
       </div>
-      <div className="hidden grid-cols-7 gap-px overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.04] sm:grid">
+      <div className="calendar-grid-desktop hidden grid-cols-7 gap-px overflow-hidden sm:grid">
         {cells.map((day, index) => {
-          if (day === null) return <div key={`empty-${index}`} className="min-h-[108px] bg-[#0c0c0c]" />
+          if (day === null) return <div key={`empty-${index}`} className="calendar-cell opacity-40" />
           const date = `${month}-${String(day).padStart(2, '0')}`
           const dayEvents = byDate.get(date) ?? []
           const dayTasks = tasksByDate.get(date) ?? []
@@ -739,18 +742,18 @@ function CgCalendarGrid({
           const shown = eventChips.length + taskChips.length
           const openDay = () => onOpenDay({ date, events: dayEvents, tasks: dayTasks })
           return (
-            <div key={date} className={`min-h-[108px] p-1.5 ${date === today ? 'bg-brand-teal/[0.055]' : 'bg-[#0c0c0c]'}`}>
-              {canManage ? <button type="button" onClick={() => onAdd(date)} className={`mb-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${date === today ? 'bg-brand-teal text-black' : 'text-white/35 hover:bg-white/[0.06] hover:text-white'}`} title="Add event">{day}</button>
-                : <span className={`mb-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${date === today ? 'bg-brand-teal text-black' : 'text-white/35'}`}>{day}</span>}
+            <div key={date} data-calendar-date={date} className={`calendar-cell ${date === today ? 'calendar-cell-today' : ''}`}>
+              {canManage ? <button type="button" onClick={() => onAdd(date)} className="calendar-day-number" title="Add event">{day}</button>
+                : <span className="calendar-day-number">{day}</span>}
               <div className="space-y-0.5">
                 {eventChips.map(event => (
                   <button
                     key={event.id}
                     type="button"
                     onClick={() => onOpen(event)}
-                    className={`flex w-full items-center gap-1 rounded border px-1 py-0.5 text-left text-[10px] ${eventTypeStyle(event.event_type)}`}
+                    className={`calendar-chip block w-full text-left ${eventTypeStyle(event.event_type)}`}
                   >
-                    <span className="min-w-0 truncate font-semibold">{event.title}</span>
+                    <time>{event.all_day ? 'All day' : formatBusinessTime(event.start_at)}</time><span className="block min-w-0 truncate font-semibold">{event.title}</span>
                   </button>
                 ))}
                 {taskChips.map(task => (
@@ -759,7 +762,7 @@ function CgCalendarGrid({
                     type="button"
                     onClick={openDay}
                     title={`Task: ${task.title}`}
-                    className={`flex w-full items-center gap-1 rounded border px-1 py-0.5 text-left text-[10px] ${TASK_CHIP_CLS}`}
+                    className={`calendar-chip flex w-full items-center gap-1 text-left ${TASK_CHIP_CLS}`}
                   >
                     <span className="min-w-0 truncate">{task.title}</span>
                   </button>
@@ -875,7 +878,7 @@ function EventCard({ event, onClick }: { event: CompanyCalendarEvent; onClick: (
     <button
       type="button"
       onClick={onClick}
-      className={`group relative overflow-hidden rounded-xl border text-left transition-all ${
+      className={`calendar-event-card group relative overflow-hidden rounded-xl border text-left transition-all ${
         isContentRun
           ? 'border-emerald-400/20 bg-gradient-to-br from-emerald-400/[0.04] to-transparent hover:border-emerald-400/40'
           : 'border-white/8 bg-brand-surface/90 hover:border-white/20'
@@ -883,7 +886,7 @@ function EventCard({ event, onClick }: { event: CompanyCalendarEvent; onClick: (
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-white group-hover:text-[#2dd4bf] transition-colors truncate">
+          <p className="event-name text-white group-hover:text-[#2dd4bf] transition-colors">
             {event.title}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -900,15 +903,13 @@ function EventCard({ event, onClick }: { event: CompanyCalendarEvent; onClick: (
             </span>
             {event.microsoft_source_type === 'outlook_event' && <span className="rounded-full border border-blue-300/20 bg-blue-300/[0.07] px-2 py-0.5 text-[10px] font-bold text-blue-200">Outlook</span>}
           </div>
-          <div className="mt-2 space-y-0.5">
-            <p className="text-xs text-brand-primary/70">
-              {datePart} · {event.all_day ? 'All day' : timePart}
-            </p>
+          <div className="calendar-event-meta">
+            <span><WorkspaceIcon name="clock" />{datePart} · {event.all_day ? 'All day' : timePart}</span>
             {event.location && (
-              <p className="text-xs text-brand-primary/50">{event.location}</p>
+              <span><WorkspaceIcon name="pin" />{event.location}</span>
             )}
             {event.assigned_to_name && (
-              <p className="text-xs text-brand-primary/60">@{event.assigned_to_name}</p>
+              <span><WorkspaceIcon name="users" />{event.assigned_to_name}</span>
             )}
           </div>
         </div>
@@ -976,7 +977,7 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
     return () => window.removeEventListener('keydown', handleKey)
   }, [creationReadbackPending, hasUnsavedChanges, onClose])
 
-  const inputCls = 'w-full rounded-lg border border-white/10 bg-[#111111] px-3 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-brand-accent'
+  const inputCls = 'cg-field w-full focus:outline-none'
 
   const overlapTitles = useMemo(() => {
     if (!startAt) return []
@@ -1164,8 +1165,8 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
   return (
     <>
       <div className="fixed inset-0 z-40 bg-black/60" data-testid="company-event-backdrop" onClick={requestClose} />
-      <div className="fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-[#111111] sm:w-[480px] border-l border-white/[0.08]">
-        <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
+      <div className="calendar-editor fixed inset-y-0 right-0 z-50 flex w-full flex-col sm:w-[560px] border-l border-white/[0.08]">
+        <div className="calendar-editor-header flex items-center justify-between border-b border-white/[0.08]">
           <h2 className="text-base font-semibold text-white">
             {isNew ? 'New event' : canManage ? 'Edit Event' : 'Event details'}
           </h2>
@@ -1177,18 +1178,18 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
             aria-label="Close event details"
             className="rounded-lg p-1.5 text-brand-primary hover:text-white transition-colors"
           >
-            ✕
+            <WorkspaceIcon name="close" />
           </button>
         </div>
 
-        <div data-testid="calendar-event-fields" className="flex-1 overflow-y-auto px-5 py-5">
+        <div data-testid="calendar-event-fields" className="calendar-editor-body flex-1 overflow-y-auto">
         <fieldset disabled={!canManage || saving || cancelling || visibilitySaving || creationReadbackPending || peopleDirty} className="space-y-4 disabled:opacity-75">
           {eventType === 'meeting' && <p className="rounded-lg border border-sky-300/20 bg-sky-300/[0.06] p-3 text-xs text-sky-100">This is an internal CG Calendar record. Assigned staff are not meeting invitees. Saving here does not send invitations, reminders or Outlook updates.</p>}
           {event.microsoft_event_id && <p className="text-xs text-amber-200/80">Microsoft-backed event: Outlook remains the source for meeting time, attendees and cancellation. Changes here affect Dynamics only.</p>}
           {!canManage && <p className="rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2 text-xs text-brand-primary/70">Calendar events are read-only for staff. Ask a manager to make changes.</p>}
           <div>
             <label htmlFor="calendar-event-title" className="mb-1.5 block text-xs font-medium text-brand-primary">Title</label>
-            <input id="calendar-event-title" value={title} onChange={e => setTitle(e.target.value)} className={inputCls} placeholder="Event title" />
+            <input id="calendar-event-title" value={title} onChange={e => setTitle(e.target.value)} className={`calendar-title-input ${inputCls}`} placeholder="Give this event a name" />
           </div>
         </fieldset>
         <div className="mt-4">
@@ -1196,6 +1197,7 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
           {isNew && <p className="text-xs text-white/50">Save the event first, then add its people.</p>}
         </div>
         <fieldset disabled={!canManage || saving || cancelling || visibilitySaving || creationReadbackPending || peopleDirty} className="mt-4 space-y-4 disabled:opacity-75">
+          <h3 className="editor-group-title"><WorkspaceIcon name="calendar" />Schedule & details</h3>
           <div>
             <label className="mb-1.5 block text-xs font-medium text-brand-primary">Event Type</label>
             <select value={eventType} onChange={e => setEventType(e.target.value as CompanyEventType)} className={inputCls}>
@@ -1295,7 +1297,7 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
           )}
         </div>
 
-        <div className="border-t border-white/[0.08] px-5 py-4" style={{ paddingBottom: keyboardInset > 0 ? `calc(1rem + ${keyboardInset}px)` : undefined }}>
+        <div className="calendar-editor-footer border-t border-white/[0.08]" style={{ paddingBottom: keyboardInset > 0 ? `calc(1rem + ${keyboardInset}px)` : undefined }}>
           {!isNew && event.event_type === 'content_run' && (
             <Link
               to={`/admin/content?tab=runs&event=${event.id}`}
