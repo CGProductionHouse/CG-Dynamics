@@ -60,7 +60,7 @@ const fixture = {
 }
 const server = await createServer({ configFile: false, plugins: [react(), fixture],
   cacheDir: join(tmpdir(), 'cg-report-cutoff-vite-cache'),
-  optimizeDeps: { noDiscovery: true, include: ['react', 'react-dom/client', 'react/jsx-dev-runtime'] },
+  optimizeDeps: { noDiscovery: true, include: ['react', 'react-dom/client', 'react/jsx-dev-runtime', 'react-router-dom'] },
   define: { 'import.meta.env.VITE_SUPABASE_URL': JSON.stringify('http://127.0.0.1:1'),
     'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify('local-public-fixture') },
   server: { host: '127.0.0.1', port, strictPort: true, hmr: false },
@@ -87,7 +87,12 @@ try {
       await route.continue()
     })
     await page.goto(`http://127.0.0.1:${port}/__cutoff`, { waitUntil: 'networkidle' })
-    await page.getByText('Covered Pacific final-day result', { exact: true }).first().waitFor()
+    try {
+      await page.getByText('Covered Pacific final-day result', { exact: true }).first().waitFor({ timeout: 8000 })
+    } catch (error) {
+      console.log(JSON.stringify({ width, localFixtureText: await page.locator('body').innerText(), errors }))
+      throw error
+    }
     const overviewTab=page.getByRole('tab',{name:'Overview',exact:true})
     const facebookTab=page.getByRole('tab',{name:'Facebook',exact:true})
     await overviewTab.focus()
@@ -149,11 +154,12 @@ try {
     assert.deepEqual(errors, [])
     await page.screenshot({ path: join(tmpdir(), `cg-maintained-site-${width}.png`), fullPage: true })
     await page.evaluate(() => window.showWebsiteSnapshotFixture())
-    await page.getByText('Form submissions', { exact: true }).waitFor()
+    await page.getByText('Tracked form events', { exact: true }).waitFor()
     const websitePanel = page.getByRole('tabpanel', { name: 'Website Performance', exact: true })
-    assert.match(await websitePanel.innerText(), /Clicks and form events do not confirm enquiries or sales/)
+    assert.match(await websitePanel.innerText(), /Tracked contact actions/)
     assert.doesNotMatch(await websitePanel.innerText(), /Submitted enquiries|Qualified leads|AI leads|synthetic-client|aece5a86/)
     assert.equal(await websitePanel.getByText('7', { exact: true }).count(), 1, 'Form-event count is preserved')
+    assert.equal(await websitePanel.getByText('9', { exact: true }).count(), 1, 'Contact-action observations remain distinct from form events and confirmed enquiries')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} form-events overflow`)
     assert.deepEqual(errors, [])
     await websitePanel.screenshot({ path: join(tmpdir(), `cg-website-form-events-${width}.png`) })
