@@ -1,3 +1,25 @@
+## 7 December, 22:34 SAST — Workbook Agent source recovered and compared
+
+Same Agent Two/task/PR #1009. Company Chrome recovered long enough to download
+original Studio preflight ZIP (SHA
+`364e50a6f5017f3c3eb8a8e9cb737245edce19c89f7595765885ab04443bb7fb`).
+Its frontend patch cleanly applies to54ab in a disposable index; private recovered
+tree955224c0 builds and six ownership/render tests pass. Supplied release archive
+hash still matches CA's93e1b21b approval. Recovered workbook lazy JS is identical
+after normalising only asset filename hashes; its CSS is byte-identical to that
+exact archive.126/133 total JS/CSS payloads match after that normalisation, one
+remaining difference is verified public fixture URL only. All six other payloads
+match TypeScript ASTs after normalising local bindings and known public fixture
+configuration; public properties/exports preserved and six diagnostic guards pass.
+Raw byte identity/full combined or hosted acceptance is not claimed. Details in
+existing January record/private source receipt.
+This recovers workbook Agent source; it does not prove full combined or hosted
+acceptance. No repo runtime/other-lane edits, production SQL, backend replay,
+Vercel, staff sends, credentials/settings or Microsoft changes. Next isolated
+increment: combine Calendar with recovered serving workbook source in isolation,
+preserving #990 and all release gates.
+Do not apply the historical SQL/MCP106 bundled in the recovered source package.
+
 ## 7 December, 22:18 SAST — Calendar backend released; frontend integration held
 
 Same Agent Two (`dynamics-codex-ca-msi`), task

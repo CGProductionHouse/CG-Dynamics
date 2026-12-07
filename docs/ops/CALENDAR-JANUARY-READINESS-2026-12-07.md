@@ -1,5 +1,55 @@
 # January CG Calendar readiness — 7 December 2026
 
+## Workbook source recovery — 7 December, 22:34 SAST
+
+Same task/PR/agent. Supported company Chrome access returned for one bounded
+source-recovery increment. Downloaded the previously listed
+`CG-Dynamics-Studio-workbook-release-preflight.zip`, SHA-256
+`364e50a6f5017f3c3eb8a8e9cb737245edce19c89f7595765885ab04443bb7fb`.
+Its three entries are frontend/migrations patch, historical MCP106 patch and
+release preflight. No supplied commands, SQL or MCP patch were executed live.
+The separate Studio reporting patch remains undownloaded after transport failed;
+the preflight ZIP already contains the reviewed UI source needed for this check.
+
+The frontend patch applies cleanly to exact `54ab1ab4` in a disposable Git index,
+producing private tree `955224c0d376b528659c854a56a72bb744916162`. Materialised
+that tree outside the repo with existing dependencies, no package installation.
+Private TypeScript/Vite build passes. Six workbook ownership/render tests pass,
+zero skips; first invocation omitted synthetic environment and was corrected,
+not treated as product failure. No working-tree/code/other-lane changes.
+
+The supplied original prebuilt archive retains owner-approved SHA
+`93e1b21b129b28f5f33bd70d5e8610fe9e4a928a66ee046544cc927244ba3f7a`.
+Unpacked workbook JS/CSS independently match those exact archive entries.
+Recovered workbook `MyWorkPage` JS is119,963bytes, same as the supplied release,
+and identical after normalising **only eight-character asset filename hashes**;
+normalised SHA `2f972e66b83ee9e911f60941d34783d5e5cb61c8dbb944587f1b539b0cca6b0f`.
+Workbook CSS is byte-identical, SHA
+`fd06e1dbc79f9638ac626713e80844d4caf99c46f74f6af5d1d152ba197de42e`.
+This materially recovers the Agent-controls source without reconstructing JS.
+
+126/133 JS/CSS modules match after asset hash normalisation. One other difference
+is verified public fixture URL only. The remaining six (`api`,
+`ClientPortalLibrary`, `contentWorkflow`, `index`, `MetaIntegrationPage`,
+`publicContentGuidelines`) were then parsed with TypeScript and compared after
+canonicalising local bindings, known public Supabase fixture configuration and
+asset hashes: **all six canonical ASTs match**, public property/export names
+preserved. Six diagnostic checks prove local renames compare equal while changed
+properties, exported names, operators and values compare unequal. No extra/missing
+modules. This explains the build differences; it is not raw byte identity, full
+combined runtime acceptance or hosted verification. A preliminary scanner-based
+comparison could not account for minifier binding changes; its inconclusive
+receipt is retained alongside the successful AST diagnostic.
+
+Configuration values were not printed/copied into the handover. Private scripts,
+hashes, build/tests and both comparison receipts are in
+`calendar-readiness-20261207/workbook-source-review`.
+
+Next safe increment: prepare and verify an isolated combined Calendar/recovered
+current-workbook candidate, preserving #990 and serving overlays. Do not apply
+included old workbook migrations/MCP106 or deploy either synthetic build. Exact
+staged frontend/role/device and #679 gates below remain.
+
 ## Current acceptance and approved backend release — 7 December, 22:18 SAST
 
 Same PR #1009, task `626d7233-9c23-498a-9597-15cd29a932b7` and **Nolan Agent 2
