@@ -498,3 +498,72 @@ Active/next review17:30 SAST, and same canonical task connector note both read b
 with exact runtime. Only these owner-authorised own workbook writes occurred live.
 Source task remains in_progress and original claim/session retained. The saved
 future check-in does not prove unattended wake execution.
+
+## Neutral palette correction and wider staff screen acceptance
+
+CA liked the Calendar screenshot and rejected the separate solid green task
+surfaces. Runtime `015bf2aa9eba774be6a780b9a1e670f120c21522` replaces those fills
+with neutral charcoal tokens, keeping teal for restrained accents. Shared staff
+headings, controls, cards and tables now carry the accepted direction across Hub,
+Work, Content, Clients, Client Schedule, Reports, Performance, Marketing, Users,
+System and Integrations. Existing navigation/flow/callbacks and role/source/data
+contracts remain. UsersHub and provider edits are presentation only; no auth,
+invite, account, provider or permission implementation changed. Imported icons
+replace letter placeholders using the same24 existing licensed assets; no new
+dependency. Error borders, priority/status cues and client exclusions are retained.
+
+Actual main-shell previews now show Team Board and assignment controls together,
+using clearly marked example work rather than exposing regression-case labels as
+a different-looking client app. The neutral-card criterion is asserted in the
+browser. `neutral-review/app-review.html` contains15 desktop/phone screen pairs,
+a tested screen picker and phone toggle. All images decode and its phone view has
+no horizontal overflow. Samples are not evidence of real client/staff/provider
+state. The client overview PNGs remain byte-identical1440/390 against the previous
+accepted source, and nested-preview computed styles remain equal.
+
+Existing workspace browser adapters now render actual shared cards/buttons/page
+primitives via `scripts/lib/staff-workspace-visual.mjs`, retaining bounded fake
+reads and blocking non-local requests/writes. Actual Directory actions use the
+current native ActionSheet, replacing a stale fixture selector for an old summary.
+Reports execute the real pagination helper over a fake read-only query. The full
+Client Schedule fixture reuses actual pure status/date rules and checks Grid,
+Board, Calendar, Charts and Year views. Initial stale fixture data contracts
+(async past-date helper, malformed month concatenation and expecting an event
+title in the default calendar) were corrected without changing production logic.
+The full Users shell exposed a local no-discovery dev prebundle issue for Router's
+CommonJS cookie dependency; adding the already-installed Router to that fixture's
+prebundle list resolved it. No package installation or auth source fix was needed.
+
+Final221 focused checks pass, zero failures/skips. The first run skipped two
+existing Calendar SQL cases because the local PGlite selector was unset; reran
+the same selection with the existing private engine and both SQL cases executed.
+Actual Calendar/Planner1440/375px save/role/retry/draft tests pass. Main shell,
+Calendar/People/My Day/task/Team Board/Content1440/390px pass. Remaining main
+workspace fixtures pass1440/375px; provider truth tests pass all28 scenario/width
+combinations at375/390/430/1440. No real notifications or provider calls. This
+remains Chromium viewport acceptance, not hosted staff, Safari or hardware proof.
+
+Build, actual emitted app graph and diff checks pass. Entry
+`index-CvynSZwy.js` (546,592bytes) links12 actual staff route chunks;
+`index-Co2d-s34.css` contains the neutral tokens and client exclusion. Scoped lint
+has zero errors and six existing warnings: five TaskDetailDrawer warnings and the
+unchanged ReportsManagement effect dependency. Neither existing effect was
+rewritten to silence it. Existing size/Browserslist warnings remain. Local dist
+uses loopback QA values and MUST NOT be uploaded as a release packet.
+
+Evidence under the same private `calendar-readiness-20261207` directory:
+`neutral-focused-final`, `neutral-lint-final`, `neutral-build-final`,
+`neutral-bundle-final`, `neutral-gallery-final`, `neutral-acceptance-*`,
+`neutral-finish-*`, `neutral-final-*` logs and `neutral-review` PNGs/gallery.
+Earlier failed fixture logs are retained for diagnosis, not presented as passes.
+Source main was freshly fetched and remains `b524a9f9`; existing owner PRs retained.
+
+Same native report `a767f737-eb2e-4398-a0eb-165fa1791b31`, Active, recorded19:11
+SAST/next20:00 SAST, and same-task note preserve the original claim/session and
+next action. No duplicate work record. Both Calendar migration hashes and their
+unapplied status remain unchanged. Only authorised own workbook progress/task
+writes occurred live. No deployment/Vercel, account/config/provider/Microsoft,
+client content/publication or real notification change. Exact current live/hosted
+overlay integration, both SQL releases and real staff/event/device test approval
+remain mandatory. Continue timed Day/Work week, crew and conflict acceptance in
+this same lane; do not declare January cutover or every specialist route accepted.

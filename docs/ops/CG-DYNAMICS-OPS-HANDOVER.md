@@ -1,3 +1,35 @@
+## 7 December — Neutral staff palette and wider app consistency
+
+CA accepted the Calendar direction but rejected the solid green Planner/task
+surfaces. Same #712/task/PR #1009, **Nolan Agent 2 Codex — CA MSI**, runtime
+`015bf2aa9eba774be6a780b9a1e670f120c21522`. Replaced those fills with neutral
+charcoal; teal remains an accent. Extended the existing shared headings, controls,
+tables and cards across Hub, Work, Content, Clients, Client Schedule, Reports,
+Performance, Marketing, Users, System and Integrations. User/admin changes are
+presentation only: no account/invitation/auth/role or operational logic change.
+Existing routes, models, staff habits, source/approval/privacy rules retained.
+
+Private `neutral-review/app-review.html` has15 actual desktop/phone screen pairs,
+screen selection, clear sample-data notices and Team Board inside the normal app
+shell. Final221 focused checks pass with zero failures/skips, including actual
+existing Calendar ACL/replay SQL. Actual Calendar/Planner save/role/retry/draft,
+full Client Schedule views and28 synthetic provider-state cases pass. Existing
+workspace fixtures now render real shared UI. Client overview PNGs remain byte
+identical1440/390; nested-preview style isolation passes. Build/app graph/diff
+pass; lint0errors/6existing task/report warnings. Chromium viewport acceptance
+does not establish physical Safari, hosted staff or real provider/push acceptance.
+
+Native report `a767f737-eb2e-4398-a0eb-165fa1791b31`, Active, recorded19:11 SAST,
+next20:00 SAST, plus same-task note saved; final readback is recorded in the PR.
+Same original claim/session; no duplicate task/agent or verified remote wake.
+Only owner-authorised own workbook writes occurred live. No feature release,
+business-data/Calendar SQL, Vercel, Microsoft, permissions/settings or real sends.
+Both Calendar migrations/hashes unchanged and unapplied. Never deploy local QA
+dist (synthetic loopback values) or older main wholesale. Preserve current live
+overlays and #1005/#1006/#990/#991. Exact current-overlay release, reviewed SQL
+and genuine staff/device gates remain. Continue timed Calendar views/crew/conflict
+acceptance in this same task. No guessed Google Control Centre write.
+
 ## 7 December — Client-portal-led staff appearance, same Calendar lane
 
 CA explicitly requested the approved client portal as the staff visual benchmark.
