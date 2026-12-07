@@ -1,3 +1,145 @@
+## 7 December — Agent 1 client-login workbook continuity
+
+CA confirmed **Nolan Agent 1 Codex — CA MSI**. Native Codex metadata verifies
+the exact existing chat `01a0b069-4118-7660-970b-0725a6c4897f` on CA MSI.
+Ongoing canonical rollout task `3203dbea-dd8f-4270-aece-9ee1917acd07` was created,
+started and independently read back **in_progress**. Its genuine 13:30 SAST
+check-in and master-workbook pointer on `7f413d31-17cd-4761-b2e9-a031c1343444`
+were both saved/read back. [Open the rollout record](https://www.cgdynamics.co.za/admin/work?tab=board&id=3203dbea-dd8f-4270-aece-9ee1917acd07).
+
+This same record must be updated after every material increment and before
+handoff: exact client, dated readiness evidence, message supplied to CA versus
+actual client delivery/login confirmation, holds, next action and check-in.
+Latest handout checkpoint is SecuriForce on 3 December, preceded by RC-Polypipe
+and PSG. These are dated historical checks; no new 7 December provider freshness
+or client-delivery claim. Red Oak, Rusoord and Piek holds remain explicit.
+Earlier receipts need delivery reconciliation before any fleet-wide sent count.
+No passwords/tokens belong in this record or dispatch prompts.
+
+Nolan Cloud may resume the exact existing chat/task for safe readiness work;
+no autonomous client access sends, replacement worker or new scheduler. The
+live roster lacks this exact Agent 1 label; do not steal Agent 2's or video's
+MSI identity. Task check-in is not a structured agent receipt, and automatic
+remote wake is untested. Other agent worktrees/assignments remain untouched.
+Only normal task progress changed live. No client/provider/package/media data,
+SQL/migration, source/runtime release, Vercel or security change.
+
+## 3 December — SecuriForce handout and intervening holds
+
+CA continued after RC. Exact active SecuriForce917d6f7c: existing published
+Decemberv4 is positive and aligned to actual prepared four-video themes;
+left byte-stable, no competing writer. Fixed initials by setting logo URL to
+the already deployed original white `client-logos/securiforce.png` through
+the supported client editor, package reconfirmation false. Existing4video/
+4photo/4poster/null scope and not-shot Pipeline statuses retained. Real issued
+login/profile/reports/52Novemberposts/strategy200, foreign403/0clientrows,
+local test logout204. Correct logo/plan/report and390px/no-overflow verified.
+FB/IG fresh PASS02:12UTC; Ads unmapped/TikTok unconnected, no site analytics claim.
+Red Oak remains Meta-access blocked, fresh TikTok but empty Decemberv1/source
+admission gap; actual three ready December films preserved. Rusoord lacks exact
+client evidence/confirmed monthly scope/strategy/report. Neither called ready.
+No Vercel/runtime/schema/provider/package/access/other-agent file change.
+[SecuriForce acceptance and exact holds](SECURIFORCE-CLIENT-READINESS-2026-12-03.md).
+
+## 3 December — RC-Polypipe next handout verified, no Vercel
+
+CA requested next client after PSG. Exact active RC-Polypipe4f6106de: same
+December row publishedv4 at06:08:48UTC. Positive spaced plan now leads with the
+existing year-end film and prepared poster themes; confirmed1video/3photo/
+4poster scope, original seed fields/source IDs/nulls preserved. Existing media,
+eight-script undated guideline, planning run/cancelled records compare unchanged.
+Real issued login/profile/reports/16Novemberposts/Decemberstrategy200, foreign
+report403/foreignclient0rows, local test logout204. Static white RC logo and
+desktop/390px client preview passed, no horizontal overflow. Fresh FB/IG PASS
+02:06UTC. Google Ads mapped but November no_campaign_rows; actual portal says
+unavailable rather than zero. TikTok unconnected, website analytics not claimed.
+No Vercel/runtime/schema/provider/package/access/other-agent worktree change.
+[RC acceptance and exact remaining gap](RC-POLYPIPE-CLIENT-READINESS-2026-12-03.md).
+
+## 2 December — handouts resumed with exact-client quality checks
+
+Next verified handout after Peyper is **PSG Bloemfontein / PSG Donald Murray**
+`29a28efd-c998-45e2-a57c-4a751e779e66`. Same December row amended, separately
+approved and explicitly published **v4**,16:24:07UTC. Positive spaced
+START/BUILD/CLOSE uses exact local insurance services and prepared Canva work;
+1video/3posters, original source IDs/nulls/seed context and media status preserved.
+Issued login/profile/reports/4November FBposts/December public strategy200,
+foreign403, local-session logout204. Official modern logo URL applied through
+client editor and read back; desktop/390px report/plan verified. Facebook fresh
+PASS; no IG mapping verified, Ads unmapped/TikTok unconnected, website analytics
+not claimed. Owner-approved white OneDrive file recovered privately, not uploaded
+or publicly shared. Piek held on exact Meta access/permission failure at16:16UTC,
+last success1December; existing strategy/videos untouched, provider owner needed.
+No Vercel/runtime/schema/provider/package/access or other-agent worktree change.
+[PSG acceptance and Piek hold](PSG-CLIENT-READINESS-2026-12-02.md).
+
+Next verified handout after Loraclox is **Peyper Bonds**
+`a8dc70e6-fb42-4fbd-8a38-ce5f53fdee4b`. Same December row amended through
+normal staff editor, reviewed and explicitly published **v5** at16:03:01UTC.
+Positive spaced START/BUILD/CLOSE now leads with the existing December film
+already sent to the client, not another invented shoot. Exact1video/3photos/
+3posters, prior notes/seed fields/source IDs and media statuses preserved.
+Issued login/profile/report/14posts/strategy200, foreign report403, local-session
+logout204. Correct logo and published client preview checked desktop/390px.
+Facebook fresh/PASS; Instagram fresh/PARTIAL; no Ads mapping/TikTok connection
+or website-analytics connection claimed. Mimosa/NCNA/Neshora remain exact
+scope/evidence holds, not fabricated ready clients. No Vercel/runtime release.
+[Peyper acceptance](PEYPER-BONDS-CLIENT-READINESS-2026-12-02.md).
+
+Next verified handout after Germoparts is exact active **Loraclox**
+`21300630-6755-4591-9a49-e22abbaf7e3d`: issued login200/own active client,
+November report200/12 posts, December published v5 client projection200/exact
+match, foreign Germoparts report403, local test-session sign-out204. Existing
+published strategy remains unchanged. Logo and report/plan layouts verified on
+desktop and 390 CSS px; prepared Canva CCTV/access/site-use context reviewed.
+Facebook PASS14:08:13UTC; Instagram fresh/PARTIAL14:08:17UTC. Ads not mapped,
+TikTok not connected; neither is a package exclusion or zero-performance claim.
+Ten intervening alphabetical entries retain exact evidence/scope holds instead
+of invented handout readiness. No Vercel or business-data/runtime change.
+[Loraclox acceptance and exact holds](LORACLOX-CLIENT-READINESS-2026-12-02.md).
+
+After Ehrlich, CA assigned its website follow-up to the website agent. Next core
+portal handout is HMHI / Hill, McHardy & Herbst: real issued login200, exact
+active client profile, published November report and December v5 plan200, own
+posts200, foreign report403. Positive START/BUILD/CLOSE and three posters match
+the confirmed package. Facebook freshness passed; Brand Hub logo listing and
+actual PNG access passed. Header still uses initials; website analytics and
+unmapped extra channels are not claimed connected. No access reset/data change.
+Exact receipt: [#668](https://github.com/CGProductionHouse/CG-Dynamics/issues/668#issuecomment-7341390588).
+
+Germoparts's December copy hold is now resolved under CA's explicit continuation:
+the same canonical row is published v5 at 14:21:49 UTC on 2 December. Actual
+WhatsApp December video/design evidence and current Canva artwork replaced the
+old September/internal-style plan. Preserve its two existing videos, twelve
+poster capacity, staff notes/history and content approval/release statuses.
+Real client login/report/strategy/Google Ads reads passed, foreign report was
+denied, and production client preview passed desktop/390px checks. Facebook is
+fresh/PASS; Instagram is fresh/PARTIAL; TikTok is not connected and website
+analytics are not claimed connected. No Vercel, migration, provider or package
+change. Earlier alphabetical reporting/access holds stay visible.
+[Exact acceptance](GERMOPARTS-CLIENT-READINESS-2026-12-02.md).
+
+## 2 December — Supabase service recovered; same-price Micro applied
+
+CA explicitly authorised fixing the production Supabase outage. Exact project
+`ehtjfntukiwbgptqgbzy`: one normal restart restored database/connector responses;
+then the owner-verified Infrastructure quote exposed legacy Nano on Pro at the
+same USD 0.01344/hour as Micro. Applied ONLY Nano to Micro after final quote
+showed USD 9.68/month before/after, +USD 0.00/month. Actual Micro/1 GB readback
+and final database start 09:15:58 UTC confirmed. Do not repeat the restart/resize.
+
+Real Ehrlich client login, own profile, published November report and December
+v3 strategy passed together in 1,142 ms; foreign-client reports returned empty.
+Temporary test session alone signed out (204). Normal company-admin connector
+context/bootstrap passed. 09:16:30–09:22:15 UTC edge logs: 488 requests, all 2xx.
+Rolling health warning still included restart-window errors; do not erase it
+or claim every feature/future workload is proven. Continue normal monitoring.
+
+No migration, business-data/password/provider/secret/scheduler change, disk or
+spend-cap edit, Vercel operation or parallel-agent working-tree edit. PR #1007
+remains separate. No credentials in GitHub/docs. Exact evidence and remaining
+capacity limits: [Supabase recovery receipt](SUPABASE-RECOVERY-2026-12-02.md).
+
 ## 16 November — authorised brand panel merge reconciliation (#984)
 
 Owner requested #984 into main before #999 into the existing PR910 branch.
