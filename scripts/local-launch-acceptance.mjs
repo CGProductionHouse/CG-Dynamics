@@ -87,10 +87,13 @@ function run() {
   if (git(['status', '--porcelain'])) throw new Error('Commit the exact local candidate before acceptance')
   const env = fixtureEnvironment(process.env)
   if (!env.CG_PLAYWRIGHT_MODULE) throw new Error('Approved existing local Playwright module is required')
+  const openssl = spawnSync('openssl', ['version'], { env, encoding: 'utf8', timeout: 10000 })
+  if (openssl.error || openssl.status !== 0) throw new Error('Existing OpenSSL must be available on this run\'s PATH for certificate fixtures; no installation or trust-store change is needed')
   const receipt = {
     schema: 'cg-local-launch-acceptance/v1', started_at: new Date().toISOString(),
     source_sha: git(['rev-parse', 'HEAD']), source_tree: git(['rev-parse', 'HEAD^{tree}']),
     lock_sha256: digest(readFileSync('package-lock.json')), steps: [],
+    local_tools: { openssl: openssl.stdout.trim(), browser_channel: env.CG_PLAYWRIGHT_CHANNEL ?? 'bundled Chromium' },
     excluded: [{ test: 'sesSetupScript.test.mjs', reason: 'Existing unsupported Windows Bash fixture; NOT passed' }],
     evidence_kind: 'synthetic_local_actual_components_and_disposable_sql',
     production_acceptance: 'NOT_RUN', semantic_strategy_acceptance: 'NOT_ESTABLISHED',
