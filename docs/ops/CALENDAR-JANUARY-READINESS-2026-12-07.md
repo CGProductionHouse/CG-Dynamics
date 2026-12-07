@@ -408,3 +408,93 @@ acceptance, timed Day/Work week views and per-person conflict presentation in
 this same lane. Actual physical-phone delivery/cutover acceptance and production
 rollout require the separate exact release/test gates above. Teams coexistence
 and its Microsoft sync hold remain unchanged.
+
+## Approved client-portal appearance applied to staff — 7 December
+
+CA explicitly made the existing client portal the visual benchmark for the
+whole staff workspace, with Calendar and assignments first. Inspected
+`ClientPortalShell` and `ClientPortalHome` directly, then attached the same
+near-black background, restrained teal/warm light, rounded surfaces, white pill
+actions and readable typography to the existing staff shell/shared components.
+This is a presentation layer on the existing UI, not a second navigation, task,
+calendar or component authority. Existing directly inspected Teams interactions
+remain: Month/Agenda, date navigation, event drawer and canonical multi-person
+selection. The operational month now starts on Monday; event dates do not move.
+
+The deeper visual pass covers Calendar, its People chooser, My Day/assigned work,
+the daily-task drawer and the canonical Planner Team Board/assignment drawer.
+Navigation uses 24 unchanged imported Lucide SVG assets, pinned0.468.0, with
+upstream licence/provenance. No package/lockfile or runtime dependency change.
+Existing boards/history/views are grouped in a wrapping toolbar; canonical
+identity, keyboard selection, inactive/read-only handling, status/priority cues,
+save/retry/readback and dirty-close behavior remain. Daily-task fields now have
+associated labels, human-readable choices and expandable task history. Private
+staff audit information is retained. Phone fields are16px to avoid focus zoom.
+
+Shared styling is explicitly staff-scoped. Client-portal descendants are excluded
+even inside staff preview. Actual unchanged client overview screenshots are
+byte-identical before/after at1440/390px once the existing logo fallback finishes;
+computed styles also stay equal when a staff wrapper is added. Early screenshots
+captured that asynchronous fallback before completion; the fixture now waits for
+it. No client content, approval/publication boundary, data/permission, Microsoft
+integration, notification transport or schedule truth changed in this pass.
+
+Final focused run:364 tests,363 pass, zero failures, one unchanged optional Client
+Schedule post-assets Docker fixture skipped. Calendar assignment/notification
+and guarded Planner SQL fixtures actually executed locally. The first run's
+single failure was the old sidebar-width source assertion; updated it for the
+new64-unit width. Browser checks caught a duplicate details heading, saved-name
+text fragmented by initials and search-icon padding precedence; these were
+corrected and the complete affected flows rerun.
+
+Actual React browser checks pass Calendar/Planner1440/375px and redesigned
+shell/People/My Day/task editor1440/390px, with synthetic local data and no live
+mutations. They cover save/role/revision/retry/history guards, selection, mobile
+menu search, collapsed navigation, labelled task assignment and client-style
+isolation. The Planner fixture now renders the actual ClientPicker rather than
+leaving an empty mock in the screenshot. All external requests are blocked;
+read-only dummy Supabase responses remain loopback-only. This is Chromium
+viewport acceptance, not physical Safari, hosted staff or provider acceptance.
+
+Private evidence: `calendar-readiness-20261207/design/review.html`, before/after
+PNGs and `design-focused-final`, `design-calendar-final`,
+`design-browser-baseline`, `design-browser-final`, `design-planner-final` logs.
+Screenshots contain synthetic work/people and are not production data evidence.
+Build/lint and exact verified revision are recorded in the final PR receipt.
+The two original Calendar migration hashes above remain unchanged and unapplied.
+
+Nolan identity/task/claim remain unchanged. The existing native report stream
+records this increment; no duplicate project/task/agent was created. Exact Google
+Control Centre reference remains unidentified; no guessed tracker was written.
+Shared components now propagate the staff appearance across their consumers,
+but bespoke legacy routes are not all individually visually accepted by these
+six screens. Continue their bounded review and timed Calendar views in this same
+lane. Production release must still integrate with the exact current app and
+hosted overlays, preserving #1005/#1006/#990/#991 and the Microsoft hold. No
+deployment/Vercel, real notification, Calendar SQL or feature release occurred.
+
+Verified visual runtime: `a2c20f695cccbac317cb83842ea38e13ad1c1089`.
+Production-mode local build passes with Vite7.3.6; emitted entry
+`index-CbmQ0dH6.js` (546,592bytes) references actual
+`CompanyCalendarPage-DnsZYfxG.js` (51,184bytes) and
+`MyWorkPage-DXFFKwzb.js` (74,593bytes). Canonical Planner is embedded in the latter,
+not a standalone chunk. The first inspection incorrectly expected a separate
+Planner chunk; corrected the graph check and verified its actual Team Board and
+assignment labels in MyWorkPage. `index-CxoUBdFJ.css` contains the staff design and
+client exclusion. All24 passive imported SVGs checked for executable/external
+references. This local build uses synthetic loopback test values, not deployment
+environment values; **never upload/deploy this dist**. Prepare any approved release
+on the actual current app/hosted overlay and correct release environment.
+
+Scoped lint: zero errors, five unchanged TaskDetailDrawer warnings (three unused
+disable comments and two existing effect dependencies). No unrelated task-effect
+behavior was changed to silence them. Existing Browserslist age/chunk-size build
+warnings remain; no package refresh or raised limit. Diff checks pass.
+Additional evidence: `design-build-final`, `design-bundle-final`,
+`design-lint-final` logs. No full-suite or live acceptance is claimed.
+
+Fresh native report `3aa9f078-2984-4d11-8034-8b37c40fc4c7` recorded16:58 SAST,
+Active/next review17:30 SAST, and same canonical task connector note both read back
+with exact runtime. Only these owner-authorised own workbook writes occurred live.
+Source task remains in_progress and original claim/session retained. The saved
+future check-in does not prove unattended wake execution.

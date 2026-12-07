@@ -1,3 +1,38 @@
+## 7 December — Client-portal-led staff appearance, same Calendar lane
+
+CA explicitly requested the approved client portal as the staff visual benchmark.
+**Nolan Agent 2 Codex — CA MSI**, same #712/task/PR #1009, verified runtime
+`a2c20f695cccbac317cb83842ea38e13ad1c1089`. Shared staff shell, icons, cards,
+pill actions and headings now follow the portal; deeper actual-screen work covers
+Calendar/People, My Day, daily-task forms and canonical Planner Team Board/people
+picker. Monday-first operational month. Existing routes, IDs, task/event models,
+role/save/retry/status/privacy rules and Microsoft/Client Schedule separation stay.
+24 unchanged pinned Lucide SVGs/licences; no new package dependency. Client
+descendants are excluded even in staff preview;1440/390 overview PNGs are byte
+identical before/after after the existing logo fallback settles.
+
+Final364 scoped tests:363pass/0fail/1unchanged optional Client Schedule Docker
+skip. Actual Calendar/Planner SQL ran. Chromium Calendar/Planner1440/375 and
+shell/People/My Day/task1440/390 checks pass, including native save/role/retry,
+navigation, phone fields and client-style isolation. Build/app-bearing graph and
+diff pass; scoped lint0errors/5existing TaskDetailDrawer warnings. Local build uses
+synthetic loopback QA values: **never deploy this dist or older main wholesale**.
+Private before/after review lives in `calendar-readiness-20261207/design/review.html`;
+same readiness receipt carries filenames, limitations, bundle and migration hashes.
+This does not claim every bespoke route, Safari/device or hosted staff acceptance.
+
+Native Agent report `3aa9f078-2984-4d11-8034-8b37c40fc4c7`, recorded16:58 SAST,
+Active/next review17:30 SAST, and same task note independently read back. Original
+claim/identity retained; no duplicate agent/task. Actual remote wake unverified.
+Only the expressly requested own workbook progress/task writes were made live.
+No Calendar release/SQL, real notification, Vercel or Microsoft/settings/permission
+change. Both Calendar migrations remain unapplied with unchanged hashes. Preserve
+#1005/#1006/#990/#991 and current live Website/workbook overlays. Exact current-app
+integration, SQL/backend/frontend release and real staff/event/device test gates
+remain. Next safe work: bounded bespoke staff-screen review, then timed Day/Work
+week/conflicts in this same lane. Google Control Centre destination still unknown;
+no guessed tracker write. Do not mark the full interface or January cutover done.
+
 ## 7 December — Calendar notification and visible-page freshness increment
 
 **Nolan Agent 2 Codex — CA MSI**, same task/#712/PR #1009, verified runtime
