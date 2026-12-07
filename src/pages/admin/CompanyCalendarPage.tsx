@@ -32,6 +32,7 @@ import { reconcileCalendarLogicalItems } from '../../lib/calendarIdentity'
 import { isOperationallyCompletedStatus } from '../../lib/taskLifecycle'
 import { shiftPlannerMonth } from '../../lib/plannerViews'
 import { changedCompanyEventFields } from '../../lib/companyCalendarDraft'
+import { CalendarPeoplePanel } from '../../components/CalendarPeoplePanel'
 
 type EventFilter = 'all' | 'cancelled' | CompanyEventType
 type CalendarViewMode = 'calendar' | 'agenda'
@@ -343,7 +344,7 @@ export default function CompanyCalendarPage() {
 
   const handleCreateEvent = useCallback((date?: string) => {
     const defaultDate = date ?? (selectedMonth === businessMonthKey() ? businessDateKey() : `${selectedMonth}-01`)
-    const start = `${defaultDate}T09:00`
+    const start = `${defaultDate}T09:00:00+02:00`
     setDrawerEvent({ id: '', title: '', event_type: 'internal', client_id: null, client_name: null, start_at: start, end_at: null, all_day: false, location: null, notes: null, assigned_to_name: null, status: 'planned', linked_deliverable_id: null, linked_task_id: null, client_visible: false, client_visibility_updated_at: null, client_visibility_updated_by_profile_id: null, created_at: '', updated_at: '' })
   }, [selectedMonth])
 
@@ -896,7 +897,10 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
   const [allDay, setAllDay] = useState(event.all_day)
   const [location, setLocation] = useState(event.location ?? '')
   const [notes, setNotes] = useState(event.notes ?? '')
-  const [assignedName, setAssignedName] = useState(event.assigned_to_name ?? '')
+  const [assignedName] = useState(event.assigned_to_name ?? '')
+  const [peopleDirty, setPeopleDirty] = useState(false)
+  const [peoplePending, setPeoplePending] = useState(false)
+  const [peopleSaving, setPeopleSaving] = useState(false)
   const [status, setStatus] = useState<CompanyEventStatus>(event.status)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -906,6 +910,10 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
   const [visibilitySaving, setVisibilitySaving] = useState(false)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const mutationPending = useRef(false)
+  const handlePeopleSavingChange = useCallback((pending: boolean) => {
+    mutationPending.current = pending
+    setPeopleSaving(pending)
+  }, [])
   const creationAttempt = useRef<{ id: string; clientId: string | null } | null>(null)
   const [creationReadbackPending, setCreationReadbackPending] = useState(false)
 
@@ -913,7 +921,7 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
     || clientId !== (event.client_id ?? '') || clientName !== (event.client_name ?? '')
     || startAt !== isoToLocalDateTimeInput(event.start_at) || endAt !== isoToLocalDateTimeInput(event.end_at)
     || allDay !== event.all_day || location !== (event.location ?? '') || notes !== (event.notes ?? '')
-    || assignedName !== (event.assigned_to_name ?? '') || status !== event.status
+    || assignedName !== (event.assigned_to_name ?? '') || status !== event.status || peopleDirty
 
   function requestClose() {
     if (mutationPending.current) return
@@ -1128,7 +1136,7 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
           <button
             type="button"
             onClick={requestClose}
-            disabled={saving || cancelling || visibilitySaving}
+            disabled={saving || cancelling || visibilitySaving || peopleSaving}
             aria-label="Close event details"
             className="rounded-lg p-1.5 text-brand-primary hover:text-white transition-colors"
           >
@@ -1136,7 +1144,8 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
           </button>
         </div>
 
-        <fieldset disabled={!canManage || saving || cancelling || visibilitySaving || creationReadbackPending} className="flex-1 space-y-4 overflow-y-auto px-5 py-5 disabled:opacity-75">
+        <div className="flex-1 overflow-y-auto px-5 py-5">
+        <fieldset disabled={!canManage || saving || cancelling || visibilitySaving || creationReadbackPending || peopleDirty} className="space-y-4 disabled:opacity-75">
           {eventType === 'meeting' && <p className="rounded-lg border border-sky-300/20 bg-sky-300/[0.06] p-3 text-xs text-sky-100">This is an internal CG Calendar record. Assigned staff are not meeting invitees. Saving here does not send invitations, reminders or Outlook updates.</p>}
           {event.microsoft_event_id && <p className="text-xs text-amber-200/80">Microsoft-backed event: Outlook remains the source for meeting time, attendees and cancellation. Changes here affect Dynamics only.</p>}
           {!canManage && <p className="rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2 text-xs text-brand-primary/70">Calendar events are read-only for staff. Ask a manager to make changes.</p>}
@@ -1195,11 +1204,6 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-brand-primary">Assigned to</label>
-            <input value={assignedName} onChange={e => setAssignedName(e.target.value)} className={inputCls} placeholder="Staff name" />
-          </div>
-
-          <div>
             <label className="mb-1.5 block text-xs font-medium text-brand-primary">Status</label>
             <select value={status} onChange={e => setStatus(e.target.value as CompanyEventStatus)} className={inputCls}>
               {(['planned', 'confirmed', 'completed', 'cancelled'] as const).map(s => (
@@ -1218,6 +1222,9 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
             />
           </div>
         </fieldset>
+        {!isNew && <CalendarPeoplePanel key={event.id} eventId={event.id} canManage={canManage && !saving && !cancelling && !visibilitySaving && (!hasUnsavedChanges || peopleDirty)} onDirtyChange={setPeopleDirty} onPendingChange={setPeoplePending} onSavingChange={handlePeopleSavingChange} onSaved={onSaved} />}
+        {isNew && <p className="mt-4 text-xs text-white/50">Save the event first, then add its people.</p>}
+        </div>
 
         <div className="border-t border-white/[0.08] px-5 py-4">
           <div className="flex items-center justify-between gap-4">
@@ -1262,7 +1269,7 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
             {canManage && creationReadbackPending ? <ActionButton variant="primary" onClick={retryCreationReadback} disabled={saving} loading={saving}>Retry readback</ActionButton> : canManage && <ActionButton
               variant="primary"
               onClick={handleSave}
-              disabled={saving || cancelling || visibilitySaving || !title.trim()}
+              disabled={saving || cancelling || visibilitySaving || peopleDirty || !title.trim()}
               loading={saving}
             >
               {isNew ? 'Create Event' : 'Save'}
@@ -1270,7 +1277,7 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
             <button
               type="button"
               onClick={requestClose}
-              disabled={saving || cancelling || visibilitySaving}
+              disabled={saving || cancelling || visibilitySaving || peopleSaving}
               className="rounded-lg border border-white/10 px-4 py-2 text-sm text-brand-primary hover:text-white transition-colors"
             >
               Close
@@ -1279,7 +1286,7 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
               <button
                 type="button"
                 onClick={() => setConfirmCancellation(true)}
-                disabled={saving || cancelling || visibilitySaving}
+                disabled={saving || cancelling || visibilitySaving || peopleDirty}
                 className="ml-auto min-h-11 px-2 text-xs text-red-400/70 hover:text-red-400 disabled:opacity-60 transition-colors"
               >
                 Cancel this event
@@ -1291,7 +1298,7 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
                 <button
                   type="button"
                   onClick={handleCancelEvent}
-                  disabled={cancelling || saving || visibilitySaving}
+                  disabled={cancelling || saving || visibilitySaving || peopleDirty}
                   className="min-h-11 rounded-lg border border-red-400/20 px-3 text-xs text-red-400 hover:text-red-300 disabled:opacity-60"
                 >
                   {cancelling ? 'Cancelling...' : 'Confirm cancellation'}
@@ -1317,11 +1324,11 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
         else if (!keyEvent.shiftKey && document.activeElement === last) { keyEvent.preventDefault(); first?.focus() }
       }}>
         <div className="w-full max-w-sm rounded-xl border border-white/10 bg-[#181818] p-5 shadow-2xl">
-          <h3 id="calendar-discard-title" className="font-bold text-white">{creationReadbackPending ? 'Leave unverified calendar save?' : 'Discard unsaved calendar changes?'}</h3>
-          <p className="mt-2 text-sm text-white/55">{creationReadbackPending ? 'The event may already exist. Closing does not cancel it. Check the calendar before creating another event.' : 'Your changes to this calendar record have not been saved.'}</p>
+          <h3 id="calendar-discard-title" className="font-bold text-white">{creationReadbackPending || peoplePending ? 'Leave unverified calendar save?' : 'Discard unsaved calendar changes?'}</h3>
+          <p className="mt-2 text-sm text-white/55">{peoplePending ? 'People may already be saved. Closing does not undo that change. Check the saved people before trying again.' : creationReadbackPending ? 'The event may already exist. Closing does not cancel it. Check the calendar before creating another event.' : 'Your changes to this calendar record have not been saved.'}</p>
           <div className="mt-5 flex justify-end gap-2">
             <button type="button" autoFocus onClick={() => setConfirmDiscard(false)} className="min-h-11 rounded-lg border border-white/10 px-4 text-sm text-white/70">Stay</button>
-            <button type="button" onClick={() => { if (!mutationPending.current) onClose() }} className="min-h-11 rounded-lg bg-red-400 px-4 text-sm font-bold text-black">{creationReadbackPending ? 'Close and check calendar' : 'Discard changes'}</button>
+            <button type="button" onClick={() => { if (!mutationPending.current) onClose() }} className="min-h-11 rounded-lg bg-red-400 px-4 text-sm font-bold text-black">{creationReadbackPending || peoplePending ? 'Close and check calendar' : 'Discard changes'}</button>
           </div>
         </div>
       </div>}

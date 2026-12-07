@@ -10,6 +10,7 @@
 
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { readMicrosoftScheduleSource } from './microsoftScheduleSource.ts'
+import { calendarEventPeople } from './calendarEventPeople.ts'
 import { fetchAllRows, fetchAllRowsByIdChunks } from '../_shared/paginatedRows.ts'
 import { CG_DYNAMICS_MCP_TOOLS, CG_DYNAMICS_MCP_SECURITY_SCHEMES } from './toolCatalog.ts'
 import { filterCapabilitiesByScope } from './capabilityManifest.ts'
@@ -3576,6 +3577,7 @@ const handleRevokeContentGuidelineShare: ToolHandler = (staff, input) => manageG
 // ── Tool Router ─────────────────────────────────────────────────────────────
 
 const WRITE_TOOLS = new Set([
+  'set_calendar_event_people',
   'submit_monthly_strategy_draft',
   'amend_monthly_strategy_draft',
   'create_task',
@@ -3608,6 +3610,7 @@ const WRITE_TOOLS = new Set([
 // These backends own the durable idempotency receipt. An identical MCP retry must reach them so
 // they can return the original record id; the generic Dynamics log stores status/audit only.
 const CANONICAL_RECEIPT_REPLAY_TOOLS = new Set([
+  'set_calendar_event_people',
   'submit_monthly_strategy_draft',
   'amend_monthly_strategy_draft',
   ...CLIENT_WORKSPACE_ACTIONS,
@@ -3617,6 +3620,8 @@ const CANONICAL_RECEIPT_REPLAY_TOOLS = new Set([
 ])
 
 const toolHandlers: Record<string, ToolHandler> = {
+  get_calendar_event_people: (staff, input) => calendarEventPeople(staff, input, false),
+  set_calendar_event_people: (staff, input) => calendarEventPeople(staff, input, true),
   publish_content_guideline: handlePublishContentGuideline,
   get_content_guideline_share: handleGetContentGuidelineShare,
   revoke_content_guideline_share: handleRevokeContentGuidelineShare,

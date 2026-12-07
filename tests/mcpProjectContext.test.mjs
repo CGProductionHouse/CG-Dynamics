@@ -219,7 +219,7 @@ test('every operational tool requires the Project context; the bootstrap tool do
 
 test('write tools accept arbitrary string idempotency keys, not UUID format only', () => {
   const tools = Object.fromEntries(catalog.CG_DYNAMICS_MCP_TOOLS.map(t => [t.name, t]))
-  for (const name of catalog.CG_DYNAMICS_MCP_TOOLS.filter(t => t.annotations.idempotentHint).map(t => t.name)) {
+  for (const name of catalog.CG_DYNAMICS_MCP_TOOLS.filter(t => t.annotations.idempotentHint && !t.annotations.readOnlyHint).map(t => t.name)) {
     const schema = tools[name].inputSchema.properties.idempotency_key
     assert.equal(schema?.type, 'string', `${name} idempotency_key is a string`)
     assert.equal(schema?.minLength, 1, `${name} idempotency_key requires non-empty`)

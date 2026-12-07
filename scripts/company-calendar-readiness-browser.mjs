@@ -62,23 +62,53 @@ const adapter = `
  };
  export const deleteCompanyEvent=refuse,supersedeNativeCompanyEvent=refuse,setCompanyEventClientVisibility=refuse;
 `
+const peopleAdapter = `
+ export const listCalendarStaff=async()=>window.__directoryFail?{data:null,error:{message:'Synthetic directory failure'}}:{data:[{id:'person-a',full_name:'Camera operator',role:'team',is_active:true},{id:'person-b',full_name:'Producer',role:'manager',is_active:true}],error:null};
+ export const readCalendarPeople=async(eventId,requestId)=>{
+   if(window.__peopleReadFail)return {data:null,error:'People could not be loaded. Retry before editing.'};
+   const e=window.__event;
+   return {data:{event_id:eventId,updated_at:window.__peopleRevision??e.updated_at,people:window.__people??[],editable:!e.microsoft_event_id,legacy_lead:e.assigned_to_name,receipt:requestId?window.__peopleReceipt??null:null},error:null};
+ };
+ export const saveCalendarPeople=async attempt=>{
+   if(!new URLSearchParams(location.search).has('people'))throw Error('No assignment writes allowed');
+   window.__peopleWrites=(window.__peopleWrites??0)+1;window.__peopleAttempt=attempt;
+   if(window.__holdPeople)await new Promise(resolve=>{window.__finishPeople=resolve});
+   if(window.__rejectPeople)return {data:null,rejected:true,error:'Event changed. Reload and review people before saving.'};
+   window.__people=attempt.profileIds.map(id=>({id,full_name:id==='person-a'?'Camera operator':'Producer',is_active:true}));
+   window.__peopleRevision='2026-10-20T12:00:00.123456Z';
+   window.__peopleReceipt={event_id:attempt.eventId,updated_at:window.__peopleRevision,people:window.__people,editable:true,request_id:attempt.requestId,saved:true};
+   if(window.__losePeopleResponse){window.__peopleReadFail=true;return {data:null,error:'Save not confirmed. Check the saved people before trying again.'};}
+   return {data:window.__peopleReceipt,error:null};
+ };
+`
 const fixture={
  name:'company-calendar-readiness',enforce:'pre',
- resolveId(id){if(id.startsWith('virtual:company-calendar-'))return '\0'+id},
- transform(code,id){if(!id.replaceAll('\\','/').endsWith('/pages/admin/CompanyCalendarPage.tsx'))return;if(process.env.CG_CALENDAR_BASELINE==='1')code=execFileSync('git',['show','HEAD:src/pages/admin/CompanyCalendarPage.tsx'],{encoding:'utf8'});return code.replace(/from '(\.\.\/\.\.\/(?:lib\/(?:companyCalendar|planner|recurrence)|contexts\/AuthContext|components\/ClientPicker))'/g,"from 'virtual:company-calendar-data'")},
- load(id){if(id==='\0virtual:company-calendar-data')return adapter;if(id==='\0virtual:company-calendar-entry')return `import React from 'react';import{createRoot}from'react-dom/client';import{BrowserRouter}from'react-router-dom';import Page from '/src/pages/admin/CompanyCalendarPage.tsx';import '/src/index.css';createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement(Page)));`},
+ resolveId(id){if(id.endsWith('/lib/calendarPeople')||id.endsWith('/lib/calendarPeople.ts'))return '\0virtual:company-calendar-people';if(id.startsWith('virtual:company-calendar-'))return '\0'+id},
+ transform(code,id){if(id.replaceAll('\\','/').endsWith('/components/CalendarPeoplePanel.tsx'))return code.replace("from '../lib/calendarPeople'","from 'virtual:company-calendar-people'");if(!id.replaceAll('\\','/').endsWith('/pages/admin/CompanyCalendarPage.tsx'))return;if(process.env.CG_CALENDAR_BASELINE==='1')code=execFileSync('git',['show','HEAD:src/pages/admin/CompanyCalendarPage.tsx'],{encoding:'utf8'});return code.replace(/from '(\.\.\/\.\.\/(?:lib\/(?:companyCalendar|planner|recurrence)|contexts\/AuthContext|components\/ClientPicker))'/g,"from 'virtual:company-calendar-data'")},
+ load(id){if(id==='\0virtual:company-calendar-people')return peopleAdapter;if(id==='\0virtual:company-calendar-data')return adapter;if(id==='\0virtual:company-calendar-entry')return `import React from 'react';import{createRoot}from'react-dom/client';import{BrowserRouter}from'react-router-dom';import Page from '/src/pages/admin/CompanyCalendarPage.tsx';import '/src/index.css';createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement(Page)));`},
  configureServer(server){server.middlewares.use((req,res,next)=>{if(!req.url?.startsWith('/__company-calendar'))return next();res.setHeader('Content-Type','text/html');res.end('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="background:#080e0d"><div id="root"></div><script type="module" src="/@id/virtual:company-calendar-entry"></script></body></html>')})},
 }
+// Explicit synthetic configuration: the constants-only real modules must never inherit production env.
+process.env.VITE_SUPABASE_URL='http://127.0.0.1:54043'
+process.env.VITE_SUPABASE_PUBLISHABLE_KEY='synthetic-local-key'
 const server=await createServer({configFile:false,plugins:[fixture,react()],cacheDir:join(tmpdir(),'cg-company-calendar-readiness-20261020'),optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-dev-runtime','react-router-dom']},server:{host:'127.0.0.1',port:54043,strictPort:true,hmr:false}})
 let browser
 try{
- await server.listen();browser=await chromium.launch({headless:true})
+ await server.listen();browser=await chromium.launch({headless:true,...(process.env.CG_PLAYWRIGHT_CHANNEL?{channel:process.env.CG_PLAYWRIGHT_CHANNEL}:{})})
  for(const width of [1440,375]){
   const page=await browser.newPage({viewport:{width,height:900},timezoneId:'Pacific/Kiritimati'}),errors=[]
-  page.on('pageerror',e=>{errors.push(e.message);console.error('Local calendar page error:',e.message)})
+  page.setDefaultTimeout(12000)
+  page.on('pageerror',e=>{errors.push(e.message);console.error('Local calendar page error:',e.stack)})
   await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort())
   await page.goto('http://127.0.0.1:54043/__company-calendar')
   await page.getByRole('heading',{name:'CG Calendar',exact:true}).waitFor()
+  if(process.env.CG_CALENDAR_CASE==='default-time'){
+    await page.locator('input[type=month]').fill('2027-01')
+    await page.getByRole('button',{name:'+ Add Event',exact:true}).first().click()
+    assert.equal(await page.locator('input[type=datetime-local]').first().inputValue(),'2027-01-01T09:00','January default must remain 09:00 SAST outside the browser timezone')
+    console.log('PASS '+width+'px January 09:00 SAST default in Pacific/Kiritimati')
+    await page.close();continue
+  }
   assert.equal(await page.evaluate(()=>window.__taskReads??0),0,'task layer stays opt-in')
   await page.locator('input[type=month]').fill('2026-10')
   await page.getByRole('button',{name:'Next',exact:true}).click()
@@ -126,7 +156,7 @@ try{
   await page.locator('input[type=month]').fill('2026-10')
   await page.getByRole('button',{name:'agenda',exact:true}).click()
   await page.getByRole('button').filter({hasText:'Verified studio meeting 2026-10'}).click()
-  const drawer=page.locator('fieldset').locator('..')
+  const drawer=page.locator('div.fixed.inset-y-0.right-0')
   await drawer.locator('textarea').fill('Unsaved calendar wording')
   await page.keyboard.press('Escape')
   const discardDialog=page.getByRole('alertdialog',{name:'Discard unsaved calendar changes?',exact:true})
@@ -245,13 +275,15 @@ try{
     await page.locator('input[type=month]').fill('2026-10')
     await page.getByRole('button',{name:'agenda',exact:true}).click()
     await page.getByRole('button',{name:'+ Add Event',exact:true}).click()
+    assert.equal(await drawer.locator('input[type=\"datetime-local\"]').first().inputValue(),'2026-10-01T09:00','new event starts at 09:00 SAST in the selected month, independent of browser timezone')
     await drawer.locator('input').first().fill('One local creation attempt')
     await drawer.locator('textarea').fill('Original unsent wording')
     await drawer.getByRole('button',{name:'Create Event',exact:true}).click()
     if(response==='success'){
       await page.getByRole('heading',{name:'Add Event',exact:true}).waitFor({state:'hidden'})
       assert.equal(await page.evaluate(()=>window.__createCalls),1)
-      assert.equal(await page.getByRole('button').filter({hasText:'One local creation attempt'}).count(),1)
+      await page.getByRole('button').filter({hasText:'One local creation attempt'}).waitFor()
+     assert.equal(await page.getByRole('button').filter({hasText:'One local creation attempt'}).count(),1)
       continue
     }
     await drawer.getByRole('button',{name:'Retry readback',exact:true}).waitFor()
@@ -274,11 +306,74 @@ try{
     await page.screenshot({path:join(tmpdir(),`cg-calendar-creation-readback-${response}-${width}.png`),fullPage:true})
     await drawer.getByRole('button',{name:'Retry readback',exact:true}).click()
     await page.getByRole('heading',{name:'Add Event',exact:true}).waitFor({state:'hidden'})
+    await page.getByRole('button').filter({hasText:'One local creation attempt'}).waitFor()
     assert.equal(await page.getByRole('button').filter({hasText:'One local creation attempt'}).count(),1)
     assert.equal(await page.evaluate(()=>window.__createCalls),1)
     assert.ok(await page.evaluate(()=>window.__readIds.every(id=>id===window.__creationId)))
     assert.equal(await page.evaluate(()=>window.__createdEvent.notes),'Newer staff wording')
   }
+  // Native multi-person assignment uses the ACTUAL page/panel, isolated data only.
+  await page.goto('http://127.0.0.1:54043/__company-calendar?people=1')
+  await page.getByRole('heading',{name:'CG Calendar',exact:true}).waitFor()
+  await page.locator('input[type=month]').fill('2026-10')
+  await page.getByRole('button',{name:'agenda',exact:true}).click()
+  await page.getByRole('button').filter({hasText:'Verified studio meeting 2026-10'}).click()
+  const people=page.getByRole('region',{name:'Event people'})
+  await people.getByRole('checkbox',{name:'Camera operator',exact:true}).check()
+  await people.getByRole('checkbox',{name:'Producer',exact:true}).check()
+  const nativeDrawer=page.getByRole('heading',{name:'Edit Event',exact:true}).locator('..').locator('..')
+  assert.ok(await nativeDrawer.getByRole('button',{name:'Save',exact:true}).isDisabled(),'people drafts cannot be lost through the separate event save')
+  await page.keyboard.press('Escape')
+  await page.getByRole('alertdialog').getByRole('button',{name:'Stay',exact:true}).click()
+  await page.screenshot({path:join(tmpdir(),`cg-calendar-people-${width}.png`),fullPage:true})
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+'px event people overflow')
+  await page.evaluate(()=>{window.__holdPeople=true})
+  await people.getByRole('button',{name:'Save people',exact:true}).click()
+  await page.waitForFunction(()=>typeof window.__finishPeople==='function')
+  await page.keyboard.press('Escape')
+  assert.equal(await page.getByRole('alertdialog').count(),0,'in-flight assignment cannot be abandoned as an unsaved draft')
+  assert.ok(await nativeDrawer.getByRole('button',{name:'Close',exact:true}).isDisabled(),'close stays disabled during assignment submission')
+  await page.evaluate(()=>{window.__holdPeople=false;window.__finishPeople()})
+  await page.getByRole('heading',{name:'Edit Event',exact:true}).waitFor({state:'hidden'})
+  assert.equal(await page.evaluate(()=>window.__peopleWrites),1)
+  assert.deepEqual(await page.evaluate(()=>window.__peopleAttempt.profileIds),['person-a','person-b'])
+  assert.equal(await page.evaluate(()=>window.__peopleAttempt.expectedUpdatedAt),'2026-10-20T11:00:00Z')
+  await page.getByRole('button').filter({hasText:'Verified studio meeting 2026-10'}).click()
+  await people.getByText('2 assigned',{exact:true}).waitFor()
+  await people.getByRole('checkbox',{name:'Producer',exact:true}).uncheck()
+  await page.evaluate(()=>{window.__losePeopleResponse=true})
+  await people.getByRole('button',{name:'Save people',exact:true}).click()
+  await people.getByRole('alert').waitFor()
+  assert.equal(await page.evaluate(()=>window.__peopleWrites),2)
+  await page.keyboard.press('Escape')
+  await page.getByRole('alertdialog',{name:'Leave unverified calendar save?',exact:true}).getByText(/People may already be saved/).waitFor()
+  await page.getByRole('alertdialog').getByRole('button',{name:'Stay',exact:true}).click()
+  await page.evaluate(()=>{window.__peopleReadFail=false})
+  await people.getByRole('button',{name:'Check saved people',exact:true}).click()
+  await people.getByText('People saved.',{exact:true}).waitFor()
+  assert.equal(await page.evaluate(()=>window.__peopleWrites),2,'readback must not repeat a lost-response write')
+  assert.deepEqual(await page.evaluate(()=>window.__people.map(p=>p.id)),['person-a'])
+  assert.ok(await nativeDrawer.getByRole('button',{name:'Save',exact:true}).isEnabled())
+  await people.getByRole('checkbox',{name:'Producer',exact:true}).check()
+  await page.evaluate(()=>{window.__rejectPeople=true;window.__losePeopleResponse=false})
+  await people.getByRole('button',{name:'Save people',exact:true}).click()
+  await people.getByText('Event changed. Reload and review people before saving.',{exact:true}).waitFor()
+  assert.equal(await people.getByRole('button',{name:'Retry same save',exact:true}).count(),0,'definite revision refusal must allow a fresh reviewed attempt')
+  assert.deepEqual(await page.evaluate(()=>window.__people.map(p=>p.id)),['person-a'])
+  await nativeDrawer.getByRole('button',{name:'Close',exact:true}).click()
+  await page.evaluate(()=>{window.__directoryFail=true})
+  await page.getByRole('button').filter({hasText:'Verified studio meeting 2026-10'}).click()
+  await people.getByText('Staff directory unavailable. Saved people are read-only; retry before editing.',{exact:true}).waitFor()
+  assert.equal(await people.getByText('Camera operator',{exact:true}).count(),1,'saved people remain visible when directory fails')
+  assert.equal(await people.getByRole('button',{name:'Save people',exact:true}).count(),0)
+  await page.evaluate(()=>{window.__directoryFail=false;window.__rejectPeople=false;window.__people.push({id:'former-person',full_name:'Former helper',is_active:false})})
+  await people.getByRole('button',{name:'Check saved people',exact:true}).click()
+  await people.getByRole('checkbox',{name:/Former helper/}).uncheck()
+  assert.ok(await people.getByRole('checkbox',{name:/Former helper/}).isDisabled(),'removed inactive identities cannot be re-added')
+  await people.getByRole('button',{name:'Save people',exact:true}).click()
+  await page.getByRole('heading',{name:'Edit Event',exact:true}).waitFor({state:'hidden'})
+  assert.deepEqual(await page.evaluate(()=>window.__people.map(p=>p.id)),['person-a'])
+  console.log('PASS '+width+'px: actual native event multi-person selection/save, dirty-details protection, SAST revision, lost-response receipt readback; assignment transport is simulated, not a provider or production write.')
   assert.deepEqual(errors,[])
   await page.close();console.log('PASS '+width+'px: actual Calendar layers/month/save/cancel/history/dirty-close guards; creation success and null/error/lost-response recovery use one insert with exact-ID read-only retries, cross-client refusal and newer staff preservation. Local adapter only; zero live writes.')
  }

@@ -210,6 +210,20 @@ export const CG_DYNAMICS_MCP_TOOLS: readonly CgDynamicsMcpTool[] = [
     dependency: '#313', canonicalContract: 'content_guide_ideas.deliverable_id same-client linkage (#325)',
   },
   {
+    name: 'get_calendar_event_people', title: 'Read people assigned to an exact calendar event',
+    description: 'Read current native event staff assignments and exact updated_at revision. For an uncertain set_calendar_event_people outcome, pass its ORIGINAL request key as check_request_key to obtain the saved receipt alongside current state. Not Outlook invitations. Client Projects denied.',
+    inputSchema: objectSchema({ event_id: uuid, check_request_key: { type: 'string' } }, ['event_id']),
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    dependency: 'main', canonicalContract: 'CG Calendar native event people',
+  },
+  {
+    name: 'set_calendar_event_people', title: 'Assign staff to a native calendar event',
+    description: 'Manager-only replacement of the staff list on one exact existing native operational event. Resolve every named person using list_assignable_staff, clarify ambiguous names/dates, then read get_calendar_event_people and use its exact updated_at. Pass all intended profile_ids (empty clears), expected_updated_at and a stable idempotency_key. Creates no event, task, Outlook invitation or reminder; never use it for linked Outlook, cancelled/completed/superseded events or Content Run crew. If event creation succeeded but assignment fails, report partial completion. After an uncertain save read with check_request_key; repeat the same key and identical input only. A returned historical receipt is not proof current assignments are unchanged.',
+    inputSchema: objectSchema({ event_id: uuid, profile_ids: { type: 'array', items: uuid, maxItems: 32, uniqueItems: true }, expected_updated_at: { type: 'string' }, idempotency_key: idempotencyKeySchema }, ['event_id', 'profile_ids', 'expected_updated_at', 'idempotency_key']),
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    dependency: 'main', canonicalContract: 'CG Calendar native event people',
+  },
+  {
     name: 'upsert_calendar_event', title: 'Create/update/cancel a CG Calendar event',
     description: 'Create, update or cancel the exact requested operational CG Calendar event. For intentionally Dynamics-native work set sync_intent=dynamics_only: no Microsoft identity/write/freshness is claimed. This cannot detach or edit an Outlook-linked event. Default coexistence preserves the existing dual-write outcome contract: explicit outlook_write_succeeded=false means PARTIAL SYNC. Match existing records by exact event_id or complete Outlook calendar/event identity, never title. Client Schedule is separate and never written here.',
     inputSchema: objectSchema({
@@ -220,7 +234,7 @@ export const CG_DYNAMICS_MCP_TOOLS: readonly CgDynamicsMcpTool[] = [
       title: { type: 'string' },
       event_type: { enum: ['meeting', 'shoot', 'content_run', 'client_event', 'internal', 'deadline'] },
       start_at: { type: 'string' }, end_at: { type: 'string' }, all_day: { type: 'boolean' },
-      location: { type: 'string' }, notes: { type: 'string' }, assigned_to_name: { type: 'string' },
+      location: { type: 'string' }, notes: { type: 'string' }, assigned_to_name: { type: 'string', description: 'Legacy event lead text only. This does not assign a staff identity or several people. Use set_calendar_event_people for real native staff assignments after creation.' },
       client_id: uuid, client_name: { type: 'string' },
       status: { enum: ['planned', 'confirmed', 'completed', 'cancelled'] },
       outlook_write_succeeded: { type: 'boolean', description: 'Required for coexistence; omit for explicit Dynamics-only work. False records PARTIAL SYNC; true requires a complete durable Outlook calendar/event identity.' },

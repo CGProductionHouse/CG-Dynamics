@@ -129,6 +129,7 @@ export function parseProjectContext(raw: unknown): ParseResult {
  * Project, where there is no staff subject.
  */
 export const STAFF_SUBJECT_TOOLS: readonly string[] = [
+  'get_calendar_event_people', 'set_calendar_event_people',
   'get_my_day', 'list_my_tasks', 'get_task', 'list_my_calendar', 'list_my_leads', 'get_lead',
   'create_task', 'update_task', 'update_lead', 'add_lead_research', 'get_my_profile',
   'update_my_preferences', 'get_my_assistant_bootstrap', 'get_my_recurring_tasks',

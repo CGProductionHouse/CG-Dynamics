@@ -1,3 +1,31 @@
+## 7 December — Nolan Dynamics Codex MSI owns January Calendar readiness (#712)
+
+CA assigned this existing MSI session to native CG Calendar / ChatGPT readiness
+for the January Teams transition. Real company Work → Nolan registration and
+Active claim are saved/read back: agent `dynamics-codex-ca-msi`, task
+`626d7233-9c23-498a-9597-15cd29a932b7`, claim
+`d4116a2b-a575-4a95-9b58-0b76fcc72e78`. Due 31 December is a readiness target;
+it does not authorise a global Microsoft cutover. Existing roster/work preserved.
+
+Isolated branch `codex/calendar-january-readiness-20261207` on main `b524a9f9`:
+first local increment adds exact multi-person native-event assignments, guarded
+revision/idempotent receipts and matching MCP read/write actions. It also fixes
+the reproduced January 09:00 SAST draft becoming the previous date in a foreign
+browser timezone. Final 150 focused tests pass (including actual isolated SQL); actual 1440/375px
+browser and January time checks, build/bundle, scoped lint and helper typecheck
+pass. Separate environment/connector rerun127/127 passes. Initial broad4362 run
+had23 failures: five affected assertions corrected; sixteen env failures pass in
+the rerun; two unchanged baseline navigation assertions remain. No blanket green
+full-suite claim. The assignment migration, MCP and frontend remain UNRELEASED.
+No Vercel, live calendar schema, Microsoft sync/apply or provider/settings change.
+
+Keep #1006 Studio room bookings, #991 publishing, #990 workbook and the existing
+Planner/Microsoft staff lane separate. No monthly_deliverables feed in CG Calendar.
+Do not deploy this older main wholesale over the live workbook/Website overlay.
+Read [the readiness receipt](CALENDAR-JANUARY-READINESS-2026-12-07.md) for exact
+scope, checks, remaining January gates and the next coherent increment. The
+Google Control Centre destination is unidentified; no guessed tracker was written.
+
 ## 16 November — authorised brand panel merge reconciliation (#984)
 
 Owner requested #984 into main before #999 into the existing PR910 branch.
