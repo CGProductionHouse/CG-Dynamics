@@ -284,9 +284,10 @@ no operational event, staff assignment, Microsoft/provider or Vercel change.
 
 ## Continue this same task
 
-Recipient-aware My Day readback is now implemented/tested locally. January
+Recipient-aware My Day readback, bounded visible-page freshness and canonical
+notification/outbox generation are implemented/tested locally. January
 acceptance still needs authorised hosted release/role/ChatGPT verification,
-notification delivery and cross-device freshness, Content Run crew integration,
+actual device notification delivery and cross-device acceptance, Content Run crew integration,
 staff self-service policy/role acceptance,
 day/work-week scheduling and per-person conflicts, plus a controlled cutover
 rehearsal on exact current Microsoft identities/revisions. Do not call month and
@@ -310,3 +311,100 @@ base wholesale. Refresh current hosting headroom/rollback at that release gate.
 
 The exact Google Control Centre destination is still unidentified in the existing
 handover. No guessed spreadsheet or second workboard was created.
+
+## Notification and freshness follow-up — 7 December
+
+Reproduced the actual My Day component staying empty after a remote assignment
+and focus/visibility return: the browser regression timed out looking for the
+new assignment. The existing page read only on mount. The new local fixture now
+verifies assign/remove, failure/recovery and an old in-flight staff read arriving
+after an identity change. No production staff identity or session is used.
+
+- My Day and CG Calendar now request fresh data on visible/online return and at
+  most one fallback poll per minute while open. Lifecycle bursts coalesce, one
+  read stays in flight, background/offline reads are deferred, and scope/unmount
+  disposes timers/listeners. No new Realtime channel, credential or write. This
+  is bounded polling, not an instant-update or laptop-off guarantee.
+- Calendar keeps the page visible during background reads. Editors defer refresh
+  until closed; no draft is replaced or saved. An enabled dated-Planner overlay
+  refreshes through its existing reader, without rerunning recurrence writes.
+  My Day discards old profile completions. Failed refreshes warn that data is
+  stale, suppress unverified no-work/capacity/count assertions, and recover on a
+  successful read. Existing accepted styling and all role/save guards remain.
+- Canonical Calendar Open/notification links now identify the exact event. The
+  existing staff read resolves its month, refuses invalid/foreign/superseded/
+  removed results, and never writes. A link arriving during another event draft
+  waits for the user to close it; no editor is silently replaced.
+- New unapplied migration `20261207120237_calendar_people_notifications.sql`
+  requires the original assignment migration, whose hash remains unchanged.
+  It adds two private trigger functions, no new public table/RPC/grant/schedule.
+  Actual original SQL first demonstrates that saved people produced no notices.
+  The follow-up emits only added/removed exact active staff after an immutable
+  receipt. Lost-response replay, same people and reordering do not repeat notices.
+  Native event title/time/location/status changes notify current canonical
+  recipients; no-op retries, internal notes, Microsoft/Content Run sources do not.
+  Generic notice text excludes names, client titles, times, notes and locations.
+  Client and inactive recipients are excluded. No legacy-name inference/backfill.
+- Existing `notifications` RLS, `queue_notification_web_push` and durable
+  per-device outbox remain the transport. Isolated PostgreSQL executes the real
+  assignment migration, follow-up, notification policies and existing queue
+  function. It verifies own-recipient reads, forbidden direct writes, active/
+  inactive/expired subscriptions, retries, deltas, cancellations and rollback if
+  transport queuing fails. Queued rows are not sent/delivered evidence. No worker
+  dispatch, real staff notification or subscription action was performed.
+
+The same existing task and native Agent report carry current progress, next
+action and future check-in under **Nolan Agent 2 Codex — CA MSI**. Do not create
+another task/agent or infer unattended waking from a saved report.
+
+Release remains protected: integrate onto the exact current live app and #1005
+MCP overlay; obtain explicit approval for both reviewed Calendar migrations and
+the precise backend/frontend release; then use an expressly authorised exact
+staff/event/device fixture for genuine signed-in role, company ChatGPT, recipient
+refresh and push acceptance. Production notification workers/settings and real
+staff test sends remain untouched. No Vercel operation is authorised here.
+Notification-only rollback stops new fanout by dropping `calendar_people_notify`
+from `calendar_people_internal.receipts` and `calendar_event_notify` from
+`public.company_calendar_events`, then their two private functions. Preserve all
+assignments/receipts/notices/outbox evidence; already sent pushes cannot be
+recalled. Do not apply that rollback or delete queue/history without approval.
+
+Validation for this follow-up: **270 scoped tests:269 pass, zero failures, one
+unchanged optional Client Schedule post-assets Docker fixture skipped**. The
+new Calendar assignment/notification PostgreSQL fixtures executed, not skipped.
+The first broad selection lacked synthetic Supabase environment values and
+failed50 existing env-dependent cases; rerunning with explicit loopback URL and
+synthetic publishable key resolved them without changing their implementations.
+No production credentials were copied. Final actual My Day and full Calendar
+component fixtures pass375/1440px, including partial-source failure, late old
+staff response, exact-event route, stale pending-link re-read, empty/missing
+link recovery, draft protection and existing save/role/history regressions.
+Five deterministic lifecycle tests cover coalescing, one-in-flight reads,
+hidden/offline/editor deferral, disposal and rejection without retry storms.
+The existing push URL helper and actual service-worker push/click handlers were
+also executed in a VM with synthetic devices. This proves exact-link retention
+in simulation; it does not prove a provider/device delivery or installed PWA.
+Scoped lint is clean. The first build caught the missing optional typed
+`microsoft_source_removed_at` field; its read-only event type now includes it.
+The PR records final build/bundle verification and exact runtime revision.
+The new notification migration SHA256 is
+`165f3bf0ac2ac79558c82eb3ed98a1a0442645251811251e96136c42bc190d62`.
+
+Verified runtime revision: `fae989b7ee0f2f2b814286f802351330b733e2b1`.
+Final local production build and emitted app graph pass: entry
+`index-BD4h6Dns.js` (532,735bytes) links `CompanyCalendarPage-yBMJFPDx.js`
+(52,097bytes; new exact-link/recovery controls) and `MyWorkPage-BBFjQcN0.js`
+(74,157bytes; new partial/stale refresh controls). No vendor-only bundle.
+Private evidence stays in `calendar-readiness-20261207`: `freshness-reproduction`,
+`freshness-focused-final`, `freshness-browser-final`,
+`freshness-calendar-browser-final`, `freshness-build-final`, `freshness-lint`
+logs; disposable SQL/worker-click fixtures live in the PR. Source review found
+no release-blocking code issue for this local increment. Separate real worker
+retry/target-role/device audits are still required before claiming push delivery
+acceptance. No hosted worker or subscription was inspected/changed by these tests.
+
+Other non-owner-dependent work remains: deterministic crew/role integration
+acceptance, timed Day/Work week views and per-person conflict presentation in
+this same lane. Actual physical-phone delivery/cutover acceptance and production
+rollout require the separate exact release/test gates above. Teams coexistence
+and its Microsoft sync hold remain unchanged.

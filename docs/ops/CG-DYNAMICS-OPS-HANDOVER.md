@@ -1,3 +1,40 @@
+## 7 December — Calendar notification and visible-page freshness increment
+
+**Nolan Agent 2 Codex — CA MSI**, same task/#712/PR #1009, verified runtime
+`fae989b7ee0f2f2b814286f802351330b733e2b1`. Reproduced mount-only My Day
+missing remote assignment, then added read-only visible/online refresh and a
+bounded60-second visible-page fallback. One in-flight read, coalesced lifecycle
+events, old-profile result rejection, explicit stale/partial coverage and no
+draft replacement. Calendar's enabled dated-task layer uses its existing reader;
+recurrence writes are not rerun. Exact event links resolve current event/month,
+validate identity/source and defer/re-read instead of replacing another draft.
+
+New SOURCE-ONLY migration `20261207120237_calendar_people_notifications.sql`
+adds private canonical staff delta/event-change notification triggers, reusing
+existing notifications RLS and Web Push outbox. No backfill/new transport/cron/
+grant. Generic lock-screen copy; no client/name/title/time/location/private-note
+payload. Native current recipients only; no Microsoft/Content Run fanout.
+Original assignment migration/hash unchanged; both Calendar migrations remain
+unapplied. Isolated SQL proves retries/reorders do not duplicate notices, own
+recipient isolation, active-device outbox and atomic rollback on queue failure.
+Queued is not sent/delivered. Actual existing worker URL/service-worker handlers
+retain exact event in simulation; no real notification or worker dispatch.
+
+Final scoped270 tests:269pass/0fail/1unchanged optional Client Schedule Docker
+fixture skipped. All new Calendar SQL tests executed. Actual My Day/Calendar
+375/1440px fixtures, build/app-bearing chunks, scoped lint/diff pass. Initial
+environment-only failures and corrected optional type-field build failure are
+recorded in the same readiness receipt; no blanket all-suite/live acceptance.
+Final app entry `index-BD4h6Dns.js` links actual Calendar and MyWorkPage chunks.
+No Vercel, hosted Calendar release, provider/Microsoft/config/permission changes.
+
+Same workbook/native Agent reporting continues with exact revision/evidence/next
+action/check-in. Other safe local steps remain: worker retry/role evidence audit
+without touching #991's owned runtime, crew/role integration and timed views/
+conflicts. Real hosted role/ChatGPT/cross-device/push/cutover acceptance and both
+SQL/backend/frontend releases retain their exact approval gates. Preserve live
+workbook/Website and #1005 overlays; never deploy this older main wholesale.
+
 ## 7 December — CA confirms Nolan Agent 2 Codex MSI identity and progress reporting
 
 Canonical roster/chat name is **Nolan Agent 2 Codex — CA MSI**. Existing key
