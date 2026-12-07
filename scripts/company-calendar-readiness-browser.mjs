@@ -15,7 +15,7 @@ const adapter = `
  export {PLANNER_TASK_STATUS_LABELS} from '/src/lib/planner';
  export const useAuth=()=>({profile:{id:'synthetic-person',role:new URLSearchParams(location.search).has('staff')?'staff':'admin'}});
  export const ClientPicker=()=>null;
- export const listCompanyEvents=async from=>{const month=businessDateKey(from).slice(0,7);const editing=new URLSearchParams(location.search).has('edit');const event={id:'event',title:'Verified studio meeting '+month,event_type:'meeting',start_at:month+'-20T08:00:45.123Z',end_at:editing?null:month+'-20T09:00:00Z',all_day:false,status:'confirmed',client_id:null,client_name:null,location:'',notes:null,assigned_to_name:'  Existing staff  ',linked_task_id:null,updated_at:'2026-10-20T11:00:00Z',...(editing?{microsoft_source_type:'outlook_event',microsoft_event_id:'synthetic-source-event',microsoft_calendar_id:'synthetic-calendar'}:{})};window.__event=window.__savedEvent??event;return {data:[window.__event,...(window.__createdEvent?[window.__createdEvent]:[])],error:null}};
+ export const listCompanyEvents=async from=>{window.__eventReads=(window.__eventReads??0)+1;if(window.__holdEventRead)await new Promise(resolve=>window.__finishEventRead=resolve);if(window.__eventReadFail)return {data:null,error:{message:'Synthetic refresh unavailable'}};const month=businessDateKey(from).slice(0,7);const editing=new URLSearchParams(location.search).has('edit');const event={id:'event',title:'Verified studio meeting '+month,event_type:'meeting',start_at:month+'-20T08:00:45.123Z',end_at:editing?null:month+'-20T09:00:00Z',all_day:false,status:'confirmed',client_id:null,client_name:null,location:'',notes:null,assigned_to_name:'  Existing staff  ',linked_task_id:null,updated_at:'2026-10-20T11:00:00Z',...(editing?{microsoft_source_type:'outlook_event',microsoft_event_id:'synthetic-source-event',microsoft_calendar_id:'synthetic-calendar'}:{})};window.__event=window.__savedEvent??event;return {data:[window.__event,...(window.__createdEvent?[window.__createdEvent]:[])],error:null}};
  export const materializeRecurringTasks=async()=>{window.__recurrenceCalls=(window.__recurrenceCalls??0)+1;await new Promise(resolve=>{window.__finishRecurrence=resolve});return {created:0,error:'Synthetic recurrence unavailable',migrationNeeded:false}};
  export const listPlannerTasksDueBetween=async start=>{
    window.__taskReads=(window.__taskReads??0)+1;
@@ -52,6 +52,10 @@ const adapter = `
  };
  export const getCompanyEvent=async id=>{
    window.__readIds=[...(window.__readIds??[]),id];
+   if(new URLSearchParams(location.search).has('linked')) {
+     if(window.__holdLinked)await new Promise(resolve=>window.__finishLinked=resolve);
+     return {data:window.__linkedMissing?null:{...window.__event,id:window.__linkedForeign?'wrong-id':id,title:'Exact linked event',start_at:'2027-01-04T07:00:00Z',end_at:'2027-01-04T08:00:00Z',superseded_by_event_id:window.__linkedRemoved?'removed':null},error:null};
+   }
    const row=window.__createdEvent;
    if(window.__readMode==='throw')throw Error('Synthetic read unavailable');
    if(window.__readMode==='missing')return {data:null,error:null};
@@ -378,6 +382,67 @@ try{
   await page.getByRole('heading',{name:'Edit Event',exact:true}).waitFor({state:'hidden'})
   assert.deepEqual(await page.evaluate(()=>window.__people.map(p=>p.id)),['person-a'])
   console.log('PASS '+width+'px: actual native event multi-person selection/save, dirty-details protection, SAST revision, lost-response receipt readback; assignment transport is simulated, not a provider or production write.')
+  await page.goto('http://127.0.0.1:54043/__company-calendar?linked=1&event=00000000-0000-4000-8000-000000000010',{waitUntil:'domcontentloaded'})
+  await page.getByRole('heading',{name:'Edit Event',exact:true}).waitFor()
+  assert.equal(await page.locator('#calendar-event-title').inputValue(),'Exact linked event')
+  assert.equal(await page.locator('input[type=month]').inputValue(),'2027-01','notice opens the event month, not current month')
+  assert.equal(await page.evaluate(()=>window.__writes??0),0,'opening a notification cannot write')
+  await page.getByRole('button',{name:'Close event details',exact:true}).click()
+  await page.goto('http://127.0.0.1:54043/__company-calendar?linked=1&event=bad-id',{waitUntil:'domcontentloaded'})
+  await page.getByText('This calendar link is invalid. Choose an event below.',{exact:true}).waitFor()
+  assert.equal(await page.evaluate(()=>window.__readIds?.length??0),0,'invalid event IDs cannot query')
+  await page.goto('http://127.0.0.1:54043/__company-calendar',{waitUntil:'domcontentloaded'})
+  await page.getByRole('heading',{name:'CG Calendar',exact:true}).waitFor()
+  await page.locator('input[type=month]').fill('2026-10')
+  await page.getByRole('button',{name:'Agenda',exact:true}).click()
+  await page.getByRole('button').filter({hasText:'Verified studio meeting 2026-10'}).waitFor()
+  const beforeResume=await page.evaluate(()=>window.__eventReads)
+  await page.evaluate(()=>{window.__savedEvent={...window.__event,title:'Updated from another device'};window.__holdEventRead=true;window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'))})
+  await page.waitForFunction(()=>typeof window.__finishEventRead==='function')
+  assert.ok(await page.getByRole('heading',{name:'CG Calendar',exact:true}).isVisible(),'background read cannot replace the page with a skeleton')
+  await page.evaluate(()=>{window.__holdEventRead=false;window.__finishEventRead()})
+  await page.getByRole('button').filter({hasText:'Updated from another device'}).waitFor()
+  assert.equal(await page.evaluate(()=>window.__eventReads),beforeResume+1)
+  await page.getByRole('button').filter({hasText:'Updated from another device'}).click()
+  await page.locator('div.fixed.inset-y-0.right-0 textarea').fill('Protected local draft')
+  const beforeDraft=await page.evaluate(()=>window.__eventReads)
+  await page.evaluate(()=>{window.__savedEvent={...window.__event,title:'Second remote update'};window.dispatchEvent(new Event('focus'))})
+  await page.waitForTimeout(400)
+  assert.equal(await page.evaluate(()=>window.__eventReads),beforeDraft,'open drawer defers background reads')
+  assert.equal(await page.locator('div.fixed.inset-y-0.right-0 textarea').inputValue(),'Protected local draft')
+  await page.getByRole('button',{name:'Close event details',exact:true}).click()
+  await page.getByRole('alertdialog').getByRole('button',{name:'Discard changes',exact:true}).click()
+  await page.getByRole('button').filter({hasText:'Second remote update'}).waitFor()
+  await page.evaluate(()=>{window.__eventReadFail=true;window.dispatchEvent(new Event('online'))})
+  await page.getByText(/Could not refresh the calendar/).waitFor()
+  assert.ok(await page.getByRole('button').filter({hasText:'Second remote update'}).isVisible(),'read failure retains observed event plus stale warning')
+  await page.evaluate(()=>{window.__eventReadFail=false;window.dispatchEvent(new Event('online'))})
+  await page.getByText(/Could not refresh the calendar/).waitFor({state:'hidden'})
+  console.log('PASS '+width+'px: actual Calendar coalesced resume, retained page while reading, draft deferral, catch-up, failed-read truth/recovery')
+  await page.goto('http://127.0.0.1:54043/__company-calendar?edit=1',{waitUntil:'domcontentloaded'})
+  await page.getByRole('heading',{name:'CG Calendar',exact:true}).waitFor()
+  await page.locator('input[type=month]').fill('2026-10')
+  await page.getByRole('button',{name:'Agenda',exact:true}).click()
+  await page.getByRole('button').filter({hasText:'Verified studio meeting 2026-10'}).click()
+  await page.locator('div.fixed.inset-y-0.right-0 textarea').fill('Preserve this unsaved draft')
+  await page.evaluate(()=>{window.__holdLinked=true;history.pushState({},'',location.pathname+'?edit=1&linked=1&event=00000000-0000-4000-8000-000000000010');window.dispatchEvent(new PopStateEvent('popstate'));window.dispatchEvent(new Event('focus'))})
+  await page.waitForFunction(()=>typeof window.__finishLinked==='function')
+  await page.evaluate(()=>window.__finishLinked())
+  await page.getByText('Close the current event before opening the linked event.',{exact:true}).waitFor()
+  assert.ok(await page.getByRole('button',{name:'Open linked event',exact:true}).isDisabled())
+  assert.equal(await page.locator('div.fixed.inset-y-0.right-0 textarea').inputValue(),'Preserve this unsaved draft')
+  await page.getByRole('button',{name:'Close event details',exact:true}).click()
+  await page.getByRole('alertdialog').getByRole('button',{name:'Discard changes',exact:true}).click()
+  await page.evaluate(()=>{window.__holdLinked=false;window.__linkedMissing=true})
+  await page.getByRole('button',{name:'Open linked event',exact:true}).click()
+  await page.getByText('This event could not be opened. It may have changed or no longer be available.',{exact:true}).waitFor()
+  assert.equal(await page.getByRole('heading',{name:'Edit Event',exact:true}).count(),0,'delayed link is re-read, not an obsolete snapshot')
+  await page.evaluate(()=>window.__linkedMissing=false)
+  await page.getByRole('button',{name:'Retry linked event',exact:true}).click()
+  await page.getByRole('heading',{name:'Edit Event',exact:true}).waitFor()
+  assert.equal(await page.locator('#calendar-event-title').inputValue(),'Exact linked event')
+  assert.equal(await page.evaluate(()=>window.__writes??0),0,'refresh and link opening never save or discard a draft automatically')
+  console.log('PASS '+width+'px: exact calendar notice link/month, invalid-ID refusal and in-flight link protects unsaved draft')
   assert.deepEqual(errors,[])
   await page.close();console.log('PASS '+width+'px: actual Calendar layers/month/save/cancel/history/dirty-close guards; creation success and null/error/lost-response recovery use one insert with exact-ID read-only retries, cross-client refusal and newer staff preservation. Local adapter only; zero live writes.')
  }

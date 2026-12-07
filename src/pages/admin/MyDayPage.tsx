@@ -1,6 +1,7 @@
-import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
+import { useVisibleReadRefresh } from '../../hooks/useVisibleReadRefresh'
 import { updateTaskStatus } from '../../lib/commandCentre'
 import { updatePlannerTaskStatus } from '../../lib/planner'
 import { updateMonthlyDeliverableStatus } from '../../lib/planner'
@@ -24,29 +25,42 @@ function itemTone(item: MyDayItem, today: string) {
 
 export default function MyDayPage({ embedded = false }: { embedded?: boolean }) {
   const { profile } = useAuth()
-  const [context, setContext] = useState<MyDayContext | null>(null)
+  const [storedContext, setContext] = useState<MyDayContext | null>(null)
+  const [contextOwner, setContextOwner] = useState<string | undefined>()
+  const context = contextOwner === profile?.id ? storedContext : null
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [refreshError, setRefreshError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const loadRequest = useRef(0)
 
-  async function load() {
-    setLoading(true)
-    setMessage(null)
+  async function load(background = false) {
+    const request = ++loadRequest.current
+    if (background) setRefreshing(true)
+    else { setLoading(true); setMessage(null); setContextOwner(profile?.id); setContext(null) }
     try {
       const next = await getMyDayContext(profile)
+      if (request !== loadRequest.current) return
       setContext(next)
+      setContextOwner(profile?.id)
+      setRefreshError(background && next.diagnostics.errors.length > 0 ? 'Could not refresh all My Day sources. Showing available work; assignments and counts may be incomplete.' : null)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not load My Day.')
+      if (request !== loadRequest.current) return
+      if (background) setRefreshError('Could not refresh My Day. Showing the last loaded work; assignments and counts may have changed. Retry when connected.')
+      else setMessage(error instanceof Error ? error.message : 'Could not load My Day.')
     } finally {
-      setLoading(false)
+      if (request === loadRequest.current) { setLoading(false); setRefreshing(false) }
     }
   }
 
   const loadEvent = useEffectEvent(load)
   useEffect(() => {
+    const requests = loadRequest
     const timer = window.setTimeout(() => { void loadEvent() }, 0)
-    return () => window.clearTimeout(timer)
+    return () => { window.clearTimeout(timer); requests.current++ }
   }, [profile?.id])
+  useVisibleReadRefresh(() => load(true), profile?.id, loading || refreshing || busyId !== null)
 
   const assignedItems = useMemo(() => {
     if (!context) return []
@@ -100,9 +114,9 @@ export default function MyDayPage({ embedded = false }: { embedded?: boolean }) 
             {context?.todayLabel ?? 'Today'}
           </h1>
         </div>
-        <span className="text-sm font-semibold text-brand-primary/70">
+        <div className="flex flex-wrap items-center gap-3"><span className="text-sm font-semibold text-brand-primary/70">
           {context?.userName ?? profile?.email ?? 'You'}
-        </span>
+        </span><button type="button" disabled={loading || refreshing || busyId !== null} onClick={() => void load(true)} className="min-h-11 rounded-lg border border-white/15 px-3 text-xs text-white disabled:opacity-50" aria-label="Refresh My Day">{refreshing ? 'Updating…' : 'Refresh'}</button></div>
       </div>
 
       {message && (
@@ -110,6 +124,7 @@ export default function MyDayPage({ embedded = false }: { embedded?: boolean }) 
           {message}
         </div>
       )}
+      {refreshError && <div role="alert" className="mb-4 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-100">{refreshError}</div>}
 
       {loading ? (
         <div className="space-y-3">
@@ -125,13 +140,13 @@ export default function MyDayPage({ embedded = false }: { embedded?: boolean }) 
         <>
           <Diagnostics context={context} />
 
-          <PlanSummary context={context} />
+          {!refreshError && <PlanSummary context={context} />}
 
-          <div className="mb-4 grid grid-cols-3 divide-x divide-white/10 rounded-xl border border-white/10 bg-white/[0.025]">
+          {!refreshError && <div className="mb-4 grid grid-cols-3 divide-x divide-white/10 rounded-xl border border-white/10 bg-white/[0.025]">
             <Signal label="Overdue" value={context.overdue.length} danger={context.overdue.length > 0} incomplete={context.diagnostics.calendarAssignmentsIncomplete} />
             <Signal label="Due today" value={context.dueToday.length} incomplete={context.diagnostics.calendarAssignmentsIncomplete} />
             <Signal label="Upcoming" value={context.upcoming.length} incomplete={context.diagnostics.calendarAssignmentsIncomplete} />
-          </div>
+          </div>}
 
           <div className="grid gap-5 xl:grid-cols-[0.95fr_1.05fr]">
             <section className="order-2 space-y-5">
@@ -151,7 +166,7 @@ export default function MyDayPage({ embedded = false }: { embedded?: boolean }) 
                 busyId={busyId}
                 onStart={startItem}
                 onReview={sendToReview}
-                empty="Nothing overdue"
+                empty={refreshError ? 'Last loaded list is empty' : 'Nothing overdue'}
               />
               <WorkSection
                 title="Assigned work"
@@ -160,7 +175,7 @@ export default function MyDayPage({ embedded = false }: { embedded?: boolean }) 
                 busyId={busyId}
                 onStart={startItem}
                 onReview={sendToReview}
-                empty={context.diagnostics.calendarAssignmentsIncomplete ? 'Calendar assignments unavailable' : 'No assigned work'}
+                empty={refreshError ? 'Refresh needed to verify work' : context.diagnostics.calendarAssignmentsIncomplete ? 'Calendar assignments unavailable' : 'No assigned work'}
               />
             </section>
           </div>

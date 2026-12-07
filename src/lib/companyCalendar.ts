@@ -34,6 +34,7 @@ export interface CompanyCalendarEvent {
   microsoft_calendar_id?: string | null
   microsoft_event_id?: string | null
   microsoft_last_synced_at?: string | null
+  microsoft_source_removed_at?: string | null
   superseded_by_event_id?: string | null
   superseded_at?: string | null
   superseded_by_profile_id?: string | null

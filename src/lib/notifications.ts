@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { calendarEventHref, isCalendarEventId } from './calendarEventLink'
 
 // In-app notifications are created by trusted database/worker workflows. The
 // browser can only read and mark the signed-in recipient's notifications read.
@@ -73,6 +74,7 @@ const ALLOWED_NOTIFICATION_PATHS = new Set([
 ])
 
 export function safeNotificationLink(notification: AppNotification) {
+  if (notification.entity_type === 'calendar_event' && isCalendarEventId(notification.entity_id)) return calendarEventHref(notification.entity_id)
   if (notification.entity_type === 'planner_task' && notification.entity_id && UUID_PATTERN.test(notification.entity_id)) {
     return `/admin/work?tab=board&id=${encodeURIComponent(notification.entity_id)}`
   }

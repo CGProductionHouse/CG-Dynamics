@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ActionButton } from '../../components/ui/Buttons'
 import { EmptyState } from '../../components/ui/States'
 import { ClientPicker } from '../../components/ClientPicker'
@@ -33,6 +33,8 @@ import { isOperationallyCompletedStatus } from '../../lib/taskLifecycle'
 import { shiftPlannerMonth } from '../../lib/plannerViews'
 import { changedCompanyEventFields } from '../../lib/companyCalendarDraft'
 import { CalendarPeoplePanel } from '../../components/CalendarPeoplePanel'
+import { useVisibleReadRefresh } from '../../hooks/useVisibleReadRefresh'
+import { isCalendarEventId } from '../../lib/calendarEventLink'
 
 type EventFilter = 'all' | 'cancelled' | CompanyEventType
 type CalendarViewMode = 'calendar' | 'agenda'
@@ -165,8 +167,15 @@ function nextMonthStart(key: string) {
 
 export default function CompanyCalendarPage() {
   const { profile } = useAuth()
+  const [searchParams] = useSearchParams()
+  const requestedEventId = searchParams.get('event')
+  const [linkError, setLinkError] = useState<string | null>(null)
+  const [pendingLinkedEvent, setPendingLinkedEvent] = useState<CompanyCalendarEvent | null>(null)
+  const [linkRetry, setLinkRetry] = useState(0)
   const [events, setEvents] = useState<CompanyCalendarEvent[]>([])
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [refreshError, setRefreshError] = useState<string | null>(null)
   const [tableMissing, setTableMissing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<EventFilter>('all')
@@ -188,18 +197,20 @@ export default function CompanyCalendarPage() {
 
   const canManage = isManagerRole(profile?.role)
 
-  async function load() {
+  async function load(background = false) {
     const requestId = ++loadRequestRef.current
-    setLoading(true)
-    setError(null)
-    setTableMissing(false)
-    setSupersessionMigrationNeeded(false)
+    if (background) setRefreshing(true)
+    else { setLoading(true); setError(null); setTableMissing(false); setSupersessionMigrationNeeded(false) }
     try {
       const result = await listCompanyEvents(
         businessDayBoundaryIso(`${selectedMonth}-01`),
         businessDayBoundaryIso(nextMonthStart(selectedMonth)),
       )
       if (requestId !== loadRequestRef.current) return
+      if (background && (result.tableMissing || result.error || !Array.isArray(result.data))) {
+        setRefreshError('Could not refresh the calendar. Showing last loaded events; dates and people may have changed.'); return
+      }
+      setRefreshError(null)
       setSupersessionMigrationNeeded(Boolean(result.supersessionMigrationNeeded))
       if (result.tableMissing) {
         setTableMissing(true)
@@ -212,21 +223,44 @@ export default function CompanyCalendarPage() {
         return
       }
       setEvents(result.data ?? [])
+      if (background && layers.tasks) setTaskLayerRetry(value => value + 1)
     } catch {
       if (requestId !== loadRequestRef.current) return
-      setError('Could not load events.')
-      setEvents([])
+      if (background) setRefreshError('Could not refresh the calendar. Showing last loaded events; dates and people may have changed.')
+      else { setError('Could not load events.'); setEvents([]) }
     } finally {
-      if (requestId === loadRequestRef.current) setLoading(false)
+      if (requestId === loadRequestRef.current) { setLoading(false); setRefreshing(false) }
     }
   }
 
   const loadEvent = useEffectEvent(load)
 
   useEffect(() => {
+    const requests = loadRequestRef
     const timer = window.setTimeout(() => { void loadEvent() }, 0)
-    return () => window.clearTimeout(timer)
-  }, [selectedMonth])
+    return () => { window.clearTimeout(timer); requests.current++ }
+  }, [selectedMonth, profile?.id])
+  useVisibleReadRefresh(() => load(true), profile?.id ? `${profile.id}/${selectedMonth}` : undefined, loading || refreshing || drawerEvent !== null)
+  const openLinkedEvent = useEffectEvent((event: CompanyCalendarEvent) => {
+    if (drawerEvent) { setPendingLinkedEvent(event); return }
+    setSelectedMonth(businessMonthKey(event.start_at)); setDrawerEvent(event)
+  })
+  useEffect(() => {
+    if (!profile?.id || requestedEventId === null) return
+    let cancelled = false
+    void (async () => {
+      if (!isCalendarEventId(requestedEventId)) { if (!cancelled) setLinkError('This calendar link is invalid. Choose an event below.'); return }
+      try {
+        const result = await getCompanyEvent(requestedEventId)
+        if (cancelled) return
+        if (result.error || !result.data || result.data.id !== requestedEventId || result.data.superseded_by_event_id || result.data.microsoft_source_removed_at) {
+          setLinkError('This event could not be opened. It may have changed or no longer be available.'); return
+        }
+        setLinkError(null); openLinkedEvent(result.data)
+      } catch { if (!cancelled) setLinkError('This event could not be opened. Retry when connected.') }
+    })()
+    return () => { cancelled = true }
+  }, [requestedEventId, profile?.id, linkRetry])
 
   // Optional instance creation must never block the saved operational layer.
   useEffect(() => {
@@ -280,7 +314,7 @@ export default function CompanyCalendarPage() {
       void loadLayers()
     }, 0)
     return () => { cancelled = true; window.clearTimeout(timer) }
-  }, [layers.tasks, selectedMonth, taskLayerRetry])
+  }, [layers.tasks, selectedMonth, taskLayerRetry, profile?.id])
 
   const calendarAuthority = useMemo(() => reconcileCalendarLogicalItems(events, []), [events])
   const canonicalEvents = calendarAuthority.events
@@ -404,10 +438,13 @@ export default function CompanyCalendarPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-white">CG Calendar</h1>
         </div>
-        {canManage && <ActionButton variant="primary" onClick={() => handleCreateEvent()}>
+        <div className="flex items-center gap-2"><button type="button" disabled={loading || refreshing || drawerEvent !== null} onClick={() => void load(true)} className="min-h-11 rounded-lg border border-white/15 px-3 text-xs text-white disabled:opacity-50" aria-label="Refresh calendar">{refreshing ? 'Updating…' : 'Refresh'}</button>{canManage && <ActionButton variant="primary" onClick={() => handleCreateEvent()}>
           New event
-        </ActionButton>}
+        </ActionButton>}</div>
       </div>
+      {refreshError && <p role="alert" className="mb-4 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-100">{refreshError}</p>}
+      {linkError && <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 text-sm text-amber-100"><span>{linkError}</span>{isCalendarEventId(requestedEventId) && <button type="button" onClick={() => setLinkRetry(value => value + 1)} className="min-h-11 rounded-lg border border-white/15 px-3">Retry linked event</button>}</div>}
+      {pendingLinkedEvent && <div role="status" className="mb-4 flex flex-wrap items-center gap-3 text-sm text-brand-primary"><span>Close the current event before opening the linked event.</span><button type="button" disabled={drawerEvent !== null} onClick={() => { setPendingLinkedEvent(null); setLinkRetry(value => value + 1) }} className="min-h-11 rounded-lg border border-white/15 px-3 disabled:opacity-50">Open linked event</button></div>}
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setSelectedMonth(monthKey(new Date()))} className="rounded-md border border-brand-teal/25 bg-brand-teal/[0.07] px-3 py-2 text-xs font-bold text-[#2dd4bf] hover:text-white">Today</button>

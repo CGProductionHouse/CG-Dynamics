@@ -1,3 +1,4 @@
+import { calendarEventHref } from './calendarEventLink'
 import { listTasks, taskStatusDisplayLabel, type CommandCentreTask } from './commandCentre'
 import {
   getEffectiveScheduleDate,
@@ -238,7 +239,7 @@ function toEventItem(event: CompanyCalendarEvent, today: string): MyDayItem {
     priority: event.event_type === 'deadline' ? 'urgent' : 'normal',
     assignedTo: event.assigned_to_name,
     helperNames: [],
-    href: '/admin/cg-calendar',
+    href: calendarEventHref(event.id),
     sortRank,
     durationMinutes: eventDurationMinutes(event),
     startMinutes,
