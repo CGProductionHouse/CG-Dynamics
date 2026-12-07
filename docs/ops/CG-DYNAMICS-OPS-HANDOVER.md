@@ -1,3 +1,42 @@
+## 7 December — Calendar control acceptance and release budget check
+
+Same Agent Two/task/PR #1009; runtime `caeec47d1306fb3f57d717f138acd9c71fc90831`.
+CA requested actual button testing, not visual-only acceptance. Actual company
+Teams Calendar and signed-in live Dynamics were inspected read-only. Local
+regressions reproduced and fixed: phone day panel lacked a selected-date Add
+event action; clearing the month admitted invalid state; open day panels retained
+stale event snapshots after a successful background refresh; Event Type, Location,
+Status and Notes labels did not label their controls. Day details now use the
+existing Calendar styling/imported icon, named close, keyboard focus/escape,
+empty state and role-guarded selected-date creation. No new calendar authority.
+
+221 focused checks pass, zero failures/skips, including isolated SQL. Expanded
+Calendar control tests pass1440/375, full Calendar/Planner save/role/retry tests
+pass1440/375 and actual shell/client-benchmark tests pass1440/390. Build and
+app-bearing bundle pass; changed-page lint has zero errors/warnings. Coverage
+and explicit unverified controls are in the existing January readiness record.
+This is not all-app/all-button, real-send, hosted role or physical-phone acceptance.
+
+Read-only release check: live alias still serves READY
+`dpl_Fep93pikMhxDvWW8FLxgnUgFX1zC`. Company Vercel UI current cycle18Nov–18Dec
+shows5.06/20USD included used, leaving14.94USD below the prior16.70USD serving
+reserve. Existing All Metered Resources budget is0/15USD on-demand after credit,
+notifications50/75/100 and Pause projects100%; no changes. Usage is delayed.
+Full-cycle/weekly catalogue reads exceeded its size limit; CLI59.1.3 could not
+parse the JSONL response. One daily slice is not a cycle total; use the UI receipt.
+No deployment/preview/upload/promotion or billing/hosting change is authorised by
+this check. Recover the exact live workbook source overlay before a combined
+release; the pure Git merge preflight only found two documentation conflicts,
+which does not prove the externally supplied prebuilt workbook's source overlay.
+Never upload the synthetic-loopback QA dist or substitute old main/54ab wholesale.
+
+Both new Calendar migration history entries remain absent in a fresh read and
+their reviewed hashes unchanged. Real staff/device/notification acceptance and
+exact SQL/backend/frontend release gates remain. Own native report
+`2a93e234-7e14-474e-bdf3-70e8db9a36fa`, Active,19:45 SAST/next20:40 SAST;
+original claim/session retained. No unattended wake is proved. Further safe local
+work remains: timed Day/workweek and crew/conflict acceptance in this same lane.
+
 ## 7 December — Neutral staff palette and wider app consistency
 
 CA accepted the Calendar direction but rejected the solid green Planner/task

@@ -1,5 +1,102 @@
 # January CG Calendar readiness — 7 December 2026
 
+## Latest control acceptance — runtime caeec47d
+
+CA explicitly requested Teams-like operation and button-by-button testing. This
+continues the same checklist, task and PR #1009. Source runtime is
+`caeec47d1306fb3f57d717f138acd9c71fc90831`, after the accepted neutral design.
+Actual company Chrome Teams Calendar and Dynamics were inspected read-only;
+company identity was visible in both. Existing workbook tab was owned by another
+browser session and was preserved; separate temporary inspection tabs were used.
+Teams exposes Today, date navigation, Day/Work week/Week/Month and New event.
+Dynamics currently implements Month/Agenda; timed view parity is still open.
+
+Four reproducible defects fixed in the existing Calendar:
+
+- A phone date tap opened a day panel without a way to add an event there. The
+  manager-only Add event now opens the existing draft on the selected SAST date;
+  ordinary staff cannot use the shortcut. Named close/imported icon, trapped
+  keyboard focus, Escape/backdrop close, restored date focus and an empty state
+  are verified. It does not create a record until the existing save flow runs.
+- Clearing the native month picker admitted an empty month. Reuse the existing
+  planner month validator to retain the last valid month.
+- A successful online/background refresh updated the calendar behind the open
+  day panel but left its copied event rows stale. Day details now derive their
+  rows from the same current visible events/tasks. Overflowed events remain
+  reachable and opening a refreshed row uses the latest observed event.
+- Event Type, Location, Status and Notes labels were visually present but did
+  not identify their fields. Native labels now target exact controls.
+
+### Control coverage in the current calendar/task lane
+
+PASS below means the actual local component/handler with isolated data/auth or
+private SQL, not a production write. No blanket all-app/button verdict is given.
+
+| Controls / behavior | Actual evidence | Result / limit |
+| --- | --- | --- |
+| Today, Prev/Next across year, month selection/clear, refresh/in-flight refusal | Calendar controls1440/375 | PASS |
+| Month/Agenda, Events/Planner layers, all eight event filters | Calendar controls1440/375 | PASS |
+| Desktop date add; phone day add/empty state; close, backdrop, Escape, focus return/trap | Calendar controls1440/375 | PASS; staff create shortcut refused |
+| Overflow +more / phone busy day, every returned event reachable; open latest row after online refresh | Calendar controls1440/375 | PASS; six fixture events, no live source writes |
+| Title/type/start/end/all-day/location/status/notes, new-event Close, discard decision | Controls + full Calendar1440/375 | PASS; local draft/mutation transport only |
+| Create/Save, null/error/lost-response exact-ID readback, Retry readback, newer/foreign record refusal | Full Calendar1440/375 + focused SQL | PASS isolated; production create/role acceptance remains |
+| Cancel event, Keep event/Confirm cancellation, history, duplicate-click/in-flight guards | Full Calendar1440/375 + focused cancellation tests | PASS isolated; no real event cancelled |
+| People select/remove, Save people, Check saved people, revision/refusal/retry, inactive/directory failures | Full Calendar1440/375 + Calendar people SQL | PASS isolated; both new migrations not released |
+| Duplicate Review, Open native/Outlook, Close, declined confirmation, error/reviewed IDs+revisions | Controls1440/375 + identity tests | PASS isolated; successful production supersession not attempted |
+| Client visibility eligibility, Turn on/off failures/replay/dirty guards | Controls eligibility + actual-handler tests | PASS isolated; no publication or live share toggle |
+| Exact notification event link, invalid/missing/retry and draft protection | Full Calendar1440/375 | PASS isolated; real notification delivery/device click is OPEN |
+| Planner Board/Grid/Calendar/Charts, filters/history, assignment/date/status/notes/checklist save, archive/retry | Planner1440/375 + SQL | PASS isolated; real staff role/device acceptance OPEN |
+| Staff shell, navigation, My Day, task drawer, People and client style isolation | Staff shell1440/390 | PASS isolated; not every specialist/admin button |
+| Day/Work week/Week time grids, crew availability/conflict acceptance | Actual Teams reference only | OPEN local implementation/acceptance; do not advertise as implemented |
+| Provider connect/disconnect, invitations/role grants, billing, publishing, broad Microsoft actions | Explicit protected boundaries | NOT exercised live; do not use a button sweep to authorise them |
+
+221 focused tests pass0fail0skip; existing private PGlite ran both calendar SQL
+cases. Full Calendar and Planner browser acceptance passes1440/375; shell passes
+1440/390. Initial Planner invocation omitted its required synthetic environment
+and could not mount the grid; with that environment it passes, no Planner source
+change. Early selector guesses in the new test were corrected before the real
+failing assertions were recorded. Before logs reproduce missing phone action,
+invalid month, missing field label and stale day readback; after/final pass.
+
+Build/actual app graph pass: entry `index-CP3QHOkn.js`546,592bytes links
+`CompanyCalendarPage-DsB-CAXK.js`52,658bytes containing the actual new controls.
+CSS `index-Co2d-s34.css` unchanged. Changed-page ESLint zero errors/warnings;
+existing broader six warnings remain unchanged. Diff check passes. Build uses
+synthetic loopback values and MUST NOT be deployed. Logs under the same private
+`calendar-readiness-20261207`: `calendar-controls-*`, with day screenshots in
+`neutral-review/calendar-day-controls-{1440,375}.png` and shell in `control-review`.
+
+### Current release facts and exact gates
+
+Live deployment freshly read back READY as
+`dpl_Fep93pikMhxDvWW8FLxgnUgFX1zC`; retain it serving. Its supplied archive and
+previous rollback remain in the existing workbook release record. Do not rerun
+that release or assume the labelled54ab base includes the later workbook overlay.
+A non-mutating Git merge-tree against54ab reports only two doc conflicts
+(`CG-DYNAMICS-OPS-HANDOVER`, `CLIENT-OPENING-VIEWPORT`), but this is a preliminary
+tracked-source check, not exact prebuilt-source or combined runtime acceptance.
+
+Company Vercel UI current18Nov–18Dec cycle:5.06/20USD included used, indicative
+14.94USD remaining, below the protected16.70USD serving reserve. Existing sole
+All Metered Resources budget remains0/15USD on-demand after included credit,
+notifications50/75/100%, Pause projects100%. No settings changed. UI warns usage
+can be one hour old. Full/weekly billing catalogue reads exceeded4MB; one daily
+slice is not a cycle total; CLI59.1.3 failed to parse returned JSONL. Do not derive
+reserve clearance from partial ledger reads. Exact combined source/artifact,
+rollback, fresh eligible budget/release authority and stage role/routes/phones
+remain required before any cloud action.
+
+Fresh migration history query returns neither `20261207085503` nor
+`20261207120237`/their exact names. Both file hashes unchanged. These releases and
+controlled real staff/device/notification checks remain unapproved/unperformed.
+No production feature SQL/Edge/frontend change, Vercel operation, real staff
+notification, Microsoft write, provider/account/content/publication change.
+
+Own native report `2a93e234-7e14-474e-bdf3-70e8db9a36fa`, Active, recorded
+19:45 SAST/next20:40 SAST, on the same original claim/task. This is not proof of
+an unattended wake. Further independent local work remains: timed Day/workweek
+and crew/conflict acceptance, while the exact live workbook overlay is recovered.
+
 CA assigned this existing MSI Codex session to develop the operational CG Calendar
 and ChatGPT workflow for the end-December transition. January 2027 readiness is
 the target; this receipt does not declare the Microsoft cutover complete.
