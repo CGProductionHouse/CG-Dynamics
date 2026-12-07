@@ -1,5 +1,25 @@
 # January CG Calendar readiness — 7 December 2026
 
+## Legacy overlay correction — same combined candidate
+
+The floating plus in CA's screenshot is the legacy in-app chat launcher. It is
+now removed from the actual staff shell, with its obsolete fullscreen hiding and
+desktop padding. The shared day publisher remains for Hub consumers, notifications
+still load after the critical shell, and mobile navigation remains available.
+No connector, legacy backend, archive data or broad #995 retirement patch changed.
+The layout no longer imports/mounts that composer; the existing source file stays
+untouched for #995/history.36 focused shell/startup/context/legacy-component checks
+pass. The staff browser fixture no longer stubs the composer: it advances past
+background startup, verifies notification refresh ran and confirms the actual
+layout has no Open CG Assistant control.1440/390 checks pass.
+
+The first full combined run at364ff7a3 was deliberately interrupted by stopping
+only its identified unit-test driver tree, so this final UI correction could be
+included. Its incomplete receipt/log is preserved and is NOT accepted evidence.
+No user browser/staff process was stopped. A fresh frozen run is required after
+final build. Acceptance logs now stream directly to private files rather than
+buffering the entire suite in MSI memory; all exit/totals/stable-tree checks remain.
+
 ## Phone screenshot corrections and combined source — 7 December, 23:10 SAST
 
 CA's real phone screenshots show the old live interface and legacy Assistant

@@ -49,7 +49,7 @@ const data=`
   return {today:'2026-12-07',todayLabel:'Monday 7 December',userName:'Christie-Ann',diagnostics:{errors:[]},overdue:[],dueToday:[first,second],upcoming:[],tasks:[first,second],events:[],deliverables:[],timelineBlocks:[],summary:{currentTask:first,nextTask:second,plannedMinutes:180,availableMinutes:540,workloadWarning:null}};
  };
  export const myDayDateLabel=item=>item.date==='2026-12-07'?'Today':item.date,sourceAccent=()=>'',sourceLabel=()=> 'Task';
- export const listMyNotifications=async()=>({data:[],error:null}),unreadNotificationCount=async()=>({count:0,error:null}),refreshAssistantDayNotifications=async()=>({data:null,error:null});
+ export const listMyNotifications=async()=>({data:[],error:null}),unreadNotificationCount=async()=>({count:0,error:null}),refreshAssistantDayNotifications=async()=>{window.__notificationChecks=(window.__notificationChecks??0)+1;return {data:null,error:null}};
  export const markAllNotificationsRead=refuse,markNotificationRead=refuse,dismissAssistantNotification=refuse,snoozeAssistantNotification=refuse,safeNotificationLink=()=>null;
 `
 const fixture={name:'staff-design',enforce:'pre',
@@ -58,7 +58,6 @@ const fixture={name:'staff-design',enforce:'pre',
   const p=id.replaceAll('\\','/');const relative=p.includes('/src/')?'src/'+p.split('/src/').at(-1):'';
   if(baseline&&['src/pages/admin/AdminLayout.tsx','src/pages/admin/CompanyCalendarPage.tsx','src/components/CalendarPeoplePanel.tsx','src/pages/admin/MyDayPage.tsx','src/components/ui/Buttons.tsx','src/components/ui/PremiumCard.tsx','src/components/ui/States.tsx','src/components/layout/PageShell.tsx','src/components/operations/TaskDetailDrawer.tsx'].includes(relative))code=execFileSync('git',['show','41f06424:'+relative],{encoding:'utf8'});
   if(p.endsWith('/contexts/AuthContext.tsx'))return `export {useAuth} from 'virtual:staff-design-data'`;
-  if(p.endsWith('/components/assistant/GlobalAssistantComposer.tsx'))return 'export const GlobalAssistantComposer=()=>null';
   if(p.endsWith('/lib/notifications.ts'))return `export * from 'virtual:staff-design-data'`;
   if(p.endsWith('/components/CalendarPeoplePanel.tsx'))return code.replace("from '../lib/calendarPeople'","from 'virtual:staff-design-people'");
   if(p.endsWith('/pages/admin/CompanyCalendarPage.tsx'))return code.replace(/from '(\.\.\/\.\.\/(?:lib\/(?:companyCalendar|planner|recurrence)|contexts\/AuthContext))'/g,"from 'virtual:staff-design-data'");
@@ -94,6 +93,7 @@ try{
   await page.clock.install({time:new Date('2026-12-07T10:00:00+02:00')});
   await page.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin==='http://127.0.0.1:54047')return route.continue();assert.equal(url.origin,'http://127.0.0.1:1','No external request');const rpc=url.pathname.split('/').at(-1);assert.ok(route.request().method()==='GET'||['client_published_reports','client_monthly_strategy','client_portal_visibility_contract_version','client_portal_month_ahead_posts_v2','client_portal_month_ahead_events','website_lead_metrics'].includes(rpc),'No application write: '+route.request().method()+' '+url.pathname);return route.fulfill({json:rpc==='client_portal_visibility_contract_version'?1:[]})});
   await page.goto('http://127.0.0.1:54047/admin/cg-calendar',{waitUntil:'domcontentloaded'});await page.getByRole('heading',{name:'CG Calendar',exact:true}).waitFor();
+  if(!baseline){await page.clock.runFor(2000);await page.waitForFunction(()=>window.__notificationChecks>0);assert.equal(await page.getByRole('button',{name:'Open CG Assistant',exact:true}).count(),0,'actual shell has no legacy floating chat launcher');assert.ok(await page.locator('main').isVisible());}
   await page.screenshot({path:join(output,`${baseline?'before':'after'}-calendar-${width}.png`),fullPage:true});
   if(!baseline){assert.equal(await page.locator('.calendar-weekday').first().textContent(),'Mon');const seventh=page.locator('[data-calendar-date="2026-12-07"]');if(width===1440)assert.equal(await seventh.evaluate(el=>[...el.parentElement.children].indexOf(el)%7),0,'Monday-first aligns7December');}
   if(width<768)await page.getByRole('button',{name:'Agenda',exact:true}).click();

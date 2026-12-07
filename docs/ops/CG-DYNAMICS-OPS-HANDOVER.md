@@ -1,3 +1,15 @@
+## Same candidate — remove the legacy floating chat from the actual shell
+
+The plus overlay in CA's screenshot is the old composer. Removed its layout
+import/render/fullscreen hiding/extra padding; retained shared Hub day provider
+and deferred notifications. No legacy backend/connector/data or broad #995 patch.
+Actual shell browser now uses no composer stub and checks after background startup:
+no chat launcher, notifications refreshed, navigation reachable.1440/390 and36
+focused checks pass. First full run364ff7a3 interrupted only its identified QA
+driver tree to include this last correction; incomplete receipt retained, no
+pass claimed. Fresh frozen combined acceptance next. Logs stream to private
+files to avoid parent-process buffering; exit/totals/hash/stable-tree guards intact.
+
 ## 7 December, 23:10 SAST — Real phone launch gap reproduced; combined UI candidate
 
 Same Calendar PR #1009/task/Agent Two. CA's real phone still shows the old serving

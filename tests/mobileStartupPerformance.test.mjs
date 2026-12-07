@@ -25,11 +25,10 @@ test('non-current route pages are split out of the mobile startup bundle', () =>
   assert.match(layout, /<Suspense fallback=[\s\S]*<Outlet \/>/)
 })
 
-test('Assistant and notification work wait until after the critical shell render', () => {
-  assert.match(layout, /const GlobalAssistantComposer = lazy/)
+test('legacy chat never mounts and notification work waits for the critical shell', () => {
+  assert.doesNotMatch(layout, /GlobalAssistantComposer|assistantFullscreen/)
   assert.match(layout, /scheduleWhenIdle/)
   assert.match(layout, /requestIdleCallback/)
-  assert.match(layout, /setBackgroundReady\(true\)/)
-  assert.match(layout, /backgroundReady && <Suspense fallback=\{null\}>/)
+  assert.match(layout, /const cancelIdle = scheduleWhenIdle\(\(\) => \{\s*pollNotifications\(\)/)
   assert.doesNotMatch(layout, /setTimeout\(pollNotifications, 0\)/)
 })

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { after, before, test } from 'node:test'
 import { createServer } from 'vite'
 
-// Mobile CG Assistant: focused full-screen experience.
+// Retained legacy component contract; it is no longer mounted in the staff shell.
 //
 // These lock the behaviour proven in the browser at iPhone viewports (390x844
 // portrait and 844x390 landscape): the sheet is sized to the VISUAL viewport so
@@ -82,17 +82,16 @@ test('opening the sheet freezes the page behind and restores its scroll on close
   assert.match(composer, /useBodyScrollLock\(mobileFullscreen\)/)
 })
 
-test('the page behind cannot be tapped or reached by assistive tech', () => {
-  assert.match(layout, /aria-hidden=\{assistantFullscreen \|\| undefined\}/)
-  assert.match(layout, /inert=\{assistantFullscreen \|\| undefined\}/)
+test('the retained legacy modal contract does not hide the active staff workspace', () => {
+  assert.doesNotMatch(layout, /assistantFullscreen|GlobalAssistantComposer/)
   assert.match(composer, /aria-modal=\{mobileFullscreen \? true : undefined\}/)
   assert.match(composer, /role=\{mobileFullscreen \? 'dialog' : undefined\}/)
 })
 
 // ── Navigation hides and reliably comes back ─────────────────────────────────
-test('the bottom navigation is removed while the sheet is open, not merely covered', () => {
-  assert.match(layout, /\{!assistantFullscreen && \(\s*<nav[\s\S]*?Primary mobile navigation/)
-  assert.match(layout, /<GlobalAssistantComposer onMobileFullscreenChange=\{setAssistantFullscreen\} \/>/)
+test('staff mobile navigation remains available without a floating chat overlay', () => {
+  assert.match(layout, /<nav[^>]*aria-label="Primary mobile navigation"/)
+  assert.doesNotMatch(layout, /!assistantFullscreen|<GlobalAssistantComposer/)
 })
 
 test('the navigation can never be left hidden if the composer unmounts while open', () => {

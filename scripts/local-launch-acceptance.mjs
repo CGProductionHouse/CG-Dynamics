@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync, openSync, closeSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -106,10 +106,14 @@ function run() {
     for (const step of plan) {
       console.log(`LOCAL ${step.name}`)
       const stepEnv = { ...env, NODE_OPTIONS: step.name === 'typescript' ? '--max-old-space-size=1536' : '--max-old-space-size=768' }
-      const result = spawnSync(process.execPath, step.args, { env: stepEnv, encoding: 'utf8', timeout: step.name === 'full-supported-suite' ? 1800000 : 900000, maxBuffer: 64 * 1024 * 1024 })
-      const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`
       const log = join(tmpdir(), `cg-local-launch-${receipt.source_sha.slice(0, 12)}-${step.name}.log`)
-      writeFileSync(log, output)
+      // Keep a readable live log and avoid buffering a long suite in MSI memory.
+      const fd = openSync(log, 'w')
+      let result
+      try {
+        result = spawnSync(process.execPath, step.args, { env: stepEnv, stdio: ['ignore', fd, fd], timeout: step.name === 'full-supported-suite' ? 1800000 : 900000 })
+      } finally { closeSync(fd) }
+      const output = readFileSync(log, 'utf8')
       const item = { name: step.name, exit: result.status, log, log_sha256: digest(output) }
       receipt.steps.push(item)
       if (result.error || result.status !== 0) throw new Error(`Local acceptance stopped at ${step.name}; inspect local log`)
