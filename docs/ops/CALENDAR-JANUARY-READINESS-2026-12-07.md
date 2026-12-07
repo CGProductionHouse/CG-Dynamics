@@ -6,8 +6,8 @@ the target; this receipt does not declare the Microsoft cutover complete.
 
 ## Current owner and live workbook
 
-- Agent: **Nolan Dynamics Codex — CA MSI**, key `dynamics-codex-ca-msi`.
-  Existing chat title: Nolan Agent 2 Codex — CA MSI, session
+- Agent: **Nolan Agent 2 Codex — CA MSI**, key `dynamics-codex-ca-msi`.
+  CA confirmed this exact roster/chat name on 7 December. Existing session
   `01a0bd6e-b8d9-7693-b55a-30f926814341`, computer CA-MSICyborg15.
 - Canonical task: `626d7233-9c23-498a-9597-15cd29a932b7`, readiness due
   31 December. Human owner remains CG Production House Admin.
@@ -23,6 +23,15 @@ the target; this receipt does not declare the Microsoft cutover complete.
   were preserved; the same task received a connector progress comment and fresh
   readback instead. No additional native Agent report is claimed from that failed
   UI refresh; the original Active claim/check-in remains historical evidence.
+- Superseding live workbook report `d724593c-040f-4c85-a9f3-6a005270884c`
+  was recorded 7 December 13:24 SAST after CA's explicit name correction.
+  The existing roster row was renamed in place: nine agents, one exact label,
+  original claim retained. Report state Active, next review 14:00 SAST; exact
+  session, task, PR and continuation action are recorded for Nolan Cloud.
+  Update this same native report stream after every material increment, blocker
+  and before handoff, with evidence/revision, next action and future check-in.
+  Task comments supplement the native Agent report; they do not replace it.
+  This saved continuation record does not establish that remote waking works.
 - Owner issue: #712; Microsoft coexistence #325; supervision #381. Source branch
   `codex/calendar-january-readiness-20261207`, base main `b524a9f9`.
 - Draft review: [PR #1009](https://github.com/CGProductionHouse/CG-Dynamics/pull/1009).

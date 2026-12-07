@@ -1,3 +1,18 @@
+## 7 December — CA confirms Nolan Agent 2 Codex MSI identity and progress reporting
+
+Canonical roster/chat name is **Nolan Agent 2 Codex — CA MSI**. Existing key
+`dynamics-codex-ca-msi`, Calendar task `626d7233-9c23-498a-9597-15cd29a932b7`,
+PR #1009 and MSI session remain unchanged. Roster corrected in place; fresh
+independent readback confirms nine agents, one exact label and one original claim.
+Native workbook report `d724593c-040f-4c85-a9f3-6a005270884c` is Active,
+recorded 13:24 SAST, next review 14:00 SAST. Same-task connector comment records
+the exact session/worktree/PR and continuation target for Nolan Cloud.
+Update this native Agent report after each material increment/blocker and before
+handoff, alongside the existing task and GitHub continuity. Task comments alone
+are not native Agent progress. Remote wake execution remains unverified; do not
+claim an unattended worker or start a duplicate. No Calendar feature release,
+new automation, permissions, Microsoft or Vercel changes.
+
 ## 7 December — Calendar recipient readback closes multi-person My Day gap
 
 Same agent/task/#712/PR #1009. Reproduced actual My Day dropping a two-person
