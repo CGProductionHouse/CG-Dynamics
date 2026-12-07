@@ -1,3 +1,18 @@
+## 7 December, 23:56 SAST — Combined acceptance correction
+
+Same Calendar PR1009/task/Agent Two. Frozen combined headdece6680 full suite:
+4,530 total/4,509 pass/4 fail/17 explicit skips; retained failed receipt, not
+accepted. Four compatibility failures corrected: duplicate-panel copy, guarded
+old Assistant→Hub alias, valid hashed preview-logo fixture and cg2→cg3 source
+alignment to already-live MCP109. Saved hosted file equals corrected helper;
+no backend redeploy.69 affected checks now pass with disposable SQL, zero skips;
+build/diff pass. Fresh full combined acceptance is next. Existing cg2 links and
+preview privacy checks retained. First targeted run missing synthetic env failed
+setup and is retained, not misreported. Current live frontend still Fep93pik;
+no Vercel operation or real staff sends. Company usage5.08/20USD,14.92 remaining;
+0/15 on-demand Pause protection unchanged. Existing16.70 reserve/#679 exact
+frontend-release gate remains unresolved. Details in the same January record.
+
 ## Same candidate — remove the legacy floating chat from the actual shell
 
 The plus overlay in CA's screenshot is the old composer. Removed its layout

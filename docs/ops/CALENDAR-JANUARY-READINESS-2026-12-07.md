@@ -1,5 +1,32 @@
 # January CG Calendar readiness — 7 December 2026
 
+## Combined acceptance correction — 7 December, 23:56 SAST
+
+The frozen combined run at `dece6680` completed:4,530 total,4,509 pass,
+4 fail,17 explicit skips. Its failed receipt/log are retained; it is not a
+release pass. All four failures are traced: old duplicate-panel copy, obsolete
+Assistant-route expectation, a legacy unhashed preview-image fixture and the
+source connector's cg2 link version versus the already-serving cg3 projection.
+Updated the first three expectations to the intended current contracts and
+aligned the one connector source constant to the saved, verified live MCP109
+file. The helper is exactly equal after that correction; no backend release.
+Legacy cg2 links still resolve and hostile/private preview URLs remain refused.
+
+All69 affected checks pass with disposable SQL enabled, zero skips. The first
+targeted invocation omitted the synthetic public environment and failed setup;
+its log is retained separately. Corrected invocation supplied loopback fixture
+configuration. Combined build and diff checks pass. Fresh frozen full acceptance
+is next; this is not a claim that the previous failed run passed. No runtime
+frontend change since `dece6680`; the source-version alignment already runs live.
+
+Current serving/rollback remains Fep93pik. The fresh company usage read showed
+5.08/20USD included usage (14.92 remaining), cycle18Nov–18Dec, up to one-hour
+lag. Existing0/15USD on-demand pause protection is unchanged. The previously
+protected16.70USD serving reserve is not cleared by this receipt; exact #679
+frontend release authority remains required. Only existing public frontend keys
+were inspected without printing their values; no new keys, privileged credentials,
+session copying, cloud upload, production data or staff notification changes.
+
 ## Legacy overlay correction — same combined candidate
 
 The floating plus in CA's screenshot is the legacy in-app chat launcher. It is
