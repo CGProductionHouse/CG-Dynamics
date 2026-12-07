@@ -64,13 +64,13 @@ test('actual isolated SQL: canonical recipient delta → notification → existi
     await db.exec(push.slice(push.indexOf('create or replace function public.queue_notification_web_push()'),push.indexOf('create or replace function public.generate_due_assistant_notifications()')))
     for(const [n,user,active,expires] of [[20,2,true,null],[21,2,true,null],[22,3,false,null],[23,3,true,'2000-01-01'],[24,4,true,null]]) await db.query('insert into web_push_subscriptions values($1,$2,$3,$4)',[id(n),id(user),active,expires])
     for(const n of [10,11,12])await db.query("insert into company_calendar_events(id,title,notes) values($1,'PRIVATE CLIENT SHOOT','PRIVATE NOTES')",[id(n)])
-    await db.exec(read('supabase/migrations/20261207085503_calendar_event_people.sql'))
+    await db.exec(read('supabase/migrations/20261207200223_calendar_event_people.sql'))
     const revision=async n=>(await db.query('select updated_at::text v from company_calendar_events where id=$1',[id(n)])).rows[0].v
     const save=async(n,people,key=crypto.randomUUID())=>(await db.query('select public.set_company_calendar_event_people($1,$2::uuid[],$3,$4) v',[id(n),people.map(id),await revision(n),key])).rows[0].v
     const count=async table=>(await db.query(`select count(*)::int n from ${table}`)).rows[0].n
     await db.exec(`select set_config('test.uid','${id(1)}',false)`)
     await save(12,[2,3]);assert.equal(await count('notifications'),0,'baseline proves people saves create no notifications/outbox')
-    await db.exec(read('supabase/migrations/20261207120237_calendar_people_notifications.sql'))
+    await db.exec(read('supabase/migrations/20261207200307_calendar_people_notifications.sql'))
     const rev=await revision(10),key=id(40)
     const first=(await db.query('select public.set_company_calendar_event_people($1,$2::uuid[],$3,$4) v',[id(10),[id(2),id(3)],rev,key])).rows[0].v
     assert.equal(await count('notifications'),2)

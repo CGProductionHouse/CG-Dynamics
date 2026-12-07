@@ -1,4 +1,47 @@
-## 7 December — Calendar control acceptance and release budget check
+## 7 December, 22:18 SAST — Calendar backend released; frontend integration held
+
+Same Agent Two (`dynamics-codex-ca-msi`), task
+`626d7233-9c23-498a-9597-15cd29a932b7`, PR #1009. Timed Day/Work week/Week and
+exact-ID People/overlap review now pass isolated desktop/phone acceptance alongside
+Month/Agenda, Planner and the neutral staff interface. Runtime `e171e7c3`;
+complete same-runtime acceptance receipt `bbff1da3`: 4,406 pass/0 fail/17 explicit
+skips, seven mandatory PostgreSQL groups and all 27 browsers. QA-only final
+assertion correction retained verified successful earlier logs; not a blanket
+second suite rerun. Details and remaining role/device gates are in the existing
+`CALENDAR-JANUARY-READINESS-2026-12-07.md`; local synthetic QA dist must not upload.
+
+CA explicitly approved the two Calendar SQL migrations and MCP108 overlay after
+acceptance. **COMPLETE, DO NOT REPLAY:** actual official history versions
+`20261207200223_calendar_event_people` and
+`20261207200307_calendar_people_notifications` (original reviewed labels085503 /
+120237, unchanged SQL hashes). Local filenames aligned to actual applied IDs.
+MCP **109 ACTIVE**, SHA
+`5e6100eec6b2ca9000a706d3c9d43bef35192bb68320a1ec68abf4683fbce871`:
+80 files independently matched, 74 unrelated hosted files unchanged, settings /
+auth / permissions / secrets retained. Existing notification queue wiring enabled;
+zero assignment rows/receipts/new Calendar notices; no staff test sends/backfill.
+Live My Day membership read succeeds. Company ChatGPT app refreshed once; actual
+UI lists both new assignment tools and updated My Day (71 total actions). Personal
+app refresh, live assignment write and receiving-device delivery remain unverified.
+RLS/ACL and isolated role/idempotency tests pass; expected advisor notices for the
+private deny-all receipt table and two guarded public wrappers are documented.
+
+**No frontend/Vercel release authorised by that approval.** Retain current serving
+workbook and rollback; #679 reserve/explicit staged release gate remains. Recovered
+original Agent-source review ZIP SHA
+`7ab23ae3c866bbff7a12462b2e06915fe4b44c544861a9196188616aee7d0503` contains
+patches for isolated3edfacca and PR990dd998fba. It does not yet establish the full
+serving overlay; Calendar branch lacks NolanOverview, so do not apply it directly
+or replace current workbook with older main. Next independent step is recover /
+reconcile the listed Studio source patch/preflight package into an isolated
+combined source candidate, preserving #990/#991/other owners. Browser transport
+failed during source navigation; company sessions/pinned tabs were preserved.
+No Microsoft/provider/content changes. Own native report
+`d879bcb5-7dc2-4208-89ab-61d04556be1e`, Active22:18/next23:18 SAST; exact task and
+original claim. Google Control Centre exact target remains unresolved; no guessed
+tracker write or unattended-wake claim.
+
+## Historical: 7 December — Calendar control acceptance and release budget check
 
 Same Agent Two/task/PR #1009; runtime `caeec47d1306fb3f57d717f138acd9c71fc90831`.
 CA requested actual button testing, not visual-only acceptance. Actual company

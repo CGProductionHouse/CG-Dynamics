@@ -1,6 +1,113 @@
 # January CG Calendar readiness — 7 December 2026
 
-## Latest control acceptance — runtime caeec47d
+## Current acceptance and approved backend release — 7 December, 22:18 SAST
+
+Same PR #1009, task `626d7233-9c23-498a-9597-15cd29a932b7` and **Nolan Agent 2
+Codex — CA MSI**. Runtime `e171e7c30bb63b623ac82dc0232b023203b2fe9e` adds the
+Teams-reference Day, Work week and Week time grids alongside Month and Agenda.
+It keeps SAST dates, all-day/due rows, overnight clipping, keyboard navigation,
+manager-only time-slot creation and phone scrolling in the existing Calendar.
+Opt-in People and timing filters use exact current membership IDs. Overlap review
+distinguishes shared-person collisions from unknown end times or missing crew;
+it does not claim Outlook free/busy. Client Schedule and Planner remain separate.
+
+### Same-runtime full local acceptance
+
+Final receipt `cg-local-launch-bbff1da3c48e-resumed.json` is
+`LOCAL_CODE_ACCEPTANCE_PASS`, stable tree, completed 20:00 UTC. Full supported
+suite on frozen `9396b18f588a8a5413cb421b04fc91e5dea633e2`: **4,423 total,
+4,406 pass, 0 fail, 17 explicit skips**, zero cancellations/todos. Seven mandatory
+disposable PostgreSQL groups ran; optional staff PGlite groups also ran. The 17
+skips are the separately gated Instagram SQL (16) and optional registry SQL (1).
+The Windows Bash setup fixture remains explicitly excluded, not passed.
+
+TypeScript/build and all **27 browser fixtures** pass. The original full run
+stopped at a stale report fixture expecting a comparative platform winner from
+Facebook-only data. QA commit `bbff1da3c48ec80b89aee27c0456a51678508e29` changes
+only that assertion. A private controller verified identical runtime, lockfile,
+test files and hashes of all 18 reused successful logs, then ran the remaining
+12 browser fixtures serially. This is verified same-runtime evidence reuse, not
+a second whole-suite run on bbff. Earlier failed receipts remain preserved.
+No production reporting logic was changed to satisfy that assertion.
+
+Calendar Month/Agenda/Day/Work week/Week, crew/recovery, Planner and staff shell
+checks passed on desktop/phone viewports. Gallery `neutral-review/app-review.html`
+contains 17 actual local screen pairs, labelled sample data. Client overview
+screens remain byte-identical at 1440/390. Build/app-bearing graph/scoped lint
+and diff checks pass. The local QA dist uses synthetic loopback settings:
+**NEVER upload it**. Viewport tests do not prove physical Safari or real push.
+
+### Exact CA-approved production release — complete; do not replay
+
+CA explicitly approved the two Calendar migrations and MCP108 overlay after full
+local acceptance, excluding frontend/Vercel, actual staff test sends, Microsoft
+and other-agent changes. Official migration calls assigned these history IDs;
+local filenames now match the applied history while SQL bytes remain unchanged:
+
+| Applied version/name | SQL SHA-256 |
+| --- | --- |
+| `20261207200223_calendar_event_people` | `1dba279e6d1a26f2385a1c90ef4c5e25e42882b9e60a45bd3666d698f9e83965` |
+| `20261207200307_calendar_people_notifications` | `165f3bf0ac2ac79558c82eb3ed98a1a0442645251811251e96136c42bc190d62` |
+
+Original reviewed version labels were `20261207085503` and `20261207120237`.
+Do not replay the original versions. Fresh history/object reads confirmed both
+applications, both enabled notification triggers and zero assignment rows,
+receipts or new Calendar notices. No backfill, real event or staff test send.
+37 focused checks pass after the filename-only alignment. Eleven private
+compatibility checks also passed with production's existing `now()` timestamp
+trigger semantics; no timestamp function change was required.
+
+`cg-dynamics-mcp` is **109 ACTIVE**, bundle SHA-256
+`5e6100eec6b2ca9000a706d3c9d43bef35192bb68320a1ec68abf4683fbce871`.
+Three existing files changed, three helpers added, **74 unrelated hosted files
+byte-identical**. Independent source readback matched all 80 uploaded files.
+JWT/import-map settings, existing OAuth, permissions, secrets and other functions
+were preserved. All 69 existing action schemas/annotations remain; two Calendar
+tools were added. Company ChatGPT's existing CG Dynamics app was refreshed once:
+its actual UI now lists 71 actions (36 write/35 read), including
+`get_calendar_event_people`, `set_calendar_event_people` and updated `get_my_day`.
+Live authenticated My Day readback returned membership state `available`, complete
+event range and no errors. No new assignment write or staff notification was used
+as a production smoke test; personal ChatGPT discovery was not checked this turn.
+
+RLS/ACL readback confirms anon denial, active staff read-only membership access,
+no authenticated direct writes, manager-guarded set RPC and service-only MCP
+bridge. The private receipts schema has no caller usage/direct access. Security
+advisors add the expected deny-all private-table info and two guarded public
+SECURITY DEFINER wrapper warnings; existing anonymous exposure is not expanded.
+Role denials, revision/idempotency and recipient changes passed isolated SQL.
+
+### Remaining release and real-device gates
+
+The new Calendar/staff **frontend is not live**. Existing workbook deployment
+`dpl_Fep93pikMhxDvWW8FLxgnUgFX1zC` remains serving; keep
+`dpl_C97JNzQ87dHZFQh6w7VA9cyRtu89` as its recorded rollback. No Vercel operation
+or budget/hosting change occurred. Last fresh cycle receipt remains below the
+protected serving reserve; #679 and exact new frontend authority still apply.
+
+Recovered company ChatGPT document
+`CG-Dynamics-workbook-agent-assignment-review.zip` (SHA-256
+`7ab23ae3c866bbff7a12462b2e06915fe4b44c544861a9196188616aee7d0503`)
+contains original and PR990 Agent-control patches. README identifies original
+isolated base `3edfacca` (not in local Git) and PR990 base `dd998fba`. This is a
+source-recovery lead, **not yet proof of the complete serving overlay**. Current
+Calendar branch has no NolanOverview source, so the patch correctly refuses to
+apply here. Do not substitute old main, reconstruct minified JS, overwrite #990,
+or apply the workbook SQL included in that source package. Company Library also
+lists a Studio preflight ZIP/reporting patch; retrieve through the existing
+company session when browser control is usable. Latest source-viewer navigation
+lost browser transport; no browser restart, credential copy or session change.
+
+Next: reconcile the recovered patches with the matching serving workbook source,
+prepare/test one combined source artifact, then exact authorised staged release
+and signed-in admin/staff/denied-client/phone acceptance. Real notification
+delivery, receiving-device click, cross-device freshness and authorised staff
+assignment write/readback remain explicit controlled acceptance gates. This
+backend release does not prove any of those, nor the January Microsoft cutover.
+Own native report `d879bcb5-7dc2-4208-89ab-61d04556be1e`, Active, recorded
+22:18 SAST/next23:18 SAST; same original claim and task. No unattended wake proved.
+
+## Historical control acceptance — runtime caeec47d (superseded above)
 
 CA explicitly requested Teams-like operation and button-by-button testing. This
 continues the same checklist, task and PR #1009. Source runtime is

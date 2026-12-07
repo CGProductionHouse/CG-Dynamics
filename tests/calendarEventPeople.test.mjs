@@ -117,7 +117,7 @@ test('actual isolated PostgreSQL: roles, atomic multi-person save, revisions, re
       update company_calendar_events set superseded_by_event_id='${id(10)}' where id='${id(14)}';update company_calendar_events set microsoft_source_removed_at=now() where id='${id(15)}';
       update company_calendar_events set microsoft_source_type='outlook_event' where id='${id(16)}';update company_calendar_events set status='completed' where id='${id(17)}';`)
     assert.equal((await db.query("select to_regclass('public.company_calendar_event_assignees') v")).rows[0].v,null,'baseline reproduces missing multi-person model')
-    await db.exec(readFileSync('supabase/migrations/20261207085503_calendar_event_people.sql','utf8'))
+    await db.exec(readFileSync('supabase/migrations/20261207200223_calendar_event_people.sql','utf8'))
     async function login(n,role='authenticated') {await db.exec(`reset role;select set_config('test.uid','${n?id(n):''}',false);select set_config('test.authrole','${role}',false);set role ${role}`)}
     async function read(n=10,key=null){return (await db.query('select public.read_company_calendar_event_people($1,$2) result',[id(n),key])).rows[0].result}
     async function save(n,ids,revision,key){return (await db.query('select public.set_company_calendar_event_people($1,$2::uuid[],$3,$4) result',[id(n),ids,revision,key])).rows[0].result}
