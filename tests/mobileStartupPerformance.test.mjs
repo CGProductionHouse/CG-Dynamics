@@ -12,6 +12,7 @@ test('installed app opens the authenticated home and generic notifications open 
   assert.equal(manifest.id, '/', 'Keep the installed app identity')
   const worker = read('../public/sw.js')
   assert.match(worker, /const DEFAULT_PATH = '\/admin\/cg-hub'/)
+  assert.match(app, /path="\/admin\/assistant" element=\{<Navigate to="\/admin\/cg-hub" replace \/>\}/, 'Already-installed shortcuts must also leave the legacy chat')
   assert.match(app, /if \(profile.role === 'client'\) return <Navigate to="\/client"/)
 })
 

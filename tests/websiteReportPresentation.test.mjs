@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createServer } from 'vite'
-import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
@@ -25,15 +24,20 @@ test('published website form events are never presented as verified enquiries or
     const report = { id: 'synthetic-report', client_id: 'synthetic-client', status: 'published',
       period_start: '2026-09-01', period_end: '2026-09-30', posts: [], website_report: snapshot }
     const before = structuredClone(snapshot)
-    const html = renderToStaticMarkup(createElement(ClientReportView, {
-      report, googleAds: null, googleAdsState: 'unmapped', googleAdsError: null,
+    const render = (websiteReport) => renderToStaticMarkup(createElement(ClientReportView, {
+      report: { ...report, website_report: websiteReport }, googleAds: null, googleAdsState: 'unmapped', googleAdsError: null,
       initialTab: 'web', onTabChange: () => {},
     }))
-    assert.match(html, /Form submissions/)
+    const html = render(snapshot)
+    assert.match(html, /Monthly website results/)
     assert.match(html, /Tracked contact actions/)
-    assert.match(html, /form events do not confirm enquiries or sales/)
-    assert.doesNotMatch(html, /Submitted enquiries|Qualified leads|AI leads|AI sales/)
-    assert.match(html, />7<\/p>/)
+    assert.match(html, />Tracked form events<\/dt><dd[^>]*>7<\/dd>/)
+    assert.doesNotMatch(html, /Website enquiries|Submitted enquiries|Qualified leads|AI leads|AI sales|Source: Meta/)
+    const withUnmeasuredForms = render({ ...snapshot, conversions: { total: 9, byType: [] } })
+    assert.match(withUnmeasuredForms, />Tracked contact actions<\/dt><dd[^>]*>9<\/dd>/)
+    assert.doesNotMatch(withUnmeasuredForms, /Tracked form events|Measurement unavailable/)
+    const partial = render({ ...snapshot, dataQuality: { ...snapshot.dataQuality, state: 'partial' }, period: { ...snapshot.period, coverageFrom: '2026-09-27' } })
+    assert.match(partial, /Traffic recorded from [^<]*27/)
     assert.deepEqual(snapshot, before, 'publication snapshot is never rewritten')
   } finally { await server.close() }
 })
@@ -65,16 +69,4 @@ test('published website presentation preserves half-open dates, partial coverage
     assert.equal(present({ ...report, period: { ...report.period, to: '2026-02-30' } }).periodEnd, null)
     assert.equal(present({ ...report, dataQuality: { ...report.dataQuality, trafficProvider: 'unavailable' } }).sourceLabel.includes('Meta'), false)
   } finally { await server.close() }
-})
-
-test('website tab cannot inherit the Meta source footer or manufacture form-event zero', () => {
-  const source = readFileSync(new URL('../src/pages/client/ClientReportView.tsx', import.meta.url), 'utf8')
-  assert.match(source, /reportSourceAttribution\(activeTab/)
-  assert.match(source, /presentation.formSubmissions === null \? 'Measurement unavailable'/)
-  assert.doesNotMatch(source, /conversions.total === null \? null : 0/)
-  assert.match(source, /Report window:/)
-  assert.match(source, /Measurement details and limitations/)
-  assert.match(source, /report.website_report \|\| managedWebsite \|\| knownWebsiteMaintenance\s*\?/)
-  assert.match(source, /PerformanceServiceStory service="web"/)
-  assert.doesNotMatch(source, /report.website_report \|\| managedWebsite \|\| showAdminDiagnostics/)
 })

@@ -543,7 +543,7 @@ export default function CompanyCalendarPage() {
                 <h2 className="text-base font-bold text-white">Calendar Duplicate Review</h2>
                 <p className="mt-0.5 text-xs text-brand-primary/60">{reviewCandidates.length} possible duplicate{reviewCandidates.length !== 1 ? 's' : ''} to review</p>
               </div>
-              <button type="button" onClick={() => { setShowReviewPanel(false); setResolutionError(null) }} className="rounded-lg p-1.5 text-brand-primary hover:text-white">X</button>
+              <button type="button" aria-label="Close duplicate review" onClick={() => { setShowReviewPanel(false); setResolutionError(null) }} className="min-h-11 min-w-11 rounded-lg p-1.5 text-brand-primary hover:text-white"><WorkspaceIcon name="close" /></button>
             </div>
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
               <p className="text-xs leading-5 text-brand-primary/70">These records share a title and start time. Compare both before making a change.</p>

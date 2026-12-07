@@ -1,3 +1,28 @@
+## 7 December, 23:10 SAST — Real phone launch gap reproduced; combined UI candidate
+
+Same Calendar PR #1009/task/Agent Two. CA's real phone still shows the old serving
+UI. Found manifest and generic-push fallback explicitly launching legacy chat.
+New role-aware installed root /, Hub fallback and guarded old-assistant→Hub alias
+cover new and existing shortcuts. Broad AI/backend retirement remains #995; no
+backend/connector/SQL from that PR pulled in. Compact Calendar disclosure and
+Review/count replace the large filter/warning blocks; actual failures and exact
+duplicate evidence/confirmation/role guards retained. Browser caught a floating
+filter intercepting People; in-flow disclosure fixes it, no forced clicks/skips.
+
+Source combines already-serving54ab with Calendar and the recovered workbook's
+four UI files/test, preserving original Agent controls and both doc histories.
+No historical workbook SQL/MCP106 replay, dependency/auth/Microsoft/live changes.
+Existing serving website/preview-logo closure retained; Git deployments OFF.
+Calendar's four browser modes pass1440/375; full staff-shell/Work/People/Calendar/
+client-style-isolation pass1440/390;26startup/push checks pass. Three historical
+Nolan test failures corrected without reverting current features;8affected checks
+pass. Lint0errors/warnings. Final build/frozen full combined acceptance next;
+do not reuse pre-combination4,406-pass receipt as this candidate's full verdict.
+New exact signed-in/phone acceptance and #679 release gate remain. Live still
+Fep93pik READY, immediate rollback preserved. No upload/promotion or real sends.
+Current report117d49bb on same native claim/task. Private logs/review under the
+existing calendar-readiness-20261207 artifacts; no duplicate project/checklist.
+
 ## 7 December, 22:34 SAST — Workbook Agent source recovered and compared
 
 Same Agent Two/task/PR #1009. Company Chrome recovered long enough to download
@@ -430,6 +455,115 @@ notified to continue January; no saved January row claimed at release acceptance
 Other agent work untouched; no Vercel. Google Control Centre target unavailable;
 no guessed tracker write.
 
+
+## Recovered serving-source history (historical release receipts)
+
+## 2 December — redesigned Website Performance live
+
+Owner authorised the post-maintenance release of the existing artifact.
+Production now serves dpl_B8QomUoYHiYYHoQGsxQmpuhtJtLw from
+8043ad046c912463d4a8c0c9db7a5ac6521320c4. The rollback is
+dpl_F2gSrdabhG9yURdaRFzVJE4gfvPY. The promotion reused the READY
+prebuilt deployment. Current credit was verified against the serving reserve.
+The login, client web deep link, staff preview and Nolan workflow served
+the approved bundle. The guideline negative route retained 404 and noindex.
+
+Company Chrome verified signed-in staff Client View with dated traffic for
+Piek Group, All Around PVC, Emmanuel Funerals and Red Oak. Piek showed
+separate page views, organic search, most-viewed page and a saved enquiry
+over 2 November through 1 December. The live 390px viewport had no horizontal
+overflow. Exact client-role browser acceptance remains separate from staff
+preview. The seven known live custom-domain homepages returned HTTP 200 before
+and after promotion.
+
+Builder staff coverage shows 12 registered sites. Four deliver live traffic,
+four require reporting setup and four require a confirmed public domain.
+See Website Growth #27 for each next action. The existing #1007 snapshot
+publication migration is separately governed.
+
+## 2 December — Website Performance release staged during Supabase maintenance
+
+Owner approved the exact presentation candidate at
+8043ad046c912463d4a8c0c9db7a5ac6521320c4. The production-target prebuilt
+dpl_B8QomUoYHiYYHoQGsxQmpuhtJtLw is READY. Source asset
+/assets/index-CNkXsqJE.js matched the local artifact digest
+c38265b3b2799c86cff8777361cc594fe023895a246f7f762f47985e9b08aaab.
+One stage upload used the local build. Protected login, client and staff
+deep links, Nolan workflow entry, JS bytes and the guideline route's expected
+404/noindex response passed. The 47-check release rerun used disposable local
+Supabase configuration and passed, in addition to the candidate's prior tests.
+
+The production alias briefly served the staged build. Fresh company Chrome
+profile loading failed, so the previous deployment dpl_F2gSrdabhG9yURdaRFzVJE4gfvPY
+was restored and read back. The same sign-in failure reproduced on its prior
+bundle. The production Supabase project reported RESTARTING and recorded 503
+and 520 from /rest/v1/profiles. CA confirmed active maintenance. Recovery is
+owned by the existing supervisor lane. Public Dynamics routes and the four
+pilot websites returned 200 before and after the release and rollback.
+
+Recovery check at 11:16 SAST: Supabase reported ACTIVE_HEALTHY. Fresh
+company staff sessions rendered dated Website Performance for Piek Group,
+All Around PVC, Emmanuel Funerals and Red Oak on the restored deployment.
+The staged app renders its sign-in page. Hosted role acceptance of the new
+presentation is pending. The maintenance rollback used this release window.
+
+Current-cycle Vercel headroom and the serving reserve were verified before the release. Keep the READY artifact.
+After backend recovery, verify a fresh signed-in staff profile and exact-client
+Website Performance before the next #679 release decision. Reuse this stage
+with refreshed credit evidence and the pinned rollback. The website-snapshot
+migration in #1007 is governed separately.
+
+## 2 December — Website Performance presentation candidate
+
+The existing Website Performance release branch now shares one results layout
+across the signed-in client tab, staff client preview and published website
+history. Recent traffic shows the busiest recorded day. The seven-day view
+highlights an increase only when both seven-day windows have complete observed
+data. Enquiry counts use the existing exact-client lead RPC for the same dates.
+Published website history distinguishes contact actions and form events and
+highlights measured top pages and organic search. The staff operations panel
+retains its diagnostics.
+
+Local browser fixtures covered 375, 390, 430 and 1440 pixels, keyboard
+controls, date changes, missing and measured-zero states, history and staff
+refresh. Existing production staff previews returned dated traffic for Piek
+Group, All Around PVC, Emmanuel Funerals and Red Oak. Piek also showed its
+separate saved enquiry count. The new presentation is for review on the source
+branch. The #679 release gate and separate #1007 migration remain in effect.
+
+## 1 December — November client closeout
+
+Completed a production roster review for November strategy, login, report and website readiness. Verified live traffic for the existing exact website bindings and attached the closed November snapshots to the corresponding drafts. Reviewed and published eligible November strategies using the canonical approval workflow. The per-client evidence and separate website summaries are in the private operations handover.
+
+Keep the full monthly reports in review until the completed-month provider sync verifies 30 November and staff check the exact client, strategy and source dates. The recorded Meta coverage ended on 29 November during this pass. Retain the domain, identity and approval prerequisites for unlinked sites. [Client release checkpoint](https://github.com/CGProductionHouse/CG-Dynamics/issues/668#issuecomment-7303057413) · [Website Growth checkpoint](https://github.com/CGProductionHouse/cg-website-editor/issues/27#issuecomment-7303057404)
+
+## 1 December — Piek Group strategies and Website Performance live
+
+The client portal Performance tab in staff preview (`/admin/client-portal-preview?client=<id>&area=performance`) is now on production `dpl_F2gSrdabhG9yURdaRFzVJE4gfvPY` from `2f1411cb5861e65b699ae02483c9a73cd8f56a58`. In the live company session, Plan → Performance for Piek rendered 1–30 November with 503 page views, 231 summed daily visitor counts and one saved enquiry. September stays available under Monthly reports. This is a third route, separate from the staff report picker and the signed-in client page below. [Exact-route release receipt](https://github.com/CGProductionHouse/CG-Dynamics/issues/679#issuecomment-7302195471)
+
+The staff Client Preview shown by the owner (`/admin/client-dashboard`) is fixed on production `dpl_8ufgS3CdtHXTfXcpkczB8ETWZqVU` from `af3da358a42d39046920d60c67c9ad8b3a66eec2`. Piek's plain Client Preview link opens December Strategy, with November and January selectable. Reports retains the historical snapshots and old report links. Company Chrome verified all three months in the exact screen. The previous release below remains ready as rollback. [Corrective release receipt](https://github.com/CGProductionHouse/CG-Dynamics/issues/679#issuecomment-7301419122)
+
+The owner requested the three existing Piek Group strategies in its client portal. The canonical workflow published November 2026 v6, December 2026 v3 and January 2027 v2. Live read-only staff preview verified the exact client and all three published plans. The previous month is selectable, and Plan still opens on the current Johannesburg month. Client Performance for a mapped website opens on recent traffic. Monthly snapshots remain in report history.
+
+The live alias serves `dpl_9spvaQw8nb8ndgDRB5trEjQfbCQ5` from `fec61d420ab5fe183df23e2625f28e992ea3b8d3`. The previous serving deployment `dpl_2j955bHe9gHXyTdyNdZA2ostBwUw` remains the rollback. Signed disposable client acceptance at 375px and 1440px passed for Strategy and Website traffic. A live login with Piek's own account remains unverified.
+
+Staff Performance reports 12 Builder sites. Piek, All Around PVC, Emmanuel and Red Oak have exact Dynamics identities. Bouwer Coetzee, Get Together, Imbewu and Raadzaal need reporting setup review. CG ARCC, CG Commerce Demo, JFJ and Wiseman need verified production domains before reporting activation. Continue the existing Website Growth #27 and Dynamics #405 lanes with exact identity and observed provider data. Treat identity match as eligibility for a lookup.
+
+- [Production release receipt](https://github.com/CGProductionHouse/CG-Dynamics/issues/679#issuecomment-7300835987)
+- [Canonical publication receipt](https://github.com/CGProductionHouse/CG-Dynamics/issues/731#issuecomment-7300695767)
+
+## 18 November — workbook-only isolation, LOCAL ONLY
+
+Existing PR #990 integrated preview includes held frontend work (#1001, #984).
+Separate local release branch starts from exact live 89b2083 and carries only
+workbook/read dependencies; no push, deployment, SQL, provider or spending action.
+Needs You remains inactive and its write implementation is excluded. Existing
+source screens remain editable through their normal authorization. Read
+NOLAN-ISOLATED-RELEASE-2026-11-18.md for scope, tests and genuine release blockers.
+Other worktrees and the authenticated preview session are preserved.
+Zero-spend instruction prevents assuming new hosted build/upload is free.
+
+
 ## 16 November — client opening crop corrective release LIVE
 
 CA's new screenshot confirms #993 reached the phone but the opening view still
@@ -445,6 +579,10 @@ match exact local bytes, routes200/invalid capability404. No cloud app build or
 DB/provider/account change. Prior dpl_B8eMyLViZqYRNxae4cR9HXqLhwhB retained.
 Physical iPhone acceptance remains unverified; do not claim HTTP checks prove it.
 Exact Google Control Centre target remains unavailable; no guessed tracker write.
+
+Historical preflight note, superseded by the live receipt above:
+Physical iPhone acceptance remains unverified; do not send CA through a fresh-tab
+loop or claim source/HTTP checks prove it. Corrective release receipt follows when live.
 
 ## 16 November — approved mobile staff/client viewport release LIVE
 

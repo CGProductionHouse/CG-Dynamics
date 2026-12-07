@@ -27,8 +27,7 @@ test('exact known CG maintenance with held reporting never sells the owned websi
   for (const html of [render(jfj), render(jfj, null)]) {
     assert.match(html, /Website Performance/)
     assert.match(html, /CG-built website is maintained by CG/)
-    assert.match(html, /Unavailable|unavailable/)
-    assert.match(html, /No figures are inferred or shown as zero/)
+    assert.doesNotMatch(html, /Measurement unavailable|status="Unavailable"|Daily visitors summed|Page views/)
     assert.doesNotMatch(html, /Explore adding this service|Discuss my package on WhatsApp|A premium CG-built website|>0<|aece5a86|provider|token/)
   }
   assert.equal(fleet.cgManagedWebsiteForClient(jfj), null, 'maintenance does not authorize a reporting mapping')
@@ -38,7 +37,7 @@ test('existing four guarded sites and unrelated exact identities retain separate
   for (const id of ['ed7aa1ae-de21-4151-a8f9-54796b234c1f', 'd53d8e62-9e6a-4bb9-be3f-554f40942d45', 'cdb11a82-339e-4b46-9b09-bde1a23efeaf', 'fd16ebae-a50b-4920-afe0-94c2631f8f06']) {
     const html = render(id)
     assert.match(html, new RegExp(fleet.cgManagedWebsiteForClient(id).canonicalHost.replaceAll('.', '\\.')))
-    assert.match(html, /no approved website snapshot/)
+    assert.doesNotMatch(html, /no approved website snapshot|Daily visitors summed|Page views/)
     assert.doesNotMatch(html, /Explore adding this service|Discuss my package on WhatsApp/)
   }
   for (const id of ['unknown-id', 'JFJ Electrical', '']) {

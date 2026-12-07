@@ -62,10 +62,9 @@ test('Google renders verified Ads without a dead Business placeholder', () => {
 
 test('provider panels are evidence-gated and never fabricate unavailable metrics', () => {
   assert.match(reportView, /title="Website Performance"/)
-  assert.match(reportView, /<PublishedWebsitePerformance report=\{report\.website_report \?\? null\} managedWebsite=\{managedWebsite\} maintenanceIncluded=\{knownWebsiteMaintenance\} \/>/)
-  assert.match(reportView, /no approved website snapshot was published with this monthly report/i)
+  assert.match(reportView, /<PublishedWebsitePerformance report=\{report\.website_report \?\? null\} managedWebsite=\{managedWebsite\} maintenanceIncluded=\{knownWebsiteMaintenance\}/)
   assert.doesNotMatch(reportView, /title="Email Marketing"|title="LinkedIn"/)
-  assert.match(reportView, /status="Unavailable"/)
+  assert.match(reportView, /clientWebsiteTraffic = false/)
   assert.doesNotMatch(reportView, /activeTab === 'tiktok'.*Coming soon/)
 })
 

@@ -114,6 +114,7 @@ try{
   await page.goto('http://127.0.0.1:54043/__company-calendar',{waitUntil:'domcontentloaded',timeout:30000})
   await page.getByRole('heading',{name:'CG Calendar',exact:true}).waitFor()
   assert.equal(await page.getByRole('checkbox',{name:/^Events/}).isVisible(),false,'secondary filters stay closed on entry')
+  assert.ok(await page.locator('.calendar-filters > summary .workspace-icon').evaluate(icon=>getComputedStyle(icon).backgroundColor===getComputedStyle(icon).color),'imported filter icon keeps its foreground contrast')
   if(process.env.CG_CALENDAR_CASE==='controls')await page.screenshot({path:join(tmpdir(),`cg-calendar-clean-entry-${width}.png`),fullPage:true})
   await page.locator('.calendar-filters > summary').click()
   if(process.env.CG_CALENDAR_CASE==='crew'){
@@ -176,6 +177,7 @@ try{
   }
   if(process.env.CG_CALENDAR_CASE==='timed'){
     await page.goto('http://127.0.0.1:54043/__company-calendar?create=1&mode=success')
+    await page.locator('.calendar-filters > summary').click()
     await page.locator('input[type=month]').fill('2027-01')
     await page.getByRole('button',{name:'Work week',exact:true}).click()
     await page.getByRole('region',{name:'Work week calendar',exact:true}).waitFor()
@@ -383,7 +385,7 @@ try{
     await page.getByRole('button',{name:'Use Outlook record',exact:true}).click()
     await page.getByText('Synthetic reviewed resolution refusal',{exact:true}).waitFor()
     assert.deepEqual(await page.evaluate(()=>window.__resolveCalls),[['event','outlook-copy','2026-10-20T11:00:00Z','2026-10-20T11:00:00Z']],'resolution uses both exact IDs and reviewed revisions')
-    await page.getByRole('button',{name:'X',exact:true}).click()
+    await page.getByRole('button',{name:'Close duplicate review',exact:true}).click()
     await page.getByRole('heading',{name:'Calendar Duplicate Review',exact:true}).waitFor({state:'hidden'})
     await page.goto('http://127.0.0.1:54043/__company-calendar?staff=1')
     await page.locator('input[type=month]').fill('2027-01')
@@ -545,7 +547,8 @@ try{
   assert.equal(await page.getByRole('heading',{name:'Edit Event',exact:true}).count(),1,'in-flight cancellation cannot be hidden by close paths')
   await page.evaluate(()=>window.__finishCancel())
   await page.getByRole('heading',{name:'Edit Event',exact:true}).waitFor({state:'hidden'})
-  await page.locator('label').filter({hasText:'Event type'}).locator('select').selectOption('cancelled')
+  await page.locator('.calendar-filters > summary').click()
+  await page.getByRole('combobox',{name:'Event type',exact:true}).selectOption('cancelled')
   await page.getByRole('button').filter({hasText:'Verified studio meeting 2026-10'}).click()
   await page.getByRole('heading',{name:'Edit Event',exact:true}).waitFor()
   assert.equal(await drawer.getByRole('button',{name:'Cancel this event',exact:true}).count(),0,'already cancelled record cannot produce another cancellation')
@@ -563,7 +566,8 @@ try{
   assert.deepEqual(await page.evaluate(()=>window.__patch),{status:'confirmed'},'restoring is a revision-fenced update of the SAME row')
   assert.equal(await page.evaluate(()=>window.__savedEvent.id),'event')
   assert.equal(await page.evaluate(()=>window.__savedEvent.notes),'Local reviewed note')
-  await page.locator('label').filter({hasText:'Event type'}).locator('select').selectOption('all')
+  if(await page.locator('.calendar-filters').getAttribute('open')===null)await page.locator('.calendar-filters > summary').click()
+  await page.getByRole('combobox',{name:'Event type',exact:true}).selectOption('all')
   assert.equal(await page.getByRole('button').filter({hasText:'Verified studio meeting 2026-10'}).count(),1,'cancel/restore never creates another calendar card')
   for(const response of ['null','error','throw','success']){
     await page.goto('http://127.0.0.1:54043/__company-calendar?create=1&mode='+response)

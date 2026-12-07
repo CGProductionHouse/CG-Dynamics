@@ -1,5 +1,56 @@
 # January CG Calendar readiness — 7 December 2026
 
+## Phone screenshot corrections and combined source — 7 December, 23:10 SAST
+
+CA's real phone screenshots show the old live interface and legacy Assistant
+entry. This is a production-visible gap, not a completed design release.
+Reproduced the exact startup cause: manifest `start_url` and notification fallback
+both point to `/admin/assistant`. New manifest uses role-aware `/`, keeps installed
+identity/scope, generic notices open the Hub, and the old guarded assistant URL
+replace-navigates to the Hub for already-installed shortcuts. Client/recovery
+routing and authentication guards stay intact. This is a bounded startup fix;
+PR #995 still owns broad assistant/backend retirement, and none of its backend,
+connector, migration or permission changes are pulled into this release.
+
+Calendar's ordinary filters now sit behind a native accessible disclosure with
+an active-filter count. People remains directly reachable. The large amber
+duplicate banner becomes a compact manager-only Review/count action; exact-ID
+comparison, source evidence, confirmations, missing-capability refusal and audit
+history remain in its panel. Real load/save errors remain visible. The first
+floating filter attempt intercepted People clicks in browser acceptance; filters
+now expand in page flow, so they cannot cover other controls. Imported Lucide
+filter/close icons retain foreground contrast and names; no bespoke icons.
+
+Combined source integrates the already-serving `54ab1ab4` baseline into this
+Calendar branch, then restores only the recovered four workbook UI files and
+their render regression. Both documentation conflicts retain current and
+historical receipts. No included historical workbook SQL/MCP106 was applied or
+added. No dependency, production permission, Microsoft or other-agent runtime
+change. Existing website/preview-logo assets and Vercel function include closure
+are retained from the serving baseline; automatic Git deployment stays OFF.
+
+Actual Calendar Day/Work week/Week, crew, controls and full save/cancel/retry/
+recipient/freshness fixtures pass at1440/375 after disclosure-aware selectors.
+Actual combined staff shell/Calendar/People/task/Work and client-style-isolation
+fixtures pass at1440/390, with screenshots under `combined-review`.26 startup/
+push/core-controls checks pass. Initial combined Nolan selection:147pass/3fail;
+three stale historical/source assertions and Windows file-URL test imports were
+corrected. The eight affected checks now pass, including an offline preview that
+explicitly refuses agent RPCs and still excludes production auth/backend code.
+Preserved-dependency/client-brand/viewport checks pin the actual pre-combination
+source, not November's obsolete isolated candidate. Focused lint0errors/warnings.
+
+Combined build passed before the final inline-filter CSS refinement; final build
+and a frozen full combined acceptance run are next. Earlier4,406/27-browser
+acceptance belongs to the pre-combination runtime and is not a claim for this
+larger candidate. Live readback still serves READY
+`dpl_Fep93pikMhxDvWW8FLxgnUgFX1zC`, which is the immediate rollback for a new
+candidate. No frontend/cloud upload, promotion, billing/settings change, new SQL,
+backend replay, real staff send, impersonation or credential/session copy.
+The existing #679 budgeted one-stage/same-stage promotion gate remains; never
+upload either synthetic QA dist. Same task/agent, native report
+`117d49bb-98de-4e42-a441-71b0791466c2`; continue this source, not another UI lane.
+
 ## Workbook source recovery — 7 December, 22:34 SAST
 
 Same task/PR/agent. Supported company Chrome access returned for one bounded

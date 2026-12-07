@@ -36,6 +36,9 @@ import { getClientPublishedMonthlyStrategy } from '../../lib/monthlyStrategy'
 import { readStrategyData } from '../../lib/strategyEngine'
 import type { MonthlyStrategyPresentation } from './ClientReportView'
 import { getPreviewMetrics, getPreviewReport, getPreviewStrategy, listPreviewReports } from '../../lib/clientPortalPreview'
+import { cgManagedWebsiteForClient } from '../../lib/cgWebsiteFleet'
+import { isManagerRole } from '../../lib/roles'
+import { StaffWebsitePerformancePreview } from '../../components/website/StaffWebsitePerformancePreview'
 
 function errorMessage(error: unknown, fallback: string) {
   if (error instanceof Error) return error.message
@@ -75,11 +78,15 @@ export default function Dashboard() {
   const reportRequestRef = useRef(0)
 
   const months = useMemo(() => selectMonthlyReports(reports), [reports])
-  const requestedTab = parseReportTab(searchParams.get('tab'))
+  const isClientSession = profile?.role === 'client' && !previewClientId
+  const isStaffPreview = Boolean(previewClientId && client?.id === previewClientId && client.active && isManagerRole(profile?.role))
+  const managedWebsite = isClientSession || isStaffPreview ? cgManagedWebsiteForClient(scopedClientId) : null
+  const defaultTab = managedWebsite ? 'web' : 'overview'
+  const requestedTab = parseReportTab(searchParams.get('tab')) ?? defaultTab
 
   const handleTabChange = (tab: ReportTabKey) => {
     const next = new URLSearchParams(searchParams)
-    if (tab === 'overview') next.delete('tab')
+    if (tab === defaultTab) next.delete('tab')
     else next.set('tab', tab)
     next.delete('surface')
     setSearchParams(next, { replace: true })
@@ -221,11 +228,25 @@ export default function Dashboard() {
     )
   }
 
+  if (requestedTab === 'web' && managedWebsite) {
+    const history = report?.id === selectedReportId && report?.website_report?.identity.canonicalHost === managedWebsite.canonicalHost
+      ? report.website_report : null
+    return (
+      <>
+        <ClientPerformanceWithoutReport client={client} tab={requestedTab} onTabChange={handleTabChange} clientWebsiteTraffic={isClientSession} websiteReport={history}
+          websitePanel={isStaffPreview ? <StaffWebsitePerformancePreview key={managedWebsite.clientId} website={managedWebsite} /> : undefined} />
+        <ClientServiceExpansion surface="performance" />
+      </>
+    )
+  }
+
   if (loading) {
+    if (requestedTab === 'web') return <ClientPerformanceWithoutReport client={client} tab={requestedTab} onTabChange={handleTabChange} clientWebsiteTraffic={isClientSession} />
     return <ClientPortalLoadingState variant="report" />
   }
 
   if (error) {
+    if (requestedTab === 'web') return <ClientPerformanceWithoutReport client={client} tab={requestedTab} onTabChange={handleTabChange} clientWebsiteTraffic={isClientSession} />
     return <ClientPortalErrorState title="Performance is temporarily unavailable" message="Your published reporting could not be loaded safely. Please try again shortly." onRetry={() => {
       if (selectedReportId) setReportRevision(value => value + 1)
       else setReportsRevision(value => value + 1)
@@ -235,7 +256,7 @@ export default function Dashboard() {
   if (months.length === 0) {
     return (
       <>
-      <ClientPerformanceWithoutReport client={client} tab={requestedTab} onTabChange={handleTabChange} />
+      <ClientPerformanceWithoutReport client={client} tab={requestedTab} onTabChange={handleTabChange} clientWebsiteTraffic={isClientSession} />
       <ClientServiceExpansion surface={requestedTab === 'overview' ? 'overview' : 'performance'} />
       </>
     )
@@ -245,7 +266,7 @@ export default function Dashboard() {
     <>
       {months.length > 1 && (
         <div className="mb-8">
-          <p className="mb-3 text-[0.7rem] uppercase tracking-[0.22em] text-report-faint">Choose a month</p>
+          <p className="mb-3 text-[0.7rem] uppercase tracking-[0.22em] text-report-faint">{managedWebsite ? 'Published report history' : 'Choose a month'}</p>
           <div className="flex flex-wrap gap-1.5">
             {months.map(item => (
               <button
@@ -268,7 +289,9 @@ export default function Dashboard() {
 
       {/* Selection changes render before the loading effect clears old data. */}
       {reportLoading || (report !== null && report.id !== selectedReportId) ? (
-        <ClientPortalLoadingState variant="report" />
+        requestedTab === 'web'
+          ? <ClientPerformanceWithoutReport client={client} tab={requestedTab} onTabChange={handleTabChange} clientWebsiteTraffic={isClientSession} />
+          : <ClientPortalLoadingState variant="report" />
       ) : report ? (
         <ClientReportView
           report={report}
@@ -282,6 +305,7 @@ export default function Dashboard() {
           normalizedFactsAttempted={normalizedFactsAttempted}
           monthlyStrategy={monthlyStrategy}
           strategyReadUnavailable={strategyReadUnavailable}
+          clientWebsiteTraffic={isClientSession}
           initialTab={requestedTab}
           onTabChange={handleTabChange}
         />
@@ -300,8 +324,8 @@ export default function Dashboard() {
   )
 }
 
-function parseReportTab(value: string | null): ReportTabKey {
+function parseReportTab(value: string | null): ReportTabKey | null {
   if (value === 'campaigns' || value === 'google_ads') return 'google'
-  if (value === 'facebook' || value === 'instagram' || value === 'google' || value === 'tiktok' || value === 'linkedin' || value === 'web' || value === 'email') return value
-  return 'overview'
+  if (value === 'overview' || value === 'facebook' || value === 'instagram' || value === 'google' || value === 'tiktok' || value === 'linkedin' || value === 'web' || value === 'email') return value
+  return null
 }
