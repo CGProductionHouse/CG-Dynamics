@@ -405,18 +405,18 @@ export default function CompanyCalendarPage() {
           <h1 className="text-3xl font-bold tracking-tight text-white">CG Calendar</h1>
         </div>
         {canManage && <ActionButton variant="primary" onClick={() => handleCreateEvent()}>
-          + Add Event
+          New event
         </ActionButton>}
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setSelectedMonth(shiftMonth(selectedMonth, -1))} className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold text-brand-primary hover:text-white">Prev</button>
         <button type="button" onClick={() => setSelectedMonth(monthKey(new Date()))} className="rounded-md border border-brand-teal/25 bg-brand-teal/[0.07] px-3 py-2 text-xs font-bold text-[#2dd4bf] hover:text-white">Today</button>
-        <input type="month" value={selectedMonth} onChange={event => setSelectedMonth(event.target.value)} className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-sm font-bold text-white outline-none focus:border-brand-accent/50" />
+        <button type="button" onClick={() => setSelectedMonth(shiftMonth(selectedMonth, -1))} className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold text-brand-primary hover:text-white">Prev</button>
         <button type="button" onClick={() => setSelectedMonth(shiftMonth(selectedMonth, 1))} className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold text-brand-primary hover:text-white">Next</button>
-        <div className="ml-auto flex rounded-lg border border-white/[0.08] bg-white/[0.03] p-1">
+        <input type="month" aria-label="Displayed month" value={selectedMonth} onChange={event => setSelectedMonth(event.target.value)} className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-sm font-bold text-white outline-none focus:border-brand-accent/50" />
+        <div role="group" aria-label="Calendar view" className="ml-auto flex rounded-lg border border-white/[0.08] bg-white/[0.03] p-1">
           {(['calendar', 'agenda'] as const).map(option => (
-            <button key={option} type="button" aria-pressed={viewMode === option} onClick={() => setViewMode(option)} className={`rounded-md px-3 py-1.5 text-xs font-bold capitalize transition-colors ${viewMode === option ? 'bg-brand-accent text-black' : 'text-brand-primary/60 hover:text-brand-primary'}`}>{option}</button>
+            <button key={option} type="button" aria-pressed={viewMode === option} onClick={() => setViewMode(option)} className={`rounded-md px-3 py-1.5 text-xs font-bold capitalize transition-colors ${viewMode === option ? 'bg-brand-accent text-black' : 'text-brand-primary/60 hover:text-brand-primary'}`}>{option === 'calendar' ? 'Month' : 'Agenda'}</button>
           ))}
         </div>
       </div>
@@ -548,7 +548,7 @@ export default function CompanyCalendarPage() {
       ) : grouped.length === 0 && (taskLayerPending || tableMissing || error || layerErrors.tasks) ? (
         <p role="status" className="py-5 text-sm text-brand-primary/65">{taskLayerPending ? 'Reading saved Planner tasks…' : 'Calendar coverage is incomplete. Check the source diagnostics above.'}</p>
       ) : grouped.length === 0 ? (
-        <EmptyState title={`Nothing in ${formatMonthHeading(selectedMonth)}`} message="No events or dated tasks." action={canManage ? <ActionButton variant="outline" size="sm" onClick={() => handleCreateEvent()}>+ Add Event</ActionButton> : undefined} compact />
+        <EmptyState title={`Nothing in ${formatMonthHeading(selectedMonth)}`} message="No events or dated tasks." action={canManage ? <ActionButton variant="outline" size="sm" onClick={() => handleCreateEvent()}>New event</ActionButton> : undefined} compact />
       ) : (
         <div className="space-y-6">
           {grouped.map(group => (
@@ -766,7 +766,7 @@ function CgCalendarGrid({
             )
           })}
         </div>
-        {groups.length === 0 && !coveragePending && <EmptyState className="mt-4" title={`Nothing in ${formatMonthHeading(month)}`} message="No events or dated tasks." action={canManage ? <ActionButton variant="outline" size="sm" onClick={() => onAdd()}>+ Add Event</ActionButton> : undefined} compact centered={false} />}
+        {groups.length === 0 && !coveragePending && <EmptyState className="mt-4" title={`Nothing in ${formatMonthHeading(month)}`} message="No events or dated tasks." action={canManage ? <ActionButton variant="outline" size="sm" onClick={() => onAdd()}>New event</ActionButton> : undefined} compact centered={false} />}
       </div>
     </div>
   )
@@ -1130,7 +1130,7 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
       <div className="fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-[#111111] sm:w-[480px] border-l border-white/[0.08]">
         <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
           <h2 className="text-base font-semibold text-white">
-            {isNew ? 'Add Event' : canManage ? 'Edit Event' : 'Event details'}
+            {isNew ? 'New event' : canManage ? 'Edit Event' : 'Event details'}
           </h2>
           {event.microsoft_source_type === 'outlook_event' && <p className="text-[10px] font-bold uppercase tracking-wider text-blue-200">Outlook import</p>}
           <button
@@ -1144,16 +1144,21 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-5">
+        <div data-testid="calendar-event-fields" className="flex-1 overflow-y-auto px-5 py-5">
         <fieldset disabled={!canManage || saving || cancelling || visibilitySaving || creationReadbackPending || peopleDirty} className="space-y-4 disabled:opacity-75">
           {eventType === 'meeting' && <p className="rounded-lg border border-sky-300/20 bg-sky-300/[0.06] p-3 text-xs text-sky-100">This is an internal CG Calendar record. Assigned staff are not meeting invitees. Saving here does not send invitations, reminders or Outlook updates.</p>}
           {event.microsoft_event_id && <p className="text-xs text-amber-200/80">Microsoft-backed event: Outlook remains the source for meeting time, attendees and cancellation. Changes here affect Dynamics only.</p>}
           {!canManage && <p className="rounded-lg border border-white/10 bg-white/[0.035] px-3 py-2 text-xs text-brand-primary/70">Calendar events are read-only for staff. Ask a manager to make changes.</p>}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-brand-primary">Title</label>
-            <input value={title} onChange={e => setTitle(e.target.value)} className={inputCls} placeholder="Event title" />
+            <label htmlFor="calendar-event-title" className="mb-1.5 block text-xs font-medium text-brand-primary">Title</label>
+            <input id="calendar-event-title" value={title} onChange={e => setTitle(e.target.value)} className={inputCls} placeholder="Event title" />
           </div>
-
+        </fieldset>
+        <div className="mt-4">
+          {!isNew && <CalendarPeoplePanel key={event.id} eventId={event.id} canManage={canManage && !saving && !cancelling && !visibilitySaving && (!hasUnsavedChanges || peopleDirty)} onDirtyChange={setPeopleDirty} onPendingChange={setPeoplePending} onSavingChange={handlePeopleSavingChange} onSaved={onSaved} />}
+          {isNew && <p className="text-xs text-white/50">Save the event first, then add its people.</p>}
+        </div>
+        <fieldset disabled={!canManage || saving || cancelling || visibilitySaving || creationReadbackPending || peopleDirty} className="mt-4 space-y-4 disabled:opacity-75">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-brand-primary">Event Type</label>
             <select value={eventType} onChange={e => setEventType(e.target.value as CompanyEventType)} className={inputCls}>
@@ -1177,12 +1182,12 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-brand-primary">Start</label>
-              <input type={allDay ? 'date' : 'datetime-local'} value={allDay ? startAt.slice(0, 10) : startAt} onChange={e => setStartAt(allDay ? `${e.target.value}T00:00` : e.target.value)} className={inputCls} />
+              <label htmlFor="calendar-event-start" className="mb-1.5 block text-xs font-medium text-brand-primary">Start</label>
+              <input id="calendar-event-start" type={allDay ? 'date' : 'datetime-local'} value={allDay ? startAt.slice(0, 10) : startAt} onChange={e => setStartAt(allDay ? `${e.target.value}T00:00` : e.target.value)} className={inputCls} />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-brand-primary">End</label>
-              <input type={allDay ? 'date' : 'datetime-local'} value={allDay ? endAt.slice(0, 10) : endAt} onChange={e => setEndAt(allDay ? `${e.target.value}T00:00` : e.target.value)} className={inputCls} />
+              <label htmlFor="calendar-event-end" className="mb-1.5 block text-xs font-medium text-brand-primary">End</label>
+              <input id="calendar-event-end" type={allDay ? 'date' : 'datetime-local'} value={allDay ? endAt.slice(0, 10) : endAt} onChange={e => setEndAt(allDay ? `${e.target.value}T00:00` : e.target.value)} className={inputCls} />
             </div>
           </div>
 
@@ -1222,8 +1227,6 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
             />
           </div>
         </fieldset>
-        {!isNew && <CalendarPeoplePanel key={event.id} eventId={event.id} canManage={canManage && !saving && !cancelling && !visibilitySaving && (!hasUnsavedChanges || peopleDirty)} onDirtyChange={setPeopleDirty} onPendingChange={setPeoplePending} onSavingChange={handlePeopleSavingChange} onSaved={onSaved} />}
-        {isNew && <p className="mt-4 text-xs text-white/50">Save the event first, then add its people.</p>}
         </div>
 
         <div className="border-t border-white/[0.08] px-5 py-4">

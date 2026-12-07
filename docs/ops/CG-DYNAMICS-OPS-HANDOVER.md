@@ -1,3 +1,26 @@
+## 7 December follow-up — Calendar UI referenced against actual company Teams
+
+CA requires familiar Teams patterns for staff adoption. Actually opened the
+company Teams Web Calendar (profile info@cgproductionhouse.com), view menu and
+untouched New event form. Verified Today/date navigation, Day/Work week/Week/
+Month choices, people immediately under title, time/location and scheduling pane.
+Closed the blank form; no event/invite/setting/Microsoft write. Native CUA worked
+after making the window visible despite browser DOM timeouts; no sign-in/reset.
+
+Same #712/task/PR #1009: local bounded follow-up uses New event, explicit Month/
+Agenda labels, grouped date navigation, and People under Title before schedule
+fields with linked accessible input labels. The existing `calendar` view state,
+roles, separate-save guards, app styling and protected authorities stay intact.
+Day/work-week/person free-busy and physical Teams mobile remain outstanding.
+Final follow-up150/150 focused tests,1440/375px actual-page fixtures and January
+SAST checks pass; fresh build/bundle/scoped lint/diff pass. Phone/desktop synthetic
+proofs and actual Teams reference/limits are in the existing readiness receipt.
+The live workbook was refreshed and exact agent/task/In progress read back;
+no new native Agent report was submitted. Normal connector task receipt follows.
+No live
+Calendar feature, Vercel, provider, Microsoft or permission changes authorised
+or performed by this reference inspection.
+
 ## 7 December — Nolan Dynamics Codex MSI owns January Calendar readiness (#712)
 
 CA assigned this existing MSI session to native CG Calendar / ChatGPT readiness

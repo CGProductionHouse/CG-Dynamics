@@ -26,8 +26,9 @@ the target; this receipt does not declare the Microsoft cutover complete.
 - Owner issue: #712; Microsoft coexistence #325; supervision #381. Source branch
   `codex/calendar-january-readiness-20261207`, base main `b524a9f9`.
 - Draft review: [PR #1009](https://github.com/CGProductionHouse/CG-Dynamics/pull/1009).
-  Feature source `64de890a`; later documentation-only receipts do not alter the
-  tested runtime. The PR is unmerged and the feature is unreleased.
+  Initial feature source `64de890a`, original documentation head `64aab889`.
+  The directly Teams-referenced UI follow-up is a later runtime change; its exact
+  verified revision is recorded in the PR. The feature remains unreleased.
 
 ## Verified gaps and first local increment
 
@@ -96,9 +97,10 @@ protection during an in-flight people save. The latter was first reproduced as
 an actual failing browser assertion, then corrected and rerun on both widths.
 Data/auth/transport are synthetic; no live event or physical phone was tested.
 
-`npm run build` passed (TypeScript + Vite 7.3.6). Actual entry
-`index-BvHDaztr.js` and 49,291-byte `CompanyCalendarPage-1ZfWBLoz.js` contain the
-real people controls/RPCs. Scoped ESLint, strict pure-helper TypeScript and
+The initial `npm run build` passed (TypeScript + Vite 7.3.6). Its actual entry
+`index-BvHDaztr.js` and 49,291-byte `CompanyCalendarPage-1ZfWBLoz.js` contained the
+real people controls/RPCs. The later Teams UI follow-up has its own fresh build
+and bundle receipt below/in the PR; do not reuse these old hashes as its proof. Scoped ESLint, strict pure-helper TypeScript and
 `git diff --check` pass. No Deno binary is installed, so whole hosted-index Deno
 validation is not claimed. Existing bundle-size/Browserslist warnings remain;
 no package upgrades were made to silence them.
@@ -124,7 +126,7 @@ Private logs and current synthetic desktop/phone proofs are in
 no credentials, user conversations or live client data are included in this PR.
 Migration SHA-256:
 `1dba279e6d1a26f2385a1c90ef4c5e25e42882b9e60a45bd3666d698f9e83965`.
-The owning PR records its exact final head; tested runtime source is `64de890a`.
+The owning PR records each exact tested source revision and the final head.
 
 Keep #679: no Vercel upload/build/promotion, paid dependency, live calendar schema,
 MCP deployment, Microsoft sync/apply, account linking or provider change was made.
@@ -140,6 +142,63 @@ rollback means restoring the previous application/MCP revision while retaining
 membership and immutable audit evidence; do not drop data to make an old UI work.
 Any legacy writer attempting a contradictory assignee label must use People
 instead. This needs checking against the current live connector before release.
+
+## Direct Teams interface reference — 7 December follow-up
+
+CA explicitly required the actual Teams interface as a reference because staff
+already know it. Opened Teams Web in the existing company Chrome profile,
+verified the profile menu identifies **info@cgproductionhouse.com**, opened
+Calendar, the view menu and the untouched New event form, then closed that form.
+No meeting, invitation, attendee, assignment, calendar setting or Microsoft sync
+was saved. The web calendar is the current embedded Outlook calendar inside
+Teams, not a reconstructed screenshot or a connector data response.
+
+Browser DOM control timed out. Native CUA inspection succeeded after making the
+existing company window visible; no browser restart, profile copying, sign-in,
+remote debugging port, credential extraction or new software was needed. Other
+company tabs and sessions were preserved. Never infer UI review merely because
+a tab opened: actual Calendar/view-menu/form controls were read and the desktop
+screens were visually inspected. Private messages/events/screenshots are not
+copied into source control.
+
+| Observed in the actual company Teams session | Dynamics decision |
+| --- | --- |
+| Today, previous/next arrows and a clear date range grouped together | Group Today → Prev → Next → displayed month in the existing toolbar. |
+| Explicit Day / Work week / Week / Month menu; Week currently selected | Name the implemented view **Month**, retain Agenda and existing `calendar` state. Day/work-week timed views are still to implement and test. |
+| Prominent New action and New event form title | Use **New event** consistently in current primary/empty-state actions and the create drawer. |
+| Invite required attendees directly below the title, with named staff suggestions | Put the exact Dynamics **People** controls immediately below Title, before scheduling/details. Preserve active-staff resolution and assignment-only wording. |
+| Compact start/end control, location below, optional meeting switch | Keep explicitly labelled Start/End/Location; add real label/input associations. Do not add a Teams-meeting switch without the actual service. |
+| Right-side day timeline and Scheduling Assistant | Per-person availability/conflict acceptance remains outstanding; the existing global overlap warning is not attendee free/busy. |
+| Single Save/meeting invitation semantics | Keep the existing explicit event/people save boundary honest until a reviewed atomic create-with-people flow exists. Do not call assignments invitations or claim reminders were sent. |
+
+The immediate follow-up is a small local UI change in PR #1009, not a new shell,
+colour scheme, calendar authority or staff workflow. Phone Dynamics must retain
+the same title → people → schedule order and readable touch targets. Teams'
+physical phone/native app was not inspected; no mobile Teams parity is claimed.
+The existing calendar fixtures now verify the new labels, title/people/time DOM
+order, unchanged saved-month handling and that unimplemented views are absent,
+alongside the prior role/save/recovery checks. Exact follow-up checks and source
+revision are recorded in the PR receipt.
+
+Teams-referenced follow-up verification: **150/150 focused tests, zero skips**
+rerun on the updated page; actual **1440px/375px** fixtures pass the new labels
+and title → people → schedule order, all prior save/role/recovery guards and
+no horizontal overflow. Separate January09:00 tests pass at both widths.
+Scoped page ESLint, production build and bundle/diff checks pass. Fresh app entry
+`index-Ds97KOdF.js` and 49,738-byte `CompanyCalendarPage-6QWMDL9i.js` contain the
+new labels, accessible input IDs and real assignment RPCs. The unchanged SQL
+hash remains the original reviewed value; no new migration/backend change.
+Initial follow-up fixture attempts found a cold-load navigation timeout and a
+stale single-fieldset scroll selector; bounded DOM-ready navigation and the
+actual scroll-container selector replaced those setup assumptions, then the
+complete fixture passed. Neither failed attempt is counted as acceptance.
+Synthetic phone/desktop proofs: private artifact directory,
+`teams-reference-phone.png` / `teams-reference-desktop.png`.
+
+The live workbook was refreshed from its last-known snapshot; the same exact
+agent/task and In progress status are visible. Native report controls below the
+viewport were not submitted; no fresh native Agent event is claimed. Use the
+normal authenticated connector for the exact task progress/readback receipt.
 
 ## Continue this same task
 
