@@ -36,9 +36,12 @@ import { CalendarPeoplePanel } from '../../components/CalendarPeoplePanel'
 import { useVisibleReadRefresh } from '../../hooks/useVisibleReadRefresh'
 import { isCalendarEventId } from '../../lib/calendarEventLink'
 import { WorkspaceIcon } from '../../components/ui/WorkspaceIcon'
+import { CalendarTimeGrid } from '../../components/CalendarTimeGrid'
+import { calendarDateRange, isCalendarDate, type CalendarViewMode } from '../../lib/calendarTimeGrid'
+import { useCalendarCrew } from '../../hooks/useCalendarCrew'
+import { calendarCrewEvidence } from '../../lib/calendarCrew'
 
 type EventFilter = 'all' | 'cancelled' | CompanyEventType
-type CalendarViewMode = 'calendar' | 'agenda'
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -161,11 +164,6 @@ interface DayPanelData {
   tasks: CalendarTaskRow[]
 }
 
-function nextMonthStart(key: string) {
-  const [year, m] = key.split('-').map(Number)
-  return `${m === 12 ? year + 1 : year}-${String(m === 12 ? 1 : m + 1).padStart(2, '0')}-01`
-}
-
 export default function CompanyCalendarPage() {
   const { profile } = useAuth()
   const [searchParams] = useSearchParams()
@@ -180,8 +178,15 @@ export default function CompanyCalendarPage() {
   const [tableMissing, setTableMissing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<EventFilter>('all')
+  const [peopleOpen, setPeopleOpen] = useState(false)
+  const [crewSelection, setCrewSelection] = useState({ actor: profile?.id, person: '' })
   const [selectedMonth, setSelectedMonth] = useState(monthKey(new Date()))
+  const [selectedDate, setSelectedDate] = useState(businessDateKey())
   const [viewMode, setViewMode] = useState<CalendarViewMode>('calendar')
+  const timedView = viewMode === 'day' || viewMode === 'workweek' || viewMode === 'week'
+  const calendarRange = useMemo(() => calendarDateRange(viewMode, selectedMonth, selectedDate), [viewMode, selectedMonth, selectedDate])
+  const rangeStart = calendarRange.start, rangeEnd = calendarRange.end
+  const rangeKey = `${rangeStart}/${rangeEnd}`
   const [drawerEvent, setDrawerEvent] = useState<CompanyCalendarEvent | null>(null)
   const [layers, setLayers] = useState<CalendarLayers>({ events: true, tasks: false })
   const [monthTasks, setMonthTasks] = useState<CalendarTaskRow[]>([])
@@ -204,8 +209,8 @@ export default function CompanyCalendarPage() {
     else { setLoading(true); setError(null); setTableMissing(false); setSupersessionMigrationNeeded(false) }
     try {
       const result = await listCompanyEvents(
-        businessDayBoundaryIso(`${selectedMonth}-01`),
-        businessDayBoundaryIso(nextMonthStart(selectedMonth)),
+        businessDayBoundaryIso(rangeStart),
+        businessDayBoundaryIso(rangeEnd),
       )
       if (requestId !== loadRequestRef.current) return
       if (background && (result.tableMissing || result.error || !Array.isArray(result.data))) {
@@ -240,11 +245,11 @@ export default function CompanyCalendarPage() {
     const requests = loadRequestRef
     const timer = window.setTimeout(() => { void loadEvent() }, 0)
     return () => { window.clearTimeout(timer); requests.current++ }
-  }, [selectedMonth, profile?.id])
-  useVisibleReadRefresh(() => load(true), profile?.id ? `${profile.id}/${selectedMonth}` : undefined, loading || refreshing || drawerEvent !== null)
+  }, [rangeStart, rangeEnd, profile?.id])
+  useVisibleReadRefresh(() => load(true), profile?.id ? `${profile.id}/${rangeKey}` : undefined, loading || refreshing || drawerEvent !== null)
   const openLinkedEvent = useEffectEvent((event: CompanyCalendarEvent) => {
     if (drawerEvent) { setPendingLinkedEvent(event); return }
-    setSelectedMonth(businessMonthKey(event.start_at)); setDrawerEvent(event)
+    setSelectedMonth(businessMonthKey(event.start_at)); setSelectedDate(businessDateKey(event.start_at)); setDrawerEvent(event)
   })
   useEffect(() => {
     if (!profile?.id || requestedEventId === null) return
@@ -283,7 +288,6 @@ export default function CompanyCalendarPage() {
   useEffect(() => {
     let cancelled = false
     async function loadLayers() {
-      const monthStart = `${selectedMonth}-01`
       if (!layers.tasks) {
         setMonthTasks([])
         setTasksLoadedFor(null)
@@ -293,12 +297,12 @@ export default function CompanyCalendarPage() {
       setTasksLoadedFor(null)
       let taskResult
       try {
-        taskResult = await listPlannerTasksDueBetween(monthStart, nextMonthStart(selectedMonth))
+        taskResult = await listPlannerTasksDueBetween(rangeStart, rangeEnd)
       } catch {
         taskResult = { data: null, error: { message: 'Dated task read could not be verified.' } }
       }
       if (cancelled) return
-      setTasksLoadedFor(selectedMonth)
+      setTasksLoadedFor(rangeKey)
       setLayerErrors(prev => ({
         ...prev,
         tasks: taskResult.error?.message ?? null,
@@ -315,11 +319,15 @@ export default function CompanyCalendarPage() {
       void loadLayers()
     }, 0)
     return () => { cancelled = true; window.clearTimeout(timer) }
-  }, [layers.tasks, selectedMonth, taskLayerRetry, profile?.id])
+  }, [layers.tasks, rangeStart, rangeEnd, rangeKey, taskLayerRetry, profile?.id])
 
   const calendarAuthority = useMemo(() => reconcileCalendarLogicalItems(events, []), [events])
   const canonicalEvents = calendarAuthority.events
   const reviewCandidates = calendarAuthority.reviewCandidates
+  const crew = useCalendarCrew(peopleOpen, canonicalEvents, profile?.id, rangeKey)
+  const selectedPerson = peopleOpen && crewSelection.actor === profile?.id ? crewSelection.person : ''
+  const crewEvidence = useMemo(() => calendarCrewEvidence(canonicalEvents, crew.index, selectedPerson), [canonicalEvents, crew.index, selectedPerson])
+  const crewPending = !!selectedPerson && (crew.loading || !crewEvidence.verified)
 
   const filtered = useMemo(() => {
     if (filter === 'cancelled') return sortEvents(canonicalEvents.filter(event => event.status === 'cancelled'))
@@ -329,13 +337,18 @@ export default function CompanyCalendarPage() {
   }, [canonicalEvents, filter])
 
   const allMonthEvents = canonicalEvents
-  const monthEvents = filtered
+  const monthEvents = useMemo(() => {
+    if (!selectedPerson) return filtered
+    if (crewPending) return []
+    const ids = new Set(crewEvidence.filtered.map(event => event.id))
+    return filtered.filter(event => ids.has(event.id))
+  }, [selectedPerson, crewPending, filtered, crewEvidence.filtered])
 
   const visibleItems = useMemo(() => reconcileCalendarLogicalItems(
     layers.events ? monthEvents : [],
-    layers.tasks && tasksLoadedFor === selectedMonth ? monthTasks : [],
-  ), [layers.events, layers.tasks, monthEvents, monthTasks, tasksLoadedFor, selectedMonth])
-  const taskLayerPending = layers.tasks && tasksLoadedFor !== selectedMonth
+    layers.tasks && tasksLoadedFor === rangeKey ? monthTasks : [],
+  ), [layers.events, layers.tasks, monthEvents, monthTasks, tasksLoadedFor, rangeKey])
+  const taskLayerPending = layers.tasks && tasksLoadedFor !== rangeKey
   const taskCount = !layers.tasks || taskLayerPending || layerErrors.tasks ? null : monthTasks.length
   const visibleTasks = visibleItems.tasks
   const visibleEvents = visibleItems.events
@@ -352,7 +365,7 @@ export default function CompanyCalendarPage() {
   // Agenda groups: union of all visible layers per day, sorted by date.
   const grouped = useMemo(() => {
     const days = new Set<string>()
-    for (const date of monthDates(selectedMonth)) {
+    for (const date of calendarRange.dates) {
       if (visibleEvents.some(event => eventOccursOnDate(event, date))) days.add(date)
     }
     for (const date of tasksByDate.keys()) days.add(date)
@@ -361,7 +374,7 @@ export default function CompanyCalendarPage() {
       events: visibleEvents.filter(event => eventOccursOnDate(event, day)),
       tasks: tasksByDate.get(day) ?? [],
     }))
-  }, [selectedMonth, visibleEvents, tasksByDate])
+  }, [calendarRange.dates, visibleEvents, tasksByDate])
 
   const counts = useMemo(() => {
     const active = canonicalEvents.filter(e => e.status !== 'cancelled')
@@ -377,11 +390,21 @@ export default function CompanyCalendarPage() {
     }
   }, [canonicalEvents])
 
-  const handleCreateEvent = useCallback((date?: string) => {
-    const defaultDate = date ?? (selectedMonth === businessMonthKey() ? businessDateKey() : `${selectedMonth}-01`)
-    const start = `${defaultDate}T09:00:00+02:00`
+  const handleCreateEvent = useCallback((date?: string, minutes = 9 * 60) => {
+    const defaultDate = date ?? (timedView ? (selectedDate.startsWith(selectedMonth + '-') ? selectedDate : `${selectedMonth}-01`) : selectedMonth === businessMonthKey() ? businessDateKey() : `${selectedMonth}-01`)
+    const start = `${defaultDate}T${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}:00+02:00`
     setDrawerEvent({ id: '', title: '', event_type: 'internal', client_id: null, client_name: null, start_at: start, end_at: null, all_day: false, location: null, notes: null, assigned_to_name: null, status: 'planned', linked_deliverable_id: null, linked_task_id: null, client_visible: false, client_visibility_updated_at: null, client_visibility_updated_by_profile_id: null, created_at: '', updated_at: '' })
-  }, [selectedMonth])
+  }, [selectedMonth, selectedDate, timedView])
+
+  function selectDate(date: string) {
+    if (!isCalendarDate(date)) return
+    setSelectedDate(date); setSelectedMonth(date.slice(0, 7))
+  }
+
+  function navigateRange(direction: number) {
+    if (!timedView) { setSelectedMonth(shiftMonth(selectedMonth, direction)); return }
+    selectDate(addBusinessDays(rangeStart, direction * (viewMode === 'day' ? 1 : 7)))
+  }
 
   function handleSaved() {
     setDrawerEvent(null)
@@ -451,14 +474,14 @@ export default function CompanyCalendarPage() {
 
       <div className="calendar-controls">
         <div className="calendar-date-nav">
-        <button type="button" onClick={() => setSelectedMonth(monthKey(new Date()))}>Today</button>
-        <button type="button" aria-label="Prev" onClick={() => setSelectedMonth(shiftMonth(selectedMonth, -1))}><WorkspaceIcon name="left" /></button>
-        <button type="button" aria-label="Next" onClick={() => setSelectedMonth(shiftMonth(selectedMonth, 1))}><WorkspaceIcon name="right" /></button>
-        <input type="month" aria-label="Displayed month" value={selectedMonth} onChange={event => { if (isPlannerMonth(event.target.value)) setSelectedMonth(event.target.value) }} />
+        <button type="button" disabled={drawerEvent !== null} onClick={() => selectDate(businessDateKey())}>Today</button>
+        <button type="button" disabled={drawerEvent !== null} aria-label="Prev" onClick={() => navigateRange(-1)}><WorkspaceIcon name="left" /></button>
+        <button type="button" disabled={drawerEvent !== null} aria-label="Next" onClick={() => navigateRange(1)}><WorkspaceIcon name="right" /></button>
+        {timedView ? <input type="date" disabled={drawerEvent !== null} aria-label="Displayed date" value={selectedDate.startsWith(selectedMonth + '-') ? selectedDate : `${selectedMonth}-01`} onChange={event => selectDate(event.target.value)} /> : <input type="month" disabled={drawerEvent !== null} aria-label="Displayed month" value={selectedMonth} onChange={event => { if (isPlannerMonth(event.target.value)) setSelectedMonth(event.target.value) }} />}
         </div>
         <div role="group" aria-label="Calendar view">
-          {(['calendar', 'agenda'] as const).map(option => (
-            <button key={option} type="button" aria-pressed={viewMode === option} onClick={() => setViewMode(option)} className="inline-flex items-center gap-2"><WorkspaceIcon name={option === 'calendar' ? 'grid' : 'list'} />{option === 'calendar' ? 'Month' : 'Agenda'}</button>
+          {([['day', 'Day'], ['workweek', 'Work week'], ['week', 'Week'], ['calendar', 'Month'], ['agenda', 'Agenda']] as const).map(([option, label]) => (
+            <button key={option} type="button" disabled={drawerEvent !== null} aria-pressed={viewMode === option} onClick={() => setViewMode(option)} className="inline-flex items-center gap-2">{label}</button>
           ))}
         </div>
       </div>
@@ -467,12 +490,13 @@ export default function CompanyCalendarPage() {
       <div className="calendar-display-options">
         <label>
           <input type="checkbox" checked={layers.events} onChange={event => setLayers(prev => ({ ...prev, events: event.target.checked }))} className="h-3.5 w-3.5 accent-teal-400" />
-          Events ({monthEvents.length})
+          Events ({error || tableMissing ? 'Unavailable' : crewPending ? crew.loading ? 'Checking…' : 'Unavailable' : monthEvents.length})
         </label>
         <label>
           <input type="checkbox" checked={layers.tasks} onChange={event => setLayers(prev => ({ ...prev, tasks: event.target.checked }))} className="h-3.5 w-3.5 accent-amber-400" />
           Planner tasks ({!layers.tasks ? 'off' : taskLayerPending ? 'Loading…' : layerErrors.tasks ? 'Unavailable' : monthTasks.length})
         </label>
+        <button type="button" className="calendar-people-toggle" disabled={drawerEvent !== null} aria-expanded={peopleOpen} aria-controls="calendar-crew-panel" onClick={() => { setPeopleOpen(value => !value); setCrewSelection({ actor: profile?.id, person: '' }) }}><WorkspaceIcon name="users" />People</button>
         <label className="ml-auto">
           <WorkspaceIcon name="filters" /><span className="sr-only">Event type</span>
           <select
@@ -483,6 +507,26 @@ export default function CompanyCalendarPage() {
           </select>
         </label>
       </div>
+
+      {peopleOpen && <section id="calendar-crew-panel" aria-label="Calendar people" className="calendar-crew">
+        <div className="calendar-crew-heading"><div><h2>People & timing</h2><p>Saved CG assignments. Outlook availability and meeting replies stay separate.</p></div><button type="button" disabled={crew.loading || drawerEvent !== null} onClick={crew.retry}>Check again</button></div>
+        {crew.loading ? <p role="status">Checking staff assignments…</p> : !crewEvidence.verified ? <p role="alert">Staff links could not be checked. Keep using the full calendar and try again.</p> : <>
+          <label className="calendar-crew-filter">Event people<select aria-label="Filter event people" disabled={drawerEvent !== null} value={selectedPerson} onChange={event => setCrewSelection({ actor: profile?.id, person: event.target.value })}>
+            <option value="">All people</option>
+            {selectedPerson && !crew.staff.some(person => person.id === selectedPerson) && <option value={selectedPerson}>Selected staff member</option>}
+            {crew.staff.map(person => <option key={person.id} value={person.id}>{person.full_name}</option>)}
+          </select></label>
+          {selectedPerson && <p>Events filtered by linked staff. Dated Planner tasks keep their own assignments.</p>}
+          {crew.directoryError && <p role="alert">Staff names could not be loaded. Saved assignment checks are still available.</p>}
+          <p className="calendar-crew-result" role="status">{crewEvidence.overlaps.length ? `${crewEvidence.overlaps.length}${crewEvidence.more ? '+' : ''} overlapping assignment${crewEvidence.overlaps.length === 1 ? '' : 's'} to review` : 'No overlaps found among linked assignments.'}</p>
+          {(crewEvidence.missingEnd > 0 || crewEvidence.unlinked > 0) && <p>{crewEvidence.missingEnd > 0 && `${crewEvidence.missingEnd} event${crewEvidence.missingEnd === 1 ? '' : 's'} need an end time. `}{crewEvidence.unlinked > 0 && `${crewEvidence.unlinked} event${crewEvidence.unlinked === 1 ? '' : 's'} need staff links${crewEvidence.namedOnly ? ` (${crewEvidence.namedOnly} recorded by name)` : ''}.`} Coverage is incomplete.</p>}
+          {crewEvidence.overlaps.length > 0 && <div className="calendar-crew-overlaps">{crewEvidence.overlaps.map(pair => <div key={`${pair.first.id}/${pair.second.id}`}>
+            <span>{pair.profileIds.map(id => crew.staff.find(person => person.id === id)?.full_name ?? 'Linked staff member').join(', ')} · {formatBusinessDate(pair.second.start_at, { day: 'numeric', month: 'short' })} {formatBusinessTime(pair.second.start_at)}</span>
+            <button type="button" disabled={drawerEvent !== null} onClick={() => setDrawerEvent(pair.first)}>{pair.first.title}</button><button type="button" disabled={drawerEvent !== null} onClick={() => setDrawerEvent(pair.second)}>{pair.second.title}</button>
+          </div>)}</div>}
+        </>}
+      </section>}
+      {crewPending && <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-brand-primary"><p role="status">{crew.loading ? 'Reading assigned events…' : 'Assigned-event coverage is unavailable. Retry the assignment check or show the full calendar.'}</p><ActionButton variant="outline" size="sm" onClick={() => setCrewSelection({ actor: profile?.id, person: '' })}>Show full calendar</ActionButton></div>}
 
       {supersessionMigrationNeeded && (
         <div className="mb-4 rounded-xl border border-amber-300/20 bg-amber-300/[0.06] px-4 py-3 text-xs text-amber-100">
@@ -563,6 +607,7 @@ export default function CompanyCalendarPage() {
       {(tableMissing || error || layerErrors.tasks || layerErrors.recurrence || recurrenceMigrationNeeded || (allMonthEvents.length + monthTasks.length === 0)) && (
         <CalendarDiagnostics
           month={selectedMonth}
+          periodLabel={timedView ? `${formatBusinessDate(`${rangeStart}T12:00:00+02:00`, { day: 'numeric', month: 'short', year: 'numeric' })} – ${formatBusinessDate(`${addBusinessDays(rangeEnd, -1)}T12:00:00+02:00`, { day: 'numeric', month: 'short', year: 'numeric' })}` : undefined}
           eventCount={error || tableMissing ? null : allMonthEvents.length}
           taskCount={taskCount}
           tableMissing={tableMissing}
@@ -573,7 +618,11 @@ export default function CompanyCalendarPage() {
         />
       )}
 
-      {viewMode === 'calendar' ? (
+      {timedView && (viewMode === 'day' || viewMode === 'workweek' || viewMode === 'week') ? <CalendarTimeGrid
+        view={viewMode} dates={calendarRange.dates} events={visibleEvents} tasksByDate={tasksByDate} canManage={canManage && !crewPending}
+        onOpen={setDrawerEvent} onAdd={handleCreateEvent} onSelectDate={date => { selectDate(date); setViewMode('day') }}
+        renderTask={task => <TaskRowLink task={task} />}
+      /> : viewMode === 'calendar' ? (
         <CgCalendarGrid
           month={selectedMonth}
           events={visibleEvents}
@@ -583,9 +632,9 @@ export default function CompanyCalendarPage() {
           onAdd={handleCreateEvent}
           onOpen={setDrawerEvent}
           onOpenDay={setDayPanel}
-          coveragePending={taskLayerPending || Boolean(tableMissing || error || layerErrors.tasks)}
+          coveragePending={crewPending || taskLayerPending || Boolean(tableMissing || error || layerErrors.tasks)}
         />
-      ) : grouped.length === 0 && (taskLayerPending || tableMissing || error || layerErrors.tasks) ? (
+      ) : grouped.length === 0 && (crewPending || taskLayerPending || tableMissing || error || layerErrors.tasks) ? (
         <p role="status" className="py-5 text-sm text-brand-primary/65">{taskLayerPending ? 'Reading saved Planner tasks…' : 'Calendar coverage is incomplete. Check the source diagnostics above.'}</p>
       ) : grouped.length === 0 ? (
         <EmptyState title={`Nothing in ${formatMonthHeading(selectedMonth)}`} message="No events or dated tasks." action={canManage ? <ActionButton variant="outline" size="sm" onClick={() => handleCreateEvent()}>New event</ActionButton> : undefined} compact />
@@ -641,6 +690,7 @@ export default function CompanyCalendarPage() {
 
 function CalendarDiagnostics({
   month,
+  periodLabel,
   eventCount,
   taskCount,
   tableMissing,
@@ -650,6 +700,7 @@ function CalendarDiagnostics({
   recurrenceMigrationNeeded,
 }: {
   month: string
+  periodLabel?: string
   eventCount: number | null
   taskCount: number | null
   tableMissing: boolean
@@ -663,7 +714,7 @@ function CalendarDiagnostics({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-primary/45">Calendar status</p>
-          <p className="mt-1 text-sm font-semibold text-white">{formatMonthHeading(month)}</p>
+          <p className="mt-1 text-sm font-semibold text-white">{periodLabel ?? formatMonthHeading(month)}</p>
         </div>
         <div className="grid grid-cols-2 gap-2 text-center sm:min-w-[240px]">
           <div className="rounded-xl border border-sky-400/15 bg-sky-400/[0.05] px-3 py-2">
@@ -678,8 +729,8 @@ function CalendarDiagnostics({
       </div>
       <div className="mt-3 space-y-1 text-xs text-brand-primary/65">
         {tableMissing && <p className="text-amber-200">CG Calendar setup is required before events can be added.</p>}
-        {!tableMissing && !eventError && eventCount === 0 && <p>No calendar events this month.</p>}
-        {!taskError && taskCount === 0 && <p>No dated tasks this month.</p>}
+        {!tableMissing && !eventError && eventCount === 0 && <p>{periodLabel ? 'No calendar events in this period.' : 'No calendar events this month.'}</p>}
+        {!taskError && taskCount === 0 && <p>{periodLabel ? 'No dated tasks in this period.' : 'No dated tasks this month.'}</p>}
         {recurrenceMigrationNeeded && <p>Recurring tasks are not available yet. Existing dated tasks remain visible.</p>}
         {eventError && <p className="text-red-300">Calendar events could not be loaded.</p>}
         {taskError && <p className="text-red-300">Dated tasks could not be loaded.</p>}
