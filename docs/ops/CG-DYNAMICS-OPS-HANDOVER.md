@@ -1,3 +1,31 @@
+## 8 December, 01:38 SAST — Calendar UI packet ready; frontend release gated
+
+Same PR #1009 / native task626d7233 / Agent Two. Frozen source009b6da7 removes
+legacy Assistant startup/composer, simplifies Calendar filters/duplicate notices
+and aligns the preserved workbook with the neutral staff theme. Full combined
+core f92461e0: 4,513 pass / 17 explicit skips / all 27 browser fixtures; immutable
+QA-only resume chain retained. The strictly scoped CSS follow-up passes 114
+focused repeats, build/lint/diff, four workbook widths, staff/Hub regressions and
+pixel-identical client benchmarks. This is local evidence, not hosted/phone acceptance.
+
+Production-configured private prebuilt SHA256
+`ff47fd39e3a9c1a738489b1ecefac0ed20bdee5eeb67c872553986f73516a091`
+(79,811,261 bytes / 333 files) prepared from009b6da7; compiled anonymous smoke passes.
+Original serving54ab workbook/Agent functionality and preview-function closure
+preserved; no old SQL/MCP106 replay. Live remains Fep93pik READY; rollback retained.
+NO frontend upload/promotion. Exact frontend/#679 budget/reserve approval remains:
+last verified 5.08/20 USD / 14.92 remaining is delayed evidence; prior16.70 reserve
+is not waived. One company-tab attempt returned Debugger unattached; no retry loop.
+
+Own reportd636e7b7/task packet marker read back, blocked on release authority.
+Already-live Calendar migrations200223/200307 and MCP109 must not be repeated.
+Next: fresh usage/serving, one exact prebuilt stage, legitimate staff/client/Agent
+checks, same-deployment promotion only after exact CA authority and passing checks.
+Real staff sends, hosted roles/assignments, physical phone/push/cross-device gates
+remain open. No Microsoft/config/permission/spend changes; #990/#995 owners retained.
+Exact Google Control Centre target unavailable; no guessed write. Evidence is in
+CALENDAR-JANUARY-READINESS-2026-12-07.md. Documentation follow-up does not change
+the frozen009b6da7 release artifact.
 ## 7 December, 23:56 SAST — Combined acceptance correction
 
 Same Calendar PR1009/task/Agent Two. Frozen combined headdece6680 full suite:

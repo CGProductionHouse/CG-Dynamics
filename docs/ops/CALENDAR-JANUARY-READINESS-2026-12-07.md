@@ -1,5 +1,71 @@
 # January CG Calendar readiness — 7 December 2026
 
+## 8 December, 01:38 SAST — UI release packet prepared; frontend NOT live
+
+Frozen release source: `009b6da726bf48a7d103fdf914750370bc7e9583`, PR #1009,
+same Agent Two/task `626d7233-9c23-498a-9597-15cd29a932b7`. CA's phone
+screenshots show the old serving frontend. A public read confirmed its manifest
+still starts at /admin/assistant. The new source starts at the role-aware root,
+redirects the guarded legacy Assistant route to Hub, removes the actual floating
+chat composer, and keeps notification/day-context consumers. Calendar keeps
+People accessible and moves ordinary filters and duplicate evidence behind
+compact controls. Existing errors, exact IDs, role checks and audit remain.
+
+Recovered serving workbook source and Agent controls are preserved. Actual
+rendering reproduced its pale-green outlier; append-only, strictly staff/Nolan
+scoped CSS now matches the neutral workspace. Original workbook functional
+files/styles and PR #990 ownership remain intact. No second shell, new package,
+permission change or broad #995 assistant/backend retirement.
+
+Local evidence:
+- Core frozen receipt f92461e0: 4,530 total / 4,513 pass / 0 fail / 17 explicit
+  skips and all 27 browser fixtures; TypeScript/app build pass. Unit/SQL results
+  originate at 79ef613d; later corrections were QA-only. Resume receipts verify
+  exact allowed diffs and every reused successful log. Historical failed and
+  interrupted runs remain recorded, not relabelled as passes.
+- Final 009b6da7 follow-up changes only scoped CSS and its new browser fixture:
+  114 focused repeat checks, build, scoped lint/diff, workbook 1440/375/390/430,
+  staff/Calendar/People/task/Work 1440/390, Hub 1440/375 pass. Client benchmark
+  images remain pixel-identical at 1440/390. These are local isolated fixtures;
+  the workbook's offline Tracking unavailable notice is not a live health verdict.
+- Private composite receipt: calendar-readiness-20261207/cg-ui-release-009b6da7.json,
+  LOCAL_UI_RELEASE_ACCEPTANCE_PASS. Do not rerun unchanged full suites.
+- Separate production-configured prebuilt prepared locally (never QA dist):
+  CG-Dynamics-calendar-workbook-009b6da7-prebuilt.tgz,
+  SHA256 `ff47fd39e3a9c1a738489b1ecefac0ed20bdee5eeb67c872553986f73516a091`,
+  79,811,261 bytes, 333 output files. PREBUILT-RECEIPT.json pins source, tree,
+  config and output hashes. Only already-shipped public configuration; its
+  digest independently matched the active project publishable key. No secrets
+  or sessions copied. Original reviewed preview-function closure/config/assets
+  retained, except the new compiled index.html. Compiled anonymous five-route
+  smoke passes at 390/1440; this is not hosted authenticated acceptance.
+
+Fresh deployment read still shows READY
+`dpl_Fep93pikMhxDvWW8FLxgnUgFX1zC`, immediate rollback. Older C97/54ab backup
+is preserved. No upload, promotion, remote build, billing/hosting/DNS change.
+Last verified company usage: 5.08/20 USD included, 14.92 remaining,
+18 Nov–18 Dec cycle, up to one-hour lag; existing 0/15 USD on-demand/Pause
+protection unchanged. Later existing-company-tab attempt returned Debugger
+unattached; stopped without restart/session copying or repeated auth requests.
+Prior 16.70 serving reserve is not silently waived. Exact frontend release and
+fresh budget/reserve approval under #679 are still required; no new allowance
+is approved by this record.
+
+Only own native progress/task comment changed in production. Fresh readback
+confirmed Agent report `d636e7b7-d9b1-4191-9227-94c0c4c5a2de`, state blocked
+pending release authority, and task note marker UI release packet 009b6da7 /
+ff47fd39. No duplicate agent/task or ownership release. Calendar migrations
+20261207200223/20261207200307 and MCP109 are already live: DO NOT replay them.
+
+Next gate: exact CA authorization, fresh serving/usage check, ONE production-target
+prebuilt stage, legitimate signed-in staff/client/Agent-route acceptance, then
+promote that SAME deployment only if checks pass. Stop on budget/auth/stage
+failure, preserve Fep, no automatic retry. Real staff notification sends, physical
+phone push/cross-device freshness and hosted role/assignment verification remain
+explicitly unverified. No claim that every button, every device or all app areas
+are live-ready. Google Control Centre exact target was not recovered; it has not
+been updated and no guessed tracker write was made.
+
 ## Combined acceptance correction — 7 December, 23:56 SAST
 
 The frozen combined run at `dece6680` completed:4,530 total,4,509 pass,
