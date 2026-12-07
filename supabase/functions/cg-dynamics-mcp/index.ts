@@ -11,6 +11,7 @@
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { readMicrosoftScheduleSource } from './microsoftScheduleSource.ts'
 import { calendarEventPeople } from './calendarEventPeople.ts'
+import { personalCalendarReadback } from './calendarMyDay.ts'
 import { fetchAllRows, fetchAllRowsByIdChunks } from '../_shared/paginatedRows.ts'
 import { CG_DYNAMICS_MCP_TOOLS, CG_DYNAMICS_MCP_SECURITY_SCHEMES } from './toolCatalog.ts'
 import { filterCapabilitiesByScope } from './capabilityManifest.ts'
@@ -606,11 +607,13 @@ const handleGetMyDay: ToolHandler = async (staff) => {
       .or(`due_date.is.null,due_date.lte.${tomorrow}`)),
     staff.supabase
       .from('company_calendar_events')
-      .select('id, title, event_type, start_at, end_at, client_name, status, assigned_to_name')
-      .gte('start_at', today)
-      .lte('start_at', tomorrow + 'T23:59:59')
+      .select(`id, title, event_type, start_at, end_at, client_name, status, assigned_to_name, ${CALENDAR_MICROSOFT_FIELDS.join(', ')}`)
+      .lt('start_at', cgDayBounds(cgDatePlusDays(2, now)).start)
+      .or(`end_at.gt.${cgDayBounds(today).start},and(end_at.is.null,start_at.gte.${cgDayBounds(today).start})`)
+      .neq('status', 'cancelled').neq('status', 'completed')
+      .is('superseded_by_event_id', null).is('microsoft_source_removed_at', null)
       .order('start_at', { ascending: true })
-      .limit(20),
+      .order('id', { ascending: true }).range(0, 500),
     staff.supabase
       .from('monthly_deliverables')
       .select(MY_DAY_DELIVERABLE_SELECT)
@@ -620,14 +623,21 @@ const handleGetMyDay: ToolHandler = async (staff) => {
       .limit(20),
   ])
 
+  const personalCalendar = await personalCalendarReadback(calendarResult.error ? null : calendarResult.data, staff.profileId, staff.fullName,
+    (ids, from, to) => staff.supabase.from('company_calendar_event_assignees').select('event_id,profile_id')
+      .in('event_id', ids).order('event_id').order('profile_id').range(from, to))
+
   return {
     today,
     timezone: CG_TIMEZONE,
     staff_name: staff.fullName,
     tasks: withSourceLinkage(tasksResult.data, 'planner'),
-    calendar_events: calendarResult.data ?? [],
+    calendar_events: (calendarResult.data ?? []).slice(0, 500),
+    calendar_scope: 'Company calendar context, not a list of personal assignments. Use assigned_calendar_events and its assignment_basis; legacy-name matches are not verified staff identity. No invitation or notification is claimed.',
+    assigned_calendar_events: personalCalendar.assigned_calendar_events,
+    calendar_assignment_status: personalCalendar.calendar_assignment_status,
     deliverables: flattenDeliverableClient(scheduleResult.data as Record<string, unknown>[] | null),
-    errors: [tasksResult.error?.message, calendarResult.error?.message, scheduleResult.error?.message].filter(Boolean),
+    errors: [tasksResult.error?.message, calendarResult.error?.message, scheduleResult.error?.message, personalCalendar.error].filter(Boolean),
   }
 }
 

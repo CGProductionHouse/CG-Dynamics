@@ -200,10 +200,84 @@ agent/task and In progress status are visible. Native report controls below the
 viewport were not submitted; no fresh native Agent event is claimed. Use the
 normal authenticated connector for the exact task progress/readback receipt.
 
+## Recipient readback — local follow-up, 7 December
+
+Reproduced a concrete recipient defect before editing: the actual My Day builder
+returned no event for a two-person `Camera operator; Producer` display label,
+even when canonical membership included that exact staff profile. The isolated
+regression failed with `[]` instead of the exact event ID. ChatGPT My Day also
+returned company calendar context without separating personal assignments.
+
+The same PR now adds a read-only shared recipient reader over the existing
+`company_calendar_event_assignees` model. Active staff IDs, not split names or
+substring matches, decide membership. Canonical IDs override stale display names
+and different people with the same name. Unmanaged legacy exact-name matches
+remain explicitly labelled `legacy_name` / Recorded by name. Truly absent schema
+is reported as legacy-only; other read/transport/invalid/duplicate/foreign-page
+failures return unavailable and discard partial evidence. Nothing is backfilled.
+
+- The reader requests exact event-ID chunks100 and stable pages250, validates
+  every row, refuses duplicates/foreign IDs and honours the schema's32-person
+  bound. More than1000 candidate events is an explicit unavailable read, never
+  an implicit truncation or a verified zero. No per-person query fan-out.
+- UI My Day and existing Hub/shared-assistant context use the same evidence.
+  Multiple recipients retain one canonical event each. Unassigned company events
+  appear separately as Company calendar; they cannot inflate personal Current,
+  Next, assigned work, due counts or capacity. Calendar failures show incomplete
+  coverage and observed-count `+` indicators, not a clear day/no-work assertion.
+- MCP `get_my_day` keeps `calendar_events` as explicitly labelled company
+  context, adding `assigned_calendar_events`, per-row `assignment_basis` and
+  `calendar_assignment_status`. Its existing staff context still selects the
+  effective staff ID; the admin OAuth principal is not substituted for a person.
+  Calendar overlap now uses explicit SAST day bounds, stable order, and excludes
+  cancelled/completed/superseded/source-removed events. A501-row sentinel caps
+  the read at500 and reports incomplete range rather than silently stopping20.
+- Existing task, deliverable and Microsoft ownership/write paths are unchanged.
+  No new tool, scope, dependency, migration, grant or notification is introduced.
+  The original assignment migration hash remains unchanged and unapplied.
+
+The SQL fixture now saves real membership using the exact migration and reads it
+back through the actual recipient helper as an authorised staff role. Separate
+actual SDK/handler tests check the exact SAST/identity/status/range request and
+company/personal distinction. Existing My Day component fixtures were extended
+with canonical synthetic membership, foreign-owner and read-failure cases at
+375/390/430/1440px. These transports are isolated; no real staff account is
+impersonated, logged in or changed. The old browser fixture's obsolete headline
+selector was updated to the existing Current/Next cards without changing that
+accepted layout. Final **268/268 focused tests, zero skips** pass, including prior Calendar,
+MCP exposure/context, task ownership/completion and My Day sharing/noise contracts.
+Scoped lint and strict shared/MCP helper typecheck pass. The production build
+passes and the real app entry `index-D6NRz545.js` references
+`MyWorkPage-7wyumVfN.js` (73,057 bytes), containing the new My Day controls;
+`workforceMyDay-BrTjCuLm.js` contains the actual recipient query/coverage logic.
+Actual My Day component fixtures pass375/390/430/1440px with no DB/auth/provider
+calls, including unavailable-coverage labels and preserved Current/Next/history.
+The full existing Calendar component/save/role/recovery fixtures also pass1440/
+375px. The earlier22-test integration run passed real SQL assignment → staff
+recipient readback. The broad268 run first caught one obsolete source assertion
+requiring unconditional No assigned work; the conditional unavailable/empty
+contract was corrected and the complete scoped run repeated green. The older
+whole-suite navigation assertions/optional skips remain documented above; this
+is not a claim of rerunning all4,362 tests or hosted/physical-phone acceptance.
+Private synthetic previews: `recipient-myday-phone.png` and
+`recipient-myday-desktop.png` in the existing private artifact directory.
+The owning PR records the exact final source revision.
+
+This is still SOURCE ONLY. #1005 touches the same MCP entry point; release must
+apply this narrow reviewed readback patch onto the exact current hosted overlay,
+not replace it with this older base. Hosted staff/client/manager and company
+ChatGPT acceptance remain required after separately authorised release. This
+adds recipient readback, not background freshness, push notifications, invitations,
+event-specific Open deep links or per-person free/busy or a completed Teams cutover. Notification delivery and
+cross-device refresh are the next acceptance gate; Content Run crew remains on
+its existing authority. No production event/task/provider/Microsoft/Vercel write.
+
 ## Continue this same task
 
-The January acceptance still needs recipient-aware My Day/task/notification
-readback, Content Run crew integration, staff self-service policy/role acceptance,
+Recipient-aware My Day readback is now implemented/tested locally. January
+acceptance still needs authorised hosted release/role/ChatGPT verification,
+notification delivery and cross-device freshness, Content Run crew integration,
+staff self-service policy/role acceptance,
 day/work-week scheduling and per-person conflicts, plus a controlled cutover
 rehearsal on exact current Microsoft identities/revisions. Do not call month and
 agenda views a full Teams replacement. Microsoft documents its calendar views

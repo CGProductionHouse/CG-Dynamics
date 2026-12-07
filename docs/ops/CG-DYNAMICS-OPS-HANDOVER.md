@@ -1,3 +1,24 @@
+## 7 December — Calendar recipient readback closes multi-person My Day gap
+
+Same agent/task/#712/PR #1009. Reproduced actual My Day dropping a two-person
+native event, then added canonical-ID recipient reads shared by UI and MCP.
+Company context stays separate from personal work/counts/capacity; legacy names
+are labelled, read failures show incomplete coverage. ChatGPT My Day keeps the
+company event field plus explicit assigned events/basis/read-status. SAST overlap
+and stable bounded reads preserve source/status/privacy guards. Original SQL
+hash unchanged; no new schema/scope/dependency/notification or live release.
+
+Existing tests now include exact SQL assignment → staff recipient readback,
+actual SDK/handler queries and desktop/phone component failure/ownership cases.
+Final268/268 focused tests/zero skips, strict helper typecheck, scoped lint,
+production build/emitted app bundle checks pass. Actual My Day fixtures pass
+375/390/430/1440px including failure truth; Calendar regression1440/375px passes.
+Readback includes actual isolated SQL membership → staff recipient integration.
+See the Recipient readback section of the same receipt/PR for exact head/proofs. Preserve #1005 hosted connector overlay, #1006 Studio bookings,
+#991 publishing, #990 workbook and staff Planner/Microsoft authorities. Push
+notifications, cross-device refresh, Content Run crew, timed views and cutover
+acceptance remain separate next steps. No Vercel/Microsoft/provider operations.
+
 ## 7 December follow-up — Calendar UI referenced against actual company Teams
 
 CA requires familiar Teams patterns for staff adoption. Actually opened the

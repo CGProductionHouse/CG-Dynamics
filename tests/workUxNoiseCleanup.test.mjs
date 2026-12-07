@@ -20,7 +20,7 @@ test('Overdue and Assigned sections are single compact states, not stacked copy'
   assert.doesNotMatch(myDay, /Assigned work[\s\S]{0,160}Due today and upcoming assigned work for the next seven days/)
   assert.doesNotMatch(myDay, /EmptyPanel/, 'no oversized empty-state card remains')
   assert.match(myDay, /empty="Nothing overdue"/, 'overdue collapses to one compact line')
-  assert.match(myDay, /empty="No assigned work"/, 'assigned collapses to one compact line')
+  assert.match(myDay, /empty=\{context\.diagnostics\.calendarAssignmentsIncomplete \? 'Calendar assignments unavailable' : 'No assigned work'\}/, 'assigned stays one compact line while unknown coverage cannot claim no work')
 })
 
 test('ordinary staff never see internal identity-resolution wording', () => {

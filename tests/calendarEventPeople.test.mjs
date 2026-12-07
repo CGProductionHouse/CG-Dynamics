@@ -6,6 +6,7 @@ import ts from 'typescript'
 import { calendarEventPeople } from '../supabase/functions/cg-dynamics-mcp/calendarEventPeople.ts'
 import { CG_DYNAMICS_MCP_TOOLS } from '../supabase/functions/cg-dynamics-mcp/toolCatalog.ts'
 import { assertToolAllowedInContext, deriveMcpIdempotencyKey } from '../supabase/functions/cg-dynamics-mcp/projectContext.ts'
+import { personalCalendarReadback } from '../supabase/functions/cg-dynamics-mcp/calendarMyDay.ts'
 
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12,'0')}`
 const input = { event_id:id(10),profile_ids:[id(3),id(4)],expected_updated_at:'2027-01-04T08:00:00.123456Z',idempotency_key:id(40) }
@@ -148,6 +149,11 @@ test('actual isolated PostgreSQL: roles, atomic multi-person save, revisions, re
     for(const args of [[id(1),id(3),'staff'],[id(3),id(4),'staff'],[id(1),id(1),'client'],[id(2),id(2),'company_admin'],[id(6),id(1),'staff']]) await assert.rejects(bridge(...args),/identity required/)
     const actual=await calendarEventPeople(actor(async(_name,a)=>({data:await bridge(a.p_actor,a.p_principal,a.p_context,a.p_profile_ids,a.p_expected_updated_at,a.p_request_id),error:null})),{...input,expected_updated_at:second.updated_at,idempotency_key:id(43)},true)
     assert.equal(actual.saved,true);assert.deepEqual(actual.people.map(p=>p.id),[id(3),id(4)])
+    await login(3)
+    const eventRows=(await db.query('select to_jsonb(e) value from company_calendar_events e where id=$1',[id(10)])).rows.map(row=>row.value)
+    const recipient=await personalCalendarReadback(eventRows,id(3),'Renamed editor',async(ids,from,to)=>({data:(await db.query('select event_id,profile_id from company_calendar_event_assignees where event_id=any($1::uuid[]) order by event_id,profile_id limit $2 offset $3',[ids,to-from+1,from])).rows,error:null}))
+    assert.equal(recipient.assigned_calendar_events[0].id,id(10),'actual SQL assignment survives renamed staff display in recipient readback')
+    assert.equal(recipient.assigned_calendar_events[0].assignment_basis,'verified_staff')
     await db.exec('reset role')
     await assert.rejects(db.query("update company_calendar_events set assigned_to_name='Unverified overwrite' where id=$1",[id(10)]),/Use event People/)
     assert.equal((await db.query('select count(*)::int n from calendar_people_internal.receipts')).rows[0].n,3)

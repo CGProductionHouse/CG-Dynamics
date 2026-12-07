@@ -128,13 +128,17 @@ export default function MyDayPage({ embedded = false }: { embedded?: boolean }) 
           <PlanSummary context={context} />
 
           <div className="mb-4 grid grid-cols-3 divide-x divide-white/10 rounded-xl border border-white/10 bg-white/[0.025]">
-            <Signal label="Overdue" value={context.overdue.length} danger={context.overdue.length > 0} />
-            <Signal label="Due today" value={context.dueToday.length} />
-            <Signal label="Upcoming" value={context.upcoming.length} />
+            <Signal label="Overdue" value={context.overdue.length} danger={context.overdue.length > 0} incomplete={context.diagnostics.calendarAssignmentsIncomplete} />
+            <Signal label="Due today" value={context.dueToday.length} incomplete={context.diagnostics.calendarAssignmentsIncomplete} />
+            <Signal label="Upcoming" value={context.upcoming.length} incomplete={context.diagnostics.calendarAssignmentsIncomplete} />
           </div>
 
           <div className="grid gap-5 xl:grid-cols-[0.95fr_1.05fr]">
             <section className="order-2 space-y-5">
+              {(context.companyCalendarContext?.length ?? 0) > 0 && <div className="space-y-2">
+                <p className="text-xs text-brand-primary/60">Shared company events below are not assigned to you.</p>
+                <WorkSection title="Company calendar" items={context.companyCalendarContext ?? []} context={context} busyId={busyId} onStart={startItem} onReview={sendToReview} empty="No shared events" />
+              </div>}
               <TimelineSection context={context} />
               <SourceSummary context={context} />
             </section>
@@ -156,7 +160,7 @@ export default function MyDayPage({ embedded = false }: { embedded?: boolean }) 
                 busyId={busyId}
                 onStart={startItem}
                 onReview={sendToReview}
-                empty="No assigned work"
+                empty={context.diagnostics.calendarAssignmentsIncomplete ? 'Calendar assignments unavailable' : 'No assigned work'}
               />
             </section>
           </div>
@@ -189,7 +193,7 @@ function PlanSummary({ context }: { context: MyDayContext }) {
       <section className="mb-5 rounded-2xl border border-white/10 bg-brand-surface/80 px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs font-black uppercase tracking-[0.16em] text-brand-primary/55">Today's plan</h2>
-          <span className="text-sm font-semibold text-brand-primary/60">No scheduled work · {plannedLabel}</span>
+          <span className="text-sm font-semibold text-brand-primary/60">{context.diagnostics.calendarAssignmentsIncomplete ? 'Calendar coverage incomplete' : <>No scheduled work · {plannedLabel}</>}</span>
         </div>
       </section>
     )
@@ -202,7 +206,7 @@ function PlanSummary({ context }: { context: MyDayContext }) {
         {nextTask && <PlanMiniCard label="Next" item={nextTask} context={context} />}
         <div className="border-l-2 border-white/15 pl-3">
           <p className="text-[11px] font-semibold text-brand-primary/70">Capacity</p>
-          <p className="text-sm font-semibold text-white">{plannedLabel}</p>
+          <p className="text-sm font-semibold text-white">{context.diagnostics.calendarAssignmentsIncomplete ? 'Calendar coverage incomplete' : plannedLabel}</p>
         </div>
       </div>
       {workloadWarning && <p className="mt-2 text-xs font-semibold text-amber-200" role="status">{workloadWarning}</p>}
@@ -228,10 +232,10 @@ function PlanMiniCard({ label, item, context }: { label: string; item: MyDayItem
   )
 }
 
-function Signal({ label, value, danger }: { label: string; value: number; danger?: boolean }) {
+function Signal({ label, value, danger, incomplete }: { label: string; value: number; danger?: boolean; incomplete?: boolean }) {
   return (
     <div className="min-w-0 px-2 py-2 text-center sm:px-3">
-      <p className={`text-lg font-bold ${danger ? 'text-amber-200' : 'text-white'}`}>{value}</p>
+      <p aria-label={incomplete ? `${label}: at least ${value}; calendar coverage incomplete` : undefined} className={`text-lg font-bold ${danger ? 'text-amber-200' : 'text-white'}`}>{value}{incomplete && '+'}</p>
       <p className="text-[11px] text-brand-primary/70">{label}</p>
     </div>
   )

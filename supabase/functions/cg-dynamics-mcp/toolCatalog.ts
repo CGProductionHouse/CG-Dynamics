@@ -245,7 +245,7 @@ export const CG_DYNAMICS_MCP_TOOLS: readonly CgDynamicsMcpTool[] = [
   },
   {
     name: 'get_my_day', title: 'Get my day',
-    description: 'Read current priorities for the exact authenticated active staff profile from the canonical Work, Calendar and Client Schedule authorities.',
+    description: 'Read current priorities for the exact authenticated active staff profile from canonical Work, Calendar and Client Schedule. calendar_events is company context; assigned_calendar_events identifies this staff member and carries assignment_basis (verified_staff IDs or legacy_name only). Check calendar_assignment_status and errors before claiming complete personal coverage. Company context is not assigned work; no invitation or notification is implied.',
     inputSchema: objectSchema({}), annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     dependency: 'main', canonicalContract: 'src/lib/workforceMyDay.ts#getMyDayContext',
   },
