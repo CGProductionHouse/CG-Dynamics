@@ -60,7 +60,7 @@ const server = await createServer({configFile:false,plugins:[fixture,react()],ca
 let browser
 try {
   await server.listen()
-  browser=await chromium.launch({headless:true})
+  browser=await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined})
   for (const width of [1440,375,390,430]) {
     const page=await browser.newPage({viewport:{width,height:1000}})
     await page.clock.install({time:new Date('2026-10-09T08:00:00.000Z')})

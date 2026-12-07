@@ -35,7 +35,7 @@ const server = await createServer({ configFile: false, plugins: [fixture, react(
 })
 let browser
 try {
-  await server.listen(); browser = await chromium.launch({ headless: true })
+  await server.listen(); browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined })
   for (const width of [375, 390, 430, 1440]) for (const kind of ['malformed-row', 'internal-state', 'empty', 'approved', 'mixed', 'rejected', 'missing-queue', 'broken-media', 'decision-error']) {
     const page = await browser.newPage({ viewport: { width, height: 1000 } })
     const errors = []; page.on('pageerror', error => errors.push(error.message))

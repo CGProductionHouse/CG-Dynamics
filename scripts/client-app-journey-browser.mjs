@@ -27,7 +27,7 @@ const server=await createServer({configFile:false,plugins:[fixture,react()],cach
 const allowedRpcs=new Set(['client_published_reports','client_monthly_strategy','client_portal_visibility_contract_version','client_portal_month_ahead_posts_v2','client_portal_month_ahead_events','client_portal_published_content_guidelines','client_content_review_queue','website_lead_metrics','website_lead_inbox','website_lead_breakdown'])
 let browser
 try{
-  await server.listen();browser=await chromium.launch({headless:true})
+  await server.listen();browser=await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined})
   for(const width of [375,390,430,1440])for(const scenario of ['journey','initial-session-race','initial-session-error','profile-recovery','profile-recovery-race']){
     const page=await browser.newPage({viewport:{width,height:900}})
     await page.clock.install({time:new Date('2026-10-18T08:00:00Z')})

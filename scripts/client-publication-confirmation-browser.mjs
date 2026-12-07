@@ -83,7 +83,7 @@ const server = await createServer({ configFile: false, plugins: [fixture, react(
   server: { host: '127.0.0.1', port: 53971, strictPort: true, hmr: false } })
 let browser
 try {
-  await server.listen(); browser = await chromium.launch({ headless: true })
+  await server.listen(); browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined })
   for (const width of [375,390,430,1440]) for (const kind of ['report','strategy']) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     const errors = [], nativeDialogs = []

@@ -63,7 +63,7 @@ const server = await createServer({ configFile: false, plugins: [react(), fixtur
 let browser
 try {
   await server.listen()
-  browser = await chromium.launch({ headless: true })
+  browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined })
   const keys = ['linkedin','google_ads','meta_ads','instagram','tiktok','google_business_profile','website_digital_experience']
   const states = ['not_included','included','not_applicable','included','unknown','not_included','included']
   for (const [name, width, height] of [['desktop',1440,1000],['mobile-375',375,844],['mobile-390',390,844],['mobile-430',430,900]]) {

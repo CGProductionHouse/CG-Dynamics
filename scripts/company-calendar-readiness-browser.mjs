@@ -2,12 +2,16 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 import react from '@vitejs/plugin-react'
-import { pathToFileURL } from 'node:url'
+import { pathToFileURL, fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
 if (!process.env.CG_PLAYWRIGHT_MODULE) throw Error('Local Playwright module required')
 const { chromium } = await import(pathToFileURL(process.env.CG_PLAYWRIGHT_MODULE).href)
+if(process.argv.includes('--all')){
+  for(const mode of ['timed','crew','controls','base']) execFileSync(process.execPath,['--max-old-space-size=768',fileURLToPath(import.meta.url)],{env:{...process.env,CG_CALENDAR_CASE:mode},stdio:'inherit',timeout:180000})
+  process.exit(0)
+}
 const adapter = `
  import React from 'react';
  import {businessDateKey} from '/src/lib/businessTime';

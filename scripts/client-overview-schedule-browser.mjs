@@ -41,7 +41,7 @@ const server = await createServer({ configFile: false, plugins: [fixture, react(
 let browser
 try {
   await server.listen()
-  browser = await chromium.launch({ headless: true })
+  browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined })
   for (const [scope, width] of ['client', 'preview'].flatMap(scope => [1440, 375, 390, 430].map(width => [scope, width]))) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     await page.clock.install({ time: new Date('2026-10-08T10:00:00+02:00') })

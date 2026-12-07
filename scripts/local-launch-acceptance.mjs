@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 export const browserFixtures = Object.freeze([
+  'company-calendar-readiness-browser.mjs', 'planner-views-browser.mjs', 'staff-design-browser.mjs',
   'client-bundle-readonly-browser.mjs',
   'client-app-journey-browser.mjs',
   'client-workspace-recovery-browser.mjs',
@@ -36,6 +37,8 @@ export function fixtureEnvironment(ambient) {
     if (ambient[key]) env[key] = ambient[key]
   }
   if (ambient.CG_PLAYWRIGHT_MODULE) env.CG_PLAYWRIGHT_MODULE = ambient.CG_PLAYWRIGHT_MODULE
+  if (ambient.CG_PLAYWRIGHT_CHANNEL) env.CG_PLAYWRIGHT_CHANNEL = ambient.CG_PLAYWRIGHT_CHANNEL
+  if (ambient.CG_LOCAL_PGLITE_MODULE) env.CG_LOCAL_PGLITE_MODULE = ambient.CG_LOCAL_PGLITE_MODULE
   env.VITE_SUPABASE_URL = 'http://127.0.0.1:1'
   env.VITE_SUPABASE_PUBLISHABLE_KEY = 'local-public-fixture'
   env.CG_RUN_LOCAL_DB = '1'
@@ -49,7 +52,7 @@ export function acceptancePlan(testFiles) {
     { name: 'full-supported-suite', args: ['--test', '--test-concurrency=1', '--test-reporter=tap', ...files.map(name => `tests/${name}`)] },
     { name: 'typescript', args: ['node_modules/typescript/bin/tsc', '-b'] },
     { name: 'vite-local-build', args: ['node_modules/vite/bin/vite.js', 'build'] },
-    ...browserFixtures.map(name => ({ name, args: [`scripts/${name}`] })),
+    ...browserFixtures.map(name => ({ name, args: [`scripts/${name}`, ...(name === 'company-calendar-readiness-browser.mjs' ? ['--all'] : [])] })),
   ]
 }
 
@@ -99,7 +102,8 @@ function run() {
   try {
     for (const step of plan) {
       console.log(`LOCAL ${step.name}`)
-      const result = spawnSync(process.execPath, step.args, { env, encoding: 'utf8', timeout: 900000, maxBuffer: 64 * 1024 * 1024 })
+      const stepEnv = { ...env, NODE_OPTIONS: step.name === 'typescript' ? '--max-old-space-size=1536' : '--max-old-space-size=768' }
+      const result = spawnSync(process.execPath, step.args, { env: stepEnv, encoding: 'utf8', timeout: 900000, maxBuffer: 64 * 1024 * 1024 })
       const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`
       const log = join(tmpdir(), `cg-local-launch-${receipt.source_sha.slice(0, 12)}-${step.name}.log`)
       writeFileSync(log, output)

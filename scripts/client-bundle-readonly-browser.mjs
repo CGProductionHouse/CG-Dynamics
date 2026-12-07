@@ -18,7 +18,7 @@ const allowed=new Set(['client_published_reports','client_monthly_strategy','cli
 const server=await preview({configFile:false,preview:{host:'127.0.0.1',port:53998,strictPort:true,open:false}})
 let browser
 try{
-  browser=await chromium.launch({headless:true})
+  browser=await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined})
   for(const width of [375,390,430,1440]){
     const page=await browser.newPage({viewport:{width,height:900}})
     await page.clock.install({time:new Date('2026-10-18T08:00:00Z')})

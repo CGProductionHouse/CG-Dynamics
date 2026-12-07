@@ -45,7 +45,7 @@ const server = await createServer({ configFile: false, plugins: [fixture, react(
   server: { host: '127.0.0.1', port: 53972, strictPort: true, hmr: false } })
 let browser
 try {
-  await server.listen(); browser = await chromium.launch({ headless: true })
+  await server.listen(); browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined })
   if (example) {
     const directory=process.env.CG_POST_GALLERY_VISUAL_DIR
     assert.ok(directory,'Explicit local screenshot directory required');mkdirSync(directory,{recursive:true})

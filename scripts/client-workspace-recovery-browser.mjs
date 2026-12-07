@@ -24,7 +24,7 @@ const fixture = {
 const server=await createServer({configFile:false,plugins:[fixture,react()],cacheDir:join(tmpdir(),'cg-workspace-recovery-cache'),optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-dev-runtime','react-router-dom']},server:{host:'127.0.0.1',port:53996,strictPort:true,hmr:false}})
 let browser
 try{
-  await server.listen();browser=await chromium.launch({headless:true})
+  await server.listen();browser=await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined})
   for(const width of [375,390,430,1440])for(const mode of ['throw','error','missing','mismatch','no-profile','scope-race']){
     const page=await browser.newPage({viewport:{width,height:900}})
     const errors=[];page.on('pageerror',e=>errors.push(e.message))

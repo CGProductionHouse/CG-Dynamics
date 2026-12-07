@@ -52,7 +52,7 @@ try {
   }
   assert.ok(process.env.CG_PLAYWRIGHT_MODULE,'Approved local Playwright module required')
   const{chromium}=await import(pathToFileURL(process.env.CG_PLAYWRIGHT_MODULE).href)
-  browser=await chromium.launch({headless:true})
+  browser=await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined})
   const directory=process.env.CG_STRATEGY_VISUAL_DIR??join(tmpdir(),'cg-strategy-visual');mkdirSync(directory,{recursive:true})
   for(const width of [375,390,430,1440]) {
     const page=await browser.newPage({viewport:{width,height:1000}})
