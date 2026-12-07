@@ -1,3 +1,29 @@
+## 7 December — Agent 1 client-login workbook continuity
+
+CA confirmed **Nolan Agent 1 Codex — CA MSI**. Native Codex metadata verifies
+the exact existing chat `01a0b069-4118-7660-970b-0725a6c4897f` on CA MSI.
+Ongoing canonical rollout task `3203dbea-dd8f-4270-aece-9ee1917acd07` was created,
+started and independently read back **in_progress**. Its genuine 13:30 SAST
+check-in and master-workbook pointer on `7f413d31-17cd-4761-b2e9-a031c1343444`
+were both saved/read back. [Open the rollout record](https://www.cgdynamics.co.za/admin/work?tab=board&id=3203dbea-dd8f-4270-aece-9ee1917acd07).
+
+This same record must be updated after every material increment and before
+handoff: exact client, dated readiness evidence, message supplied to CA versus
+actual client delivery/login confirmation, holds, next action and check-in.
+Latest handout checkpoint is SecuriForce on 3 December, preceded by RC-Polypipe
+and PSG. These are dated historical checks; no new 7 December provider freshness
+or client-delivery claim. Red Oak, Rusoord and Piek holds remain explicit.
+Earlier receipts need delivery reconciliation before any fleet-wide sent count.
+No passwords/tokens belong in this record or dispatch prompts.
+
+Nolan Cloud may resume the exact existing chat/task for safe readiness work;
+no autonomous client access sends, replacement worker or new scheduler. The
+live roster lacks this exact Agent 1 label; do not steal Agent 2's or video's
+MSI identity. Task check-in is not a structured agent receipt, and automatic
+remote wake is untested. Other agent worktrees/assignments remain untouched.
+Only normal task progress changed live. No client/provider/package/media data,
+SQL/migration, source/runtime release, Vercel or security change.
+
 ## 3 December — SecuriForce handout and intervening holds
 
 CA continued after RC. Exact active SecuriForce917d6f7c: existing published
