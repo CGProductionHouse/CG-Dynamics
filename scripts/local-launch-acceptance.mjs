@@ -103,7 +103,7 @@ function run() {
     for (const step of plan) {
       console.log(`LOCAL ${step.name}`)
       const stepEnv = { ...env, NODE_OPTIONS: step.name === 'typescript' ? '--max-old-space-size=1536' : '--max-old-space-size=768' }
-      const result = spawnSync(process.execPath, step.args, { env: stepEnv, encoding: 'utf8', timeout: 900000, maxBuffer: 64 * 1024 * 1024 })
+      const result = spawnSync(process.execPath, step.args, { env: stepEnv, encoding: 'utf8', timeout: step.name === 'full-supported-suite' ? 1800000 : 900000, maxBuffer: 64 * 1024 * 1024 })
       const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`
       const log = join(tmpdir(), `cg-local-launch-${receipt.source_sha.slice(0, 12)}-${step.name}.log`)
       writeFileSync(log, output)

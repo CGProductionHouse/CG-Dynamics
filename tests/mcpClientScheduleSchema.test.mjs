@@ -157,6 +157,8 @@ test('CG Calendar remains a separate authority', () => {
   assert.match(myDay, /\.from\('company_calendar_events'\)/)
   assert.match(myDay, /\.from\('monthly_deliverables'\)/)
   // Calendar events and deliverables stay in distinct result fields — never merged.
-  assert.match(myDay, /calendar_events: calendarResult\.data \?\? \[\]/)
+  assert.match(myDay, /calendar_events: \(calendarResult\.data \?\? \[\]\)\.slice\(0, 500\)/)
+  assert.match(myDay, /assigned_calendar_events: personalCalendar\.assigned_calendar_events/)
+  assert.doesNotMatch(myDay, /calendar_events:[^\n]*scheduleResult/)
   assert.match(myDay, /deliverables: flattenDeliverableClient\(scheduleResult\.data as Record<string, unknown>\[\] \| null\)/)
 })
