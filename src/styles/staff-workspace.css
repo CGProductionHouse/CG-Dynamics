@@ -221,3 +221,43 @@
 @media(max-width:639px) {
   [data-staff-shell] .calendar-controls > [aria-label="Calendar view"] > button { padding:9px 10px; font-size:12px; }
 }
+
+/* Preserve the serving Nolan workbook's controls and source in the staff theme. */
+[data-staff-shell] .nolan-board { --ink:#edf5f2; --muted:var(--workspace-muted); --line:var(--workspace-line); --bg:var(--workspace-surface); --green:var(--workspace-accent); --mint:var(--workspace-raised); background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:26px; overflow:hidden; font-size:14px; line-height:1.55; }
+[data-staff-shell] .nolan-board aside { background:var(--workspace-field); border-color:var(--line); }
+[data-staff-shell] .nolan-board main { background:transparent; }
+[data-staff-shell] .nolan-board :is(h1,h2,h3,strong) { color:var(--ink); }
+[data-staff-shell] .nolan-board :is(.brand-sub,.navlabel,header,.eyebrow,.fresh small,.metric span,.metric small,.area,.summary,.native-owner,.native-details,footer,footer strong,footer a,dialog p) { color:var(--muted); }
+[data-staff-shell] .nolan-board :is(.brandmark,.new) { background:var(--workspace-accent); color:#04110e; }
+[data-staff-shell] .nolan-board nav button { color:var(--muted); border:1px solid transparent; }
+[data-staff-shell] .nolan-board nav button.selected { background:var(--workspace-raised); border-color:var(--line); color:var(--ink); box-shadow:none; }
+[data-staff-shell] .nolan-board nav i { background:var(--workspace-surface); color:var(--workspace-accent); }
+[data-staff-shell] .nolan-board :is(.fresh,.metric,.metric:first-child,.focus,.view-toggle,.search,.card,dialog) { background:var(--workspace-surface); color:var(--ink); border-color:var(--line); border-radius:18px; }
+[data-staff-shell] .nolan-board :is(.metric:first-child span,.metric:first-child small,.focus p,.focus-icon,.search span,.next b) { color:var(--muted); }
+[data-staff-shell] .nolan-board .metric:first-child { border-color:#6ee7d82a; }
+[data-staff-shell] .nolan-board .card { border-radius:20px; }
+[data-staff-shell] .nolan-board .grid.list { background:transparent; border:0; border-radius:0; overflow:visible; gap:14px; }
+[data-staff-shell] .nolan-board .card:hover { border-color:#6ee7d847; }
+[data-staff-shell] .nolan-board :is(button,input,select,textarea) { min-height:44px; max-width:100%; font-size:13px; }
+[data-staff-shell] .nolan-board :is(.source-link,.refresh-data,.toolbar>button,.toolbar select,.close,.focus button,.card-bottom button) { background:var(--workspace-field); color:var(--ink); border:1px solid var(--line); border-radius:12px; }
+[data-staff-shell] .nolan-board :is(input,select,textarea) { background:var(--workspace-field); color:var(--ink); border-color:var(--line); }
+[data-staff-shell] .nolan-board .search input { background:transparent; color:var(--ink); min-width:0; }
+[data-staff-shell] .nolan-board .toolbar { flex-wrap:wrap; gap:10px; }
+[data-staff-shell] .nolan-board .view-toggle .selected { background:var(--workspace-raised); color:var(--ink); }
+[data-staff-shell] .nolan-board .chips button.selected { background:var(--workspace-raised); border-color:#6ee7d83d; color:var(--workspace-accent); }
+[data-staff-shell] .nolan-board .badge { background:#ffffff0d; color:#c8d2d5; border-radius:8px; }
+[data-staff-shell] .nolan-board .badge.progress { background:#6ee7d812; color:#9deade; }
+[data-staff-shell] .nolan-board .badge.blocked { background:#f3b89012; color:#f3c0a2; }
+[data-staff-shell] .nolan-board .badge.review { background:#b6bafa15; color:#d0d3ff; }
+[data-staff-shell] .nolan-board .badge.done { background:#add9ab12; color:#c0e7be; }
+[data-staff-shell] .nolan-board .badge.needs { background:#e7c88212; color:#e7cf9a; }
+[data-staff-shell] .nolan-board :is(.card-bottom,.native-details) { border-color:var(--line); }
+[data-staff-shell] .nolan-board .native-details a { color:var(--workspace-accent); }
+[data-staff-shell] .nolan-board .nolan-agent-task form { display:grid; gap:12px; padding-top:12px; }
+[data-staff-shell] .nolan-board .nolan-agent-task label { display:grid; gap:6px; color:var(--muted); }
+[data-staff-shell] .nolan-board .nolan-agent-task :is(input,select) { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:12px; }
+[data-staff-shell] .nolan-board .nolan-agent-task input[type="checkbox"] { width:20px; min-height:20px; }
+[data-staff-shell] .nolan-board .nolan-agent-task details>summary { min-height:44px; padding:10px 0; }
+[data-staff-shell] .nolan-board :is(.native-details,.coverage-details)>summary { min-height:44px; padding:10px 0; }
+[data-staff-shell] .nolan-board .source-link { min-height:44px; display:inline-flex; align-items:center; }
+[data-staff-shell] .nolan-board dialog::backdrop { background:#000b; }
