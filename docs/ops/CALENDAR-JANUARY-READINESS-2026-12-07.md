@@ -25,6 +25,9 @@ the target; this receipt does not declare the Microsoft cutover complete.
   UI refresh; the original Active claim/check-in remains historical evidence.
 - Owner issue: #712; Microsoft coexistence #325; supervision #381. Source branch
   `codex/calendar-january-readiness-20261207`, base main `b524a9f9`.
+- Draft review: [PR #1009](https://github.com/CGProductionHouse/CG-Dynamics/pull/1009).
+  Feature source `64de890a`; later documentation-only receipts do not alter the
+  tested runtime. The PR is unmerged and the feature is unreleased.
 
 ## Verified gaps and first local increment
 
@@ -121,7 +124,7 @@ Private logs and current synthetic desktop/phone proofs are in
 no credentials, user conversations or live client data are included in this PR.
 Migration SHA-256:
 `1dba279e6d1a26f2385a1c90ef4c5e25e42882b9e60a45bd3666d698f9e83965`.
-The owning PR records its exact source revision.
+The owning PR records its exact final head; tested runtime source is `64de890a`.
 
 Keep #679: no Vercel upload/build/promotion, paid dependency, live calendar schema,
 MCP deployment, Microsoft sync/apply, account linking or provider change was made.

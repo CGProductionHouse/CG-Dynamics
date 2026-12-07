@@ -7,7 +7,9 @@ Active claim are saved/read back: agent `dynamics-codex-ca-msi`, task
 `d4116a2b-a575-4a95-9b58-0b76fcc72e78`. Due 31 December is a readiness target;
 it does not authorise a global Microsoft cutover. Existing roster/work preserved.
 
-Isolated branch `codex/calendar-january-readiness-20261207` on main `b524a9f9`:
+Draft [PR #1009](https://github.com/CGProductionHouse/CG-Dynamics/pull/1009),
+tested feature source `64de890a`, isolated branch
+`codex/calendar-january-readiness-20261207` on main `b524a9f9`:
 first local increment adds exact multi-person native-event assignments, guarded
 revision/idempotent receipts and matching MCP read/write actions. It also fixes
 the reproduced January 09:00 SAST draft becoming the previous date in a foreign
