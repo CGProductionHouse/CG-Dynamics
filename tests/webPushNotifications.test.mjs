@@ -19,7 +19,7 @@ test('manifest supports a standalone iPhone Home Screen web app', () => {
   assert.equal(manifest.id, '/')
   assert.equal(manifest.scope, '/')
   assert.equal(manifest.display, 'standalone')
-  assert.equal(manifest.start_url, '/admin/assistant')
+  assert.equal(manifest.start_url, '/')
   assert.ok(manifest.icons.some(icon => icon.purpose === 'maskable'))
   assert.match(indexHtml, /rel="manifest" href="\/manifest\.webmanifest"/)
   assert.match(indexHtml, /apple-mobile-web-app-capable/)

@@ -6,6 +6,15 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8').replac
 const app = read('../src/App.tsx')
 const layout = read('../src/pages/admin/AdminLayout.tsx')
 
+test('installed app opens the authenticated home and generic notifications open daily work', () => {
+  const manifest = JSON.parse(read('../public/manifest.webmanifest'))
+  assert.equal(manifest.start_url, '/', 'Installed app must use the role-aware home instead of the old assistant chat')
+  assert.equal(manifest.id, '/', 'Keep the installed app identity')
+  const worker = read('../public/sw.js')
+  assert.match(worker, /const DEFAULT_PATH = '\/admin\/cg-hub'/)
+  assert.match(app, /if \(profile.role === 'client'\) return <Navigate to="\/client"/)
+})
+
 test('non-current route pages are split out of the mobile startup bundle', () => {
   for (const page of ['CgHubPage', 'ClientPerformancePage', 'ClientsList', 'PublishedPreview', 'InternalOnboardingPage', 'ClientSetupPage']) {
     assert.match(app, new RegExp(`const ${page} = lazyRoute\\(\\(\\) => import\\(`), `${page} must be deployment-safe lazy loaded`)

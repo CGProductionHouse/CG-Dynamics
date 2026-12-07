@@ -487,7 +487,11 @@ export default function CompanyCalendarPage() {
       </div>
 
       {/* Events are the default calendar. Planner tasks are an optional operational overlay. */}
-      <div className="calendar-display-options">
+      <div className="calendar-secondary-tools">
+        <button type="button" className="calendar-people-toggle" disabled={drawerEvent !== null} aria-expanded={peopleOpen} aria-controls="calendar-crew-panel" onClick={() => { setPeopleOpen(value => !value); setCrewSelection({ actor: profile?.id, person: '' }) }}><WorkspaceIcon name="users" />People</button>
+        <details className="calendar-filters">
+          <summary><WorkspaceIcon name="filters" />Filters{(filter !== 'all' || !layers.events || layers.tasks) && <span>{Number(filter !== 'all') + Number(!layers.events) + Number(layers.tasks)} active</span>}</summary>
+      <div className="calendar-display-options" aria-label="Calendar filters">
         <label>
           <input type="checkbox" checked={layers.events} onChange={event => setLayers(prev => ({ ...prev, events: event.target.checked }))} className="h-3.5 w-3.5 accent-teal-400" />
           Events ({error || tableMissing ? 'Unavailable' : crewPending ? crew.loading ? 'Checking…' : 'Unavailable' : monthEvents.length})
@@ -496,7 +500,6 @@ export default function CompanyCalendarPage() {
           <input type="checkbox" checked={layers.tasks} onChange={event => setLayers(prev => ({ ...prev, tasks: event.target.checked }))} className="h-3.5 w-3.5 accent-amber-400" />
           Planner tasks ({!layers.tasks ? 'off' : taskLayerPending ? 'Loading…' : layerErrors.tasks ? 'Unavailable' : monthTasks.length})
         </label>
-        <button type="button" className="calendar-people-toggle" disabled={drawerEvent !== null} aria-expanded={peopleOpen} aria-controls="calendar-crew-panel" onClick={() => { setPeopleOpen(value => !value); setCrewSelection({ actor: profile?.id, person: '' }) }}><WorkspaceIcon name="users" />People</button>
         <label className="ml-auto">
           <WorkspaceIcon name="filters" /><span className="sr-only">Event type</span>
           <select
@@ -506,6 +509,9 @@ export default function CompanyCalendarPage() {
             {filterTabs.map(tab => <option key={tab.value} value={tab.value}>{tab.label} ({tab.count})</option>)}
           </select>
         </label>
+      </div>
+        </details>
+        {canManage && reviewCandidates.length > 0 && <button type="button" className="calendar-review-action" aria-label="Review possible duplicates" title={`${reviewCandidates.length} possible duplicate events`} onClick={() => setShowReviewPanel(true)}>Review<span>{reviewCandidates.length}</span></button>}
       </div>
 
       {peopleOpen && <section id="calendar-crew-panel" aria-label="Calendar people" className="calendar-crew">
@@ -528,28 +534,6 @@ export default function CompanyCalendarPage() {
       </section>}
       {crewPending && <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-brand-primary"><p role="status">{crew.loading ? 'Reading assigned events…' : 'Assigned-event coverage is unavailable. Retry the assignment check or show the full calendar.'}</p><ActionButton variant="outline" size="sm" onClick={() => setCrewSelection({ actor: profile?.id, person: '' })}>Show full calendar</ActionButton></div>}
 
-      {supersessionMigrationNeeded && (
-        <div className="mb-4 rounded-xl border border-amber-300/20 bg-amber-300/[0.06] px-4 py-3 text-xs text-amber-100">
-          Calendar events are available, but duplicate resolution is not available yet.
-        </div>
-      )}
-
-      {canManage && reviewCandidates.length > 0 && (
-        <div className="mb-4 rounded-xl border border-amber-300/20 bg-amber-300/[0.06] px-4 py-3 flex items-center justify-between gap-3" role="status" aria-label="Calendar duplicate review">
-          <div className="min-w-0">
-            <p className="text-xs font-black uppercase tracking-[0.16em] text-amber-200">
-              {reviewCandidates.length} possible duplicate{reviewCandidates.length !== 1 ? 's' : ''}
-            </p>
-            <p className="mt-0.5 text-xs leading-4 text-amber-100/60">
-              Native and Outlook records share a title and start time.
-            </p>
-          </div>
-          <button type="button" onClick={() => setShowReviewPanel(true)} className="shrink-0 rounded-lg border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-300/20">
-            Review
-          </button>
-        </div>
-      )}
-
       {showReviewPanel && reviewCandidates.length > 0 && (
         <>
           <div className="fixed inset-0 z-40 bg-black/60" onClick={() => { setShowReviewPanel(false); setResolutionError(null) }} />
@@ -562,6 +546,8 @@ export default function CompanyCalendarPage() {
               <button type="button" onClick={() => { setShowReviewPanel(false); setResolutionError(null) }} className="rounded-lg p-1.5 text-brand-primary hover:text-white">X</button>
             </div>
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+              <p className="text-xs leading-5 text-brand-primary/70">These records share a title and start time. Compare both before making a change.</p>
+              {supersessionMigrationNeeded && <p role="status" className="text-xs text-brand-primary">Calendar events are available. Combining duplicate records is currently unavailable.</p>}
               {resolutionError && <p className="rounded-lg border border-red-300/20 bg-red-300/[0.07] px-3 py-2 text-xs text-red-200">{resolutionError}</p>}
               {reviewCandidates.map(({ nativeEvent, outlookEvent }) => (
                 <div key={`${nativeEvent.id}:${outlookEvent.id}`} className="rounded-lg border border-white/[0.08] bg-black/15 p-3">
