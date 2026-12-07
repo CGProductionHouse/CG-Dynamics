@@ -270,7 +270,8 @@ ChatGPT acceptance remain required after separately authorised release. This
 adds recipient readback, not background freshness, push notifications, invitations,
 event-specific Open deep links or per-person free/busy or a completed Teams cutover. Notification delivery and
 cross-device refresh are the next acceptance gate; Content Run crew remains on
-its existing authority. No production event/task/provider/Microsoft/Vercel write.
+its existing authority. Only normal progress/comments on this existing mission task are written live;
+no operational event, staff assignment, Microsoft/provider or Vercel change.
 
 ## Continue this same task
 
