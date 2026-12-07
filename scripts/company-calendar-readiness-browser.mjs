@@ -15,7 +15,7 @@ const adapter = `
  export {PLANNER_TASK_STATUS_LABELS} from '/src/lib/planner';
  export const useAuth=()=>({profile:{id:'synthetic-person',role:new URLSearchParams(location.search).has('staff')?'staff':'admin'}});
  export const ClientPicker=()=>null;
- export const listCompanyEvents=async from=>{window.__eventReads=(window.__eventReads??0)+1;if(window.__holdEventRead)await new Promise(resolve=>window.__finishEventRead=resolve);if(window.__eventReadFail)return {data:null,error:{message:'Synthetic refresh unavailable'}};const month=businessDateKey(from).slice(0,7);const editing=new URLSearchParams(location.search).has('edit');const event={id:'event',title:'Verified studio meeting '+month,event_type:'meeting',start_at:month+'-20T08:00:45.123Z',end_at:editing?null:month+'-20T09:00:00Z',all_day:false,status:'confirmed',client_id:null,client_name:null,location:'',notes:null,assigned_to_name:'  Existing staff  ',linked_task_id:null,updated_at:'2026-10-20T11:00:00Z',...(editing?{microsoft_source_type:'outlook_event',microsoft_event_id:'synthetic-source-event',microsoft_calendar_id:'synthetic-calendar'}:{})};window.__event=window.__savedEvent??event;return {data:[window.__event,...(window.__createdEvent?[window.__createdEvent]:[])],error:null}};
+ export const listCompanyEvents=async from=>{window.__eventReads=(window.__eventReads??0)+1;if(window.__holdEventRead)await new Promise(resolve=>window.__finishEventRead=resolve);if(window.__eventReadFail)return {data:null,error:{message:'Synthetic refresh unavailable'}};const month=businessDateKey(from).slice(0,7);const editing=new URLSearchParams(location.search).has('edit');const event={id:'event',title:'Verified studio meeting '+month,event_type:'meeting',start_at:month+'-20T08:00:45.123Z',end_at:editing?null:month+'-20T09:00:00Z',all_day:false,status:'confirmed',client_id:null,client_name:null,location:'',notes:null,assigned_to_name:'  Existing staff  ',linked_task_id:null,updated_at:'2026-10-20T11:00:00Z',...(editing?{microsoft_source_type:'outlook_event',microsoft_event_id:'synthetic-source-event',microsoft_calendar_id:'synthetic-calendar'}:{})};window.__event=window.__savedEvent??event;return {data:[window.__event,...(window.__extraEvents??[]),...(window.__createdEvent?[window.__createdEvent]:[])],error:null}};
  export const materializeRecurringTasks=async()=>{window.__recurrenceCalls=(window.__recurrenceCalls??0)+1;await new Promise(resolve=>{window.__finishRecurrence=resolve});return {created:0,error:'Synthetic recurrence unavailable',migrationNeeded:false}};
  export const listPlannerTasksDueBetween=async start=>{
    window.__taskReads=(window.__taskReads??0)+1;
@@ -64,7 +64,8 @@ const adapter = `
    if(window.__readMode==='client')return {data:{...row,client_id:'foreign-client'},error:null};
    return {data:row??null,error:null};
  };
- export const deleteCompanyEvent=refuse,supersedeNativeCompanyEvent=refuse,setCompanyEventClientVisibility=refuse;
+ export const deleteCompanyEvent=refuse,setCompanyEventClientVisibility=refuse;
+ export const supersedeNativeCompanyEvent=async(...args)=>{if(!new URLSearchParams(location.search).has('controls'))return refuse();window.__resolveCalls=[...(window.__resolveCalls??[]),args];return {error:{message:'Synthetic reviewed resolution refusal'}}};
 `
 const peopleAdapter = `
  export const listCalendarStaff=async()=>window.__directoryFail?{data:null,error:{message:'Synthetic directory failure'}}:{data:[{id:'person-a',full_name:'Camera operator',role:'team',is_active:true},{id:'person-b',full_name:'Producer',role:'manager',is_active:true}],error:null};
@@ -106,6 +107,135 @@ try{
   await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort())
   await page.goto('http://127.0.0.1:54043/__company-calendar',{waitUntil:'domcontentloaded',timeout:30000})
   await page.getByRole('heading',{name:'CG Calendar',exact:true}).waitFor()
+  if(process.env.CG_CALENDAR_CASE==='controls'){
+    await page.locator('input[type=month]').fill('2027-01')
+    await page.getByRole('button',{name:'Prev',exact:true}).click()
+    assert.equal(await page.locator('input[type=month]').inputValue(),'2026-12')
+    await page.getByRole('button',{name:'Next',exact:true}).click()
+    assert.equal(await page.locator('input[type=month]').inputValue(),'2027-01')
+    await page.getByRole('button',{name:'Today',exact:true}).click()
+    assert.equal(await page.locator('input[type=month]').inputValue(),await page.evaluate(()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Johannesburg',year:'numeric',month:'2-digit'}).format(new Date())))
+    await page.locator('input[type=month]').fill('2027-01')
+    await page.locator('input[type=month]').fill('')
+    assert.equal(await page.locator('input[type=month]').inputValue(),'2027-01','clearing the month cannot invalidate calendar state')
+    await page.evaluate(()=>{window.__holdEventRead=true})
+    const refresh=page.getByRole('button',{name:'Refresh calendar',exact:true})
+    await refresh.click()
+    await page.waitForFunction(()=>typeof window.__finishEventRead==='function')
+    assert.ok(await refresh.isDisabled(),'refresh cannot issue overlapping requests')
+    await page.evaluate(()=>{window.__holdEventRead=false;window.__finishEventRead()})
+    await refresh.waitFor({state:'visible'})
+    await page.getByRole('button',{name:'Agenda',exact:true}).click()
+    const eventCard=page.getByRole('button').filter({hasText:'Verified studio meeting 2027-01'})
+    await eventCard.waitFor()
+    for(const value of ['shoot','content_run','client_event','deadline','internal','cancelled']){
+      await page.getByRole('combobox',{name:'Event type',exact:true}).selectOption(value)
+      assert.equal(await eventCard.count(),0,value+' filter must hide the meeting')
+    }
+    for(const value of ['meeting','all']){
+      await page.getByRole('combobox',{name:'Event type',exact:true}).selectOption(value)
+      await eventCard.waitFor()
+    }
+    await page.getByRole('checkbox',{name:/^Events/}).uncheck()
+    assert.equal(await eventCard.count(),0)
+    await page.getByRole('checkbox',{name:/^Events/}).check()
+    await eventCard.waitFor()
+    await page.getByRole('checkbox',{name:/Planner tasks/}).check()
+    await page.getByRole('link').filter({hasText:'Exact approved task 2027-01'}).waitFor()
+    await page.evaluate(()=>window.__finishRecurrence())
+    await page.getByRole('checkbox',{name:/Planner tasks/}).uncheck()
+    assert.equal(await page.getByRole('link').filter({hasText:'Exact approved task 2027-01'}).count(),0)
+    await page.getByRole('button',{name:'Month',exact:true}).click()
+    if(width<640){
+      const day=page.locator('button[aria-label*="0 items"]').filter({hasText:/^4$/})
+      await day.click()
+      let panel=page.getByRole('dialog',{name:/Monday.*January/})
+      await panel.getByRole('button',{name:'Add event',exact:true}).waitFor()
+      await page.keyboard.press('Shift+Tab')
+      assert.ok(await panel.getByRole('button',{name:'Add event',exact:true}).evaluate(el=>el===document.activeElement))
+      await page.keyboard.press('Tab')
+      assert.ok(await panel.getByRole('button',{name:'Close day details',exact:true}).evaluate(el=>el===document.activeElement))
+      await page.keyboard.press('Escape')
+      await panel.waitFor({state:'hidden'})
+      assert.ok(await day.evaluate(el=>el===document.activeElement),'closing the day restores the tapped date')
+      await day.click()
+      await page.getByTestId('calendar-day-backdrop').dispatchEvent('click')
+      await panel.waitFor({state:'hidden'})
+      await day.click()
+      await panel.getByRole('button',{name:'Close day details',exact:true}).click()
+      await day.click()
+      await panel.getByRole('button',{name:'Add event',exact:true}).click()
+    }else{
+      await page.locator('[data-calendar-date="2027-01-04"]').getByRole('button',{name:'4',exact:true}).click()
+    }
+    await page.getByRole('heading',{name:'New event',exact:true}).waitFor()
+    assert.equal(await page.getByLabel('Start',{exact:true}).inputValue(),'2027-01-04T09:00')
+    assert.ok(await refresh.isDisabled(),'background refresh cannot replace the open draft')
+    const drawer=page.locator('.calendar-editor').last()
+    await page.getByLabel('Title',{exact:true}).fill('Local control acceptance')
+    for(const [name,value] of [['Event Type','shoot'],['Status','confirmed']]) await page.getByLabel(name,{exact:true}).selectOption(value)
+    await page.getByLabel('Location',{exact:true}).fill('Example studio')
+    await page.getByLabel('Notes',{exact:true}).fill('Local draft only')
+    await page.getByLabel('All day',{exact:true}).check()
+    assert.equal(await page.getByLabel('Start',{exact:true}).getAttribute('type'),'date')
+    assert.equal(await page.getByLabel('Start',{exact:true}).inputValue(),'2027-01-04')
+    await page.getByLabel('All day',{exact:true}).uncheck()
+    await drawer.getByRole('button',{name:'Close',exact:true}).click()
+    await page.getByRole('alertdialog').getByRole('button',{name:'Discard changes',exact:true}).click()
+    await page.getByRole('button',{name:'New event',exact:true}).first().click()
+    await page.getByRole('button',{name:'Close event details',exact:true}).click()
+    await page.evaluate(()=>{window.__extraEvents=Array.from({length:5},(_,i)=>({...window.__event,id:'extra-'+i,title:'Additional local event '+i}))})
+    await refresh.click()
+    if(width<640) await page.locator('button[aria-label*="6 items"]').click()
+    else await page.locator('[data-calendar-date="2027-01-20"]').getByRole('button',{name:'+2 more',exact:true}).click()
+    const dayPanel=page.getByRole('dialog',{name:/January/})
+    await dayPanel.getByRole('button').filter({hasText:'Additional local event 4'}).waitFor()
+    assert.equal(await dayPanel.getByRole('button').filter({hasText:'Additional local event'}).count(),5,'all overflowed events remain reachable')
+    await page.screenshot({path:join(tmpdir(),`cg-calendar-day-controls-${width}.png`),fullPage:true})
+    await page.evaluate(()=>{window.__extraEvents=window.__extraEvents.map(e=>({...e,title:'Updated from another device '+e.id}));window.dispatchEvent(new Event('online'))})
+    await dayPanel.getByRole('button').filter({hasText:'Updated from another device extra-4'}).waitFor()
+    await dayPanel.getByRole('button').filter({hasText:'Updated from another device extra-4'}).click()
+    assert.equal(await page.getByLabel('Title',{exact:true}).inputValue(),'Updated from another device extra-4')
+    await page.getByRole('button',{name:'Close event details',exact:true}).click()
+    assert.equal(await page.evaluate(()=>window.__writes??0),0,'all navigation and abandoned drafts are read-only')
+    await page.goto('http://127.0.0.1:54043/__company-calendar?controls=1')
+    await page.locator('input[type=month]').fill('2027-01')
+    await page.waitForFunction(()=>window.__event?.title?.includes('2027-01'))
+    await page.evaluate(()=>{window.__extraEvents=[{...window.__event,id:'outlook-copy',microsoft_calendar_id:'local-calendar',microsoft_event_id:'local-outlook-event',microsoft_source_type:'outlook_event'}]})
+    await page.getByRole('button',{name:'Refresh calendar',exact:true}).click()
+    await page.getByRole('button',{name:'Review',exact:true}).click()
+    await page.getByRole('heading',{name:'Calendar Duplicate Review',exact:true}).waitFor()
+    await page.getByRole('button',{name:'Open native',exact:true}).click()
+    await page.getByRole('heading',{name:'Edit Event',exact:true}).waitFor()
+    assert.equal(await page.getByLabel('Title',{exact:true}).inputValue(),'Verified studio meeting 2027-01')
+    assert.ok(await page.getByRole('button',{name:'Turn on',exact:true}).isDisabled(),'unlinked internal meeting cannot be published to a client')
+    await page.getByRole('button',{name:'Close event details',exact:true}).click()
+    await page.getByRole('button',{name:'Review',exact:true}).click()
+    await page.getByRole('button',{name:'Open Outlook',exact:true}).click()
+    await page.getByText('Outlook import',{exact:true}).waitFor()
+    await page.getByRole('button',{name:'Close event details',exact:true}).click()
+    await page.getByRole('button',{name:'Review',exact:true}).click()
+    page.once('dialog',dialog=>dialog.dismiss())
+    await page.getByRole('button',{name:'Use Outlook record',exact:true}).click()
+    assert.equal(await page.evaluate(()=>window.__resolveCalls?.length??0),0,'declining resolution cannot mutate a record')
+    page.once('dialog',dialog=>dialog.accept())
+    await page.getByRole('button',{name:'Use Outlook record',exact:true}).click()
+    await page.getByText('Synthetic reviewed resolution refusal',{exact:true}).waitFor()
+    assert.deepEqual(await page.evaluate(()=>window.__resolveCalls),[['event','outlook-copy','2026-10-20T11:00:00Z','2026-10-20T11:00:00Z']],'resolution uses both exact IDs and reviewed revisions')
+    await page.getByRole('button',{name:'X',exact:true}).click()
+    await page.getByRole('heading',{name:'Calendar Duplicate Review',exact:true}).waitFor({state:'hidden'})
+    await page.goto('http://127.0.0.1:54043/__company-calendar?staff=1')
+    await page.locator('input[type=month]').fill('2027-01')
+    if(width<640){
+      await page.locator('button[aria-label*="0 items"]').filter({hasText:/^4$/}).click()
+      assert.equal(await page.getByRole('dialog').getByRole('button',{name:'Add event',exact:true}).count(),0,'staff cannot create through a day-panel shortcut')
+      await page.keyboard.press('Escape')
+    }
+    assert.equal(await page.getByRole('button',{name:'New event',exact:true}).count(),0)
+    assert.deepEqual(errors,[])
+    console.log('PASS '+width+'px Calendar controls: Today/year boundary/month clear, refresh guard, all filters/layers/views, selected-date add, day close/backdrop/Escape/focus, overflow and fresh day readback, form controls/all-day/draft discard, duplicate review/source opening/confirm refusal and exact revision, client-visibility eligibility, staff create refusal. Isolated adapters; zero live writes.')
+    await page.close();continue
+  }
   if(process.env.CG_CALENDAR_CASE==='default-time'){
     await page.locator('input[type=month]').fill('2027-01')
     await page.getByRole('button',{name:'New event',exact:true}).first().click()

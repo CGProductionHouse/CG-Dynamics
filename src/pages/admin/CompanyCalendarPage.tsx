@@ -30,7 +30,7 @@ import { isManagerRole } from '../../lib/roles'
 import { useVisualViewportBottomInset } from '../../lib/mobileViewport'
 import { reconcileCalendarLogicalItems } from '../../lib/calendarIdentity'
 import { isOperationallyCompletedStatus } from '../../lib/taskLifecycle'
-import { shiftPlannerMonth } from '../../lib/plannerViews'
+import { isPlannerMonth, shiftPlannerMonth } from '../../lib/plannerViews'
 import { changedCompanyEventFields } from '../../lib/companyCalendarDraft'
 import { CalendarPeoplePanel } from '../../components/CalendarPeoplePanel'
 import { useVisibleReadRefresh } from '../../hooks/useVisibleReadRefresh'
@@ -454,7 +454,7 @@ export default function CompanyCalendarPage() {
         <button type="button" onClick={() => setSelectedMonth(monthKey(new Date()))}>Today</button>
         <button type="button" aria-label="Prev" onClick={() => setSelectedMonth(shiftMonth(selectedMonth, -1))}><WorkspaceIcon name="left" /></button>
         <button type="button" aria-label="Next" onClick={() => setSelectedMonth(shiftMonth(selectedMonth, 1))}><WorkspaceIcon name="right" /></button>
-        <input type="month" aria-label="Displayed month" value={selectedMonth} onChange={event => setSelectedMonth(event.target.value)} />
+        <input type="month" aria-label="Displayed month" value={selectedMonth} onChange={event => { if (isPlannerMonth(event.target.value)) setSelectedMonth(event.target.value) }} />
         </div>
         <div role="group" aria-label="Calendar view">
           {(['calendar', 'agenda'] as const).map(option => (
@@ -619,9 +619,10 @@ export default function CompanyCalendarPage() {
 
       {dayPanel && (
         <DayPanel
-          data={dayPanel}
+          data={{ date: dayPanel.date, events: visibleEvents.filter(event => eventOccursOnDate(event, dayPanel.date)), tasks: tasksByDate.get(dayPanel.date) ?? [] }}
           onClose={() => setDayPanel(null)}
           onOpenEvent={event => { setDayPanel(null); setDrawerEvent(event) }}
+          onAdd={canManage ? () => { const date = dayPanel.date; setDayPanel(null); handleCreateEvent(date) } : undefined}
         />
       )}
 
@@ -829,25 +830,40 @@ function TaskRowLink({ task }: { task: CalendarTaskRow }) {
   )
 }
 
-function DayPanel({ data, onClose, onOpenEvent }: {
+function DayPanel({ data, onClose, onOpenEvent, onAdd }: {
   data: DayPanelData
   onClose: () => void
   onOpenEvent: (event: CompanyCalendarEvent) => void
+  onAdd?: () => void
 }) {
+  const panelRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const opener = document.activeElement
+    panelRef.current?.querySelector<HTMLButtonElement>('button')?.focus()
+    return () => { if (opener instanceof HTMLElement && opener.isConnected) opener.focus() }
+  }, [])
   const heading = new Date(`${data.date}T00:00:00`).toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long' })
   const total = data.events.length + data.tasks.length
   return (
     <>
-      <div className="fixed inset-0 z-40 bg-black/60" onClick={onClose} />
-      <div className="fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-white/[0.08] bg-[#111111] sm:w-[440px]">
+      <div className="fixed inset-0 z-40 bg-black/60" data-testid="calendar-day-backdrop" onClick={onClose} />
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="calendar-day-heading" className="calendar-editor fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-white/[0.08] sm:w-[440px]" onKeyDown={event => {
+        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); return }
+        if (event.key !== 'Tab') return
+        const controls = event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]')
+        const first = controls[0], last = controls[controls.length - 1]
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
+      }}>
         <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] px-5 py-4">
           <div>
-            <h2 className="text-base font-bold text-white">{heading}</h2>
+            <h2 id="calendar-day-heading" className="text-base font-bold text-white">{heading}</h2>
             <p className="mt-0.5 text-xs text-brand-primary/60">{total} item{total === 1 ? '' : 's'} across events and Planner tasks</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-brand-primary hover:text-white">X</button>
+          <button type="button" onClick={onClose} aria-label="Close day details" className="min-h-11 min-w-11 rounded-lg p-1.5 text-brand-primary hover:text-white"><WorkspaceIcon name="close" /></button>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+          {total === 0 && <EmptyState title="Nothing planned for this day" message={onAdd ? 'Add a meeting, shoot or team event.' : 'No events or dated tasks.'} compact />}
           {data.events.length > 0 && (
             <div>
               <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-sky-300/70">Events</p>
@@ -865,6 +881,7 @@ function DayPanel({ data, onClose, onOpenEvent }: {
             </div>
           )}
         </div>
+        {onAdd && <div className="calendar-editor-footer border-t border-white/[0.08]"><ActionButton variant="primary" leftIcon={<WorkspaceIcon name="plus" />} onClick={onAdd}>Add event</ActionButton></div>}
       </div>
     </>
   )
@@ -1199,8 +1216,8 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
         <fieldset disabled={!canManage || saving || cancelling || visibilitySaving || creationReadbackPending || peopleDirty} className="mt-4 space-y-4 disabled:opacity-75">
           <h3 className="editor-group-title"><WorkspaceIcon name="calendar" />Schedule & details</h3>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-brand-primary">Event Type</label>
-            <select value={eventType} onChange={e => setEventType(e.target.value as CompanyEventType)} className={inputCls}>
+            <label htmlFor="calendar-event-type" className="mb-1.5 block text-xs font-medium text-brand-primary">Event Type</label>
+            <select id="calendar-event-type" value={eventType} onChange={e => setEventType(e.target.value as CompanyEventType)} className={inputCls}>
               {EVENT_TYPES.map(et => (
                 <option key={et} value={et}>{EVENT_TYPE_LABELS[et]}</option>
               ))}
@@ -1243,13 +1260,13 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
           </label>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-brand-primary">Location</label>
-            <input value={location} onChange={e => setLocation(e.target.value)} className={inputCls} placeholder="Optional location" />
+            <label htmlFor="calendar-event-location" className="mb-1.5 block text-xs font-medium text-brand-primary">Location</label>
+            <input id="calendar-event-location" value={location} onChange={e => setLocation(e.target.value)} className={inputCls} placeholder="Optional location" />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-brand-primary">Status</label>
-            <select value={status} onChange={e => setStatus(e.target.value as CompanyEventStatus)} className={inputCls}>
+            <label htmlFor="calendar-event-status" className="mb-1.5 block text-xs font-medium text-brand-primary">Status</label>
+            <select id="calendar-event-status" value={status} onChange={e => setStatus(e.target.value as CompanyEventStatus)} className={inputCls}>
               {(['planned', 'confirmed', 'completed', 'cancelled'] as const).map(s => (
                 <option key={s} value={s}>{EVENT_STATUS_LABELS[s]}</option>
               ))}
@@ -1257,8 +1274,9 @@ function EventDrawer({ event, canManage, events, onClose, onSaved }: {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-brand-primary">Notes</label>
+            <label htmlFor="calendar-event-notes" className="mb-1.5 block text-xs font-medium text-brand-primary">Notes</label>
             <textarea
+              id="calendar-event-notes"
               value={notes}
               onChange={e => setNotes(e.target.value)}
               rows={3}
