@@ -1,3 +1,12 @@
+## 8 December, 12:53 SAST — Repetitive approval-only heartbeat removed
+
+Hourly automation26f83f4e-0eff-4c36-a648-2c8bece0f3ee was deleted after repeated
+unchanged approval-only wake-ups. The existing Agent Two task/ownership, prepared
+009b6da7/ff47fd39 release and all acceptance/release gates remain intact. This is
+not mission completion or abandonment. Resume the same task directly on CA's exact
+frontend/budget approval; no duplicate task or assumed authorization. No deployment,
+spending or repeated tests. The frozen artifact is unchanged.
+
 ## 8 December, 01:38 SAST — Calendar UI packet ready; frontend release gated
 
 Same PR #1009 / native task626d7233 / Agent Two. Frozen source009b6da7 removes
