@@ -19,8 +19,8 @@ test('Overdue and Assigned sections are single compact states, not stacked copy'
   assert.doesNotMatch(myDay, /Overdue work[\s\S]{0,120}Late assigned work/)
   assert.doesNotMatch(myDay, /Assigned work[\s\S]{0,160}Due today and upcoming assigned work for the next seven days/)
   assert.doesNotMatch(myDay, /EmptyPanel/, 'no oversized empty-state card remains')
-  assert.match(myDay, /empty="Nothing overdue"/, 'overdue collapses to one compact line')
-  assert.match(myDay, /empty="No assigned work"/, 'assigned collapses to one compact line')
+  assert.match(myDay, /empty=\{refreshError \? 'Last loaded list is empty' : 'Nothing overdue'\}/, 'an empty stale overdue list does not claim current coverage')
+  assert.match(myDay, /empty=\{refreshError \? 'Refresh needed to verify work' : context\.diagnostics\.calendarAssignmentsIncomplete \? 'Calendar assignments unavailable' : 'No assigned work'\}/, 'assigned stays compact while failed refresh or unknown assignment coverage cannot claim no work')
 })
 
 test('ordinary staff never see internal identity-resolution wording', () => {
@@ -57,7 +57,10 @@ test('My Day prioritises assigned actions above secondary source/timeline detail
   assert.match(myDay, /<section className="order-1 space-y-5">/)
   assert.match(myDay, /<section className="order-2 space-y-5">/)
   assert.match(myDay, /<details className="rounded-xl border border-white\/10/)
-  assert.match(myDay, /<summary className="cursor-pointer text-sm font-semibold text-white">Connected work sources/)
+  const sources = myDay.slice(myDay.indexOf('function SourceSummary'), myDay.indexOf('function SourceRow'))
+  assert.match(sources, /<summary[^>]*>More about your day<\/summary>/)
+  assert.doesNotMatch(sources, /<details[^>]*\sopen[\s=>]/, 'secondary context starts collapsed')
+  for (const path of ['/admin/work?tab=board', '/admin/cg-calendar', '/admin/client-schedule?view=calendar']) assert.ok(sources.includes(path), path+' remains reachable')
 })
 
 test('useful work, warnings and actions are preserved', () => {

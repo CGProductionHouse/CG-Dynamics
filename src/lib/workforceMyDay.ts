@@ -1,3 +1,4 @@
+import { calendarEventHref } from './calendarEventLink'
 import { listTasks, taskStatusDisplayLabel, type CommandCentreTask } from './commandCentre'
 import {
   getEffectiveScheduleDate,
@@ -11,6 +12,7 @@ import { listActiveClients } from './commandCentre'
 import type { Profile } from './db/profiles'
 import { addBusinessDays, businessDateKey, businessDayBoundaryIso, businessMinutes, businessMonthKey, formatBusinessDate, formatBusinessTime } from './businessTime'
 import { isActiveForToday, isActuallyInProgressTask } from './taskLifecycle'
+import { readCalendarAssignments, calendarAssignmentBasis, CALENDAR_ASSIGNMENT_LABELS, type CalendarAssignmentBasis, type CalendarMembershipIndex } from './calendarRecipients'
 
 export type MyDaySource = 'daily_task' | 'planner_task' | 'calendar_event' | 'client_deliverable'
 
@@ -32,6 +34,7 @@ export interface MyDayItem {
   nativePlannerId?: string | null
   deliverableId?: string
   eventId?: string
+  calendarAssignment?: CalendarAssignmentBasis
 }
 
 export type MyDayTimelineBlockKind = 'fixed' | 'focus' | 'buffer' | 'overload'
@@ -62,6 +65,7 @@ export interface MyDayContext {
   userName: string | null
   tasks: MyDayItem[]
   events: MyDayItem[]
+  companyCalendarContext?: MyDayItem[]
   deliverables: MyDayItem[]
   timeline: MyDayItem[]
   timelineBlocks: MyDayTimelineBlock[]
@@ -72,6 +76,7 @@ export interface MyDayContext {
   diagnostics: {
     profileNameMissing: boolean
     companyEventsMissing: boolean
+    calendarAssignmentsIncomplete?: boolean
     errors: string[]
   }
 }
@@ -108,11 +113,6 @@ function itemDurationMinutes(item: MyDayItem) {
   if (item.source === 'calendar_event') return DEFAULT_EVENT_MINUTES
   if (item.source === 'client_deliverable') return DEFAULT_DELIVERABLE_MINUTES
   return DEFAULT_TASK_MINUTES
-}
-
-function nameMatches(value: string | null | undefined, userName: string | null) {
-  if (!value || !userName) return false
-  return value.trim().toLowerCase() === userName.trim().toLowerCase()
 }
 
 /**
@@ -239,7 +239,7 @@ function toEventItem(event: CompanyCalendarEvent, today: string): MyDayItem {
     priority: event.event_type === 'deadline' ? 'urgent' : 'normal',
     assignedTo: event.assigned_to_name,
     helperNames: [],
-    href: '/admin/cg-calendar',
+    href: calendarEventHref(event.id),
     sortRank,
     durationMinutes: eventDurationMinutes(event),
     startMinutes,
@@ -415,6 +415,8 @@ export interface MyDayPrefetchData {
   clients: Array<{ id: string; name: string }>
   deliverables: MonthlyDeliverable[]
   events: CompanyCalendarEvent[]
+  // Optional already-read evidence, e.g. isolated fixtures. Production callers read the canonical table.
+  calendarAssignments?: CalendarMembershipIndex
 }
 
 export async function getMyDayContext(
@@ -487,17 +489,22 @@ export async function getMyDayContext(
     })
     .map(deliverable => toDeliverableItem(deliverable, clientNameById, today))
 
+  const calendarAssignments = prefetched?.calendarAssignments ?? await readCalendarAssignments(rawEvents.map(event => event.id))
+  if (calendarAssignments.error) errors.push(calendarAssignments.error)
   const filteredEvents = rawEvents
     .filter(event => event.status !== 'cancelled' && event.status !== 'completed')
-    .filter(event => {
+    .flatMap(event => {
+      const basis = calendarAssignmentBasis(event, calendarAssignments, profile?.id, userName)
+      if (!basis) return []
       const eventDate = localDateKeyFromIso(event.start_at)
-      return eventDate === today
-        ? !event.assigned_to_name || nameMatches(event.assigned_to_name, userName)
-        : nameMatches(event.assigned_to_name, userName)
+      if (basis === 'company_context' && eventDate !== today) return []
+      const item = toEventItem(event, today)
+      return [{ ...item, calendarAssignment: basis, statusLabel: `${item.statusLabel} · ${CALENDAR_ASSIGNMENT_LABELS[basis]}` }]
     })
-    .map(event => toEventItem(event, today))
 
-  const allItems = [...filteredEvents, ...filteredTasks, ...filteredDeliverables].sort((a, b) => {
+  const personalEvents = filteredEvents.filter(item => item.calendarAssignment !== 'company_context')
+  const companyCalendarContext = filteredEvents.filter(item => item.calendarAssignment === 'company_context')
+  const allItems = [...personalEvents, ...filteredTasks, ...filteredDeliverables].sort((a, b) => {
     if (a.sortRank !== b.sortRank) return a.sortRank - b.sortRank
     const dateCompare = (a.date ?? '9999-99-99').localeCompare(b.date ?? '9999-99-99')
     if (dateCompare !== 0) return dateCompare
@@ -516,7 +523,8 @@ export async function getMyDayContext(
     todayLabel: formatBusinessDate(baseDate, { weekday: 'long', day: 'numeric', month: 'long' }),
     userName,
     tasks: filteredTasks,
-    events: filteredEvents,
+    events: personalEvents,
+    companyCalendarContext,
     deliverables: filteredDeliverables,
     timeline,
     timelineBlocks,
@@ -527,6 +535,7 @@ export async function getMyDayContext(
     diagnostics: {
       profileNameMissing: !userName,
       companyEventsMissing: false,
+      calendarAssignmentsIncomplete: calendarAssignments.state !== 'available',
       errors,
     },
   }

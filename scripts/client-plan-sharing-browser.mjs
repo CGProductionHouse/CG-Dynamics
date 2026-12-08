@@ -32,7 +32,7 @@ const server = await createServer({ configFile: false, plugins: [fixture, react(
   server: { host: '127.0.0.1', port: 53981, strictPort: true, hmr: false } })
 let browser
 try {
-  await server.listen(); browser = await chromium.launch({ headless: true })
+  await server.listen(); browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined })
   for (const width of [1440, 375, 390, 430]) {
     const page = await browser.newPage({ viewport: { width, height: 950 } })
     const errors = []; let writes = 0; let uncertain = false; let failRead = false

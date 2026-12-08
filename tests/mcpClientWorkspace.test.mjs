@@ -138,11 +138,12 @@ test('a Red Oak client_id can never redirect a We Ar Fuels write', () => {
   assert.match(SQL, /already linked to a different client/)
 })
 
-test('generic create_task still fails in a client Project, and the staff-subject guard is unchanged', () => {
+test('generic create_task and calendar people remain staff-only in client Projects', () => {
   const r = ctx.assertToolAllowedInContext('create_task', 'client')
   assert.equal(r.allowed, false)
   assert.match(r.error, /not available in a client Project/)
   assert.deepEqual([...ctx.STAFF_SUBJECT_TOOLS], [
+    'get_calendar_event_people', 'set_calendar_event_people',
     'get_my_day', 'list_my_tasks', 'get_task', 'list_my_calendar', 'list_my_leads', 'get_lead',
     'create_task', 'update_task', 'update_lead', 'add_lead_research', 'get_my_profile',
     'update_my_preferences', 'get_my_assistant_bootstrap', 'get_my_recurring_tasks',

@@ -273,7 +273,7 @@ export default function ClientPerformancePage() {
 
   return (
     <div className="w-full max-w-7xl p-4 sm:p-6 lg:p-8">
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <section className="cg-workspace-heading flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-4xl font-black uppercase tracking-wide text-white">Performance</h1>
           <p className="mt-1 text-sm text-brand-primary/70">Review what needs attention before clients see it.</p>

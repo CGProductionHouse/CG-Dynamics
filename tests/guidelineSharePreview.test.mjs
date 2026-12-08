@@ -8,7 +8,8 @@ const token='a'.repeat(64), slug='germoparts-content-guideline'
 const url=`https://www.cgdynamics.co.za/guidelines/${slug}/${token}`
 const snapshot={client:{name:'Germoparts',privateEmail:'PRIVATE CONTACT'},guide:{month:'2026-11-01',published_at:'2026-11-09T10:24:27.044Z',videos:[{script:'PRIVATE FULL SCRIPT'},{script:'SECOND SCRIPT'},{},{}],internal_notes:'PRIVATE NOTE'}}
 const template='<html><head><title>CG Dynamics</title></head><body><div id="root"></div><script type="module" src="/assets/app.js"></script></body></html>'
-const make=(fetchSnapshot=async()=>snapshot)=>createGuidelinePreviewHandler({loadTemplate:async()=>template,fetchSnapshot,logoForClient:name=>name==='Germoparts'?'/client-logos/germoparts.png':null})
+const previewLogo='/client-preview-logos/germoparts-0123456789abcdef.png'
+const make=(fetchSnapshot=async()=>snapshot)=>createGuidelinePreviewHandler({loadTemplate:async()=>template,fetchSnapshot,logoForClient:name=>name==='Germoparts'?previewLogo:null})
 
 test('reproduced generic SPA preview is replaced in initial HTML with the exact client, month, count and logo',async()=>{
   assert.equal(template.includes('og:title'),false)
@@ -17,7 +18,7 @@ test('reproduced generic SPA preview is replaced in initial HTML with the exact 
   assert.match(html,/<title>Germoparts · Content Guideline<\/title>/)
   assert.match(html,/<meta property="og:title" content="Germoparts · Content Guideline"/)
   assert.match(html,/November 2026 · 4 videos. Ready for your review/)
-  assert.match(html,/https:\/\/www.cgdynamics.co.za\/client-logos\/germoparts.png/)
+  assert.ok(html.includes(`https://www.cgdynamics.co.za${previewLogo}`))
   assert.match(html,/<div id="root"><\/div><script type="module" src="\/assets\/app.js"><\/script>/)
   assert.doesNotMatch(html,/PRIVATE|SECOND SCRIPT|internal_notes|privateEmail/)
 })
@@ -66,7 +67,7 @@ test('every request rechecks publication and never carries the last client into 
   assert.match(await(await handler(new Request(url))).text(),/Germoparts · Content Guideline/)
   current={...snapshot,client:{name:'Cape Lumber'}}
   const second=await(await handler(new Request(url.replace(slug,'cape-lumber-content-guideline')))).text()
-  assert.match(second,/Cape Lumber · Content Guideline/);assert.doesNotMatch(second,/Germoparts|germoparts.png/)
+  assert.match(second,/Cape Lumber · Content Guideline/);assert.doesNotMatch(second,/Germoparts|germoparts-0123456789abcdef.png/)
   current=null
   assert.equal((await handler(new Request(url))).status,404)
 })

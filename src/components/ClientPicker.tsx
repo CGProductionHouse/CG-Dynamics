@@ -87,7 +87,7 @@ export function ClientPicker({
         }}
         onFocus={() => setOpen(true)}
         placeholder={loading ? 'Loading clients...' : placeholder}
-        className="w-full rounded-lg border border-white/10 bg-[#111111] px-3 py-2 text-sm text-white placeholder:text-brand-primary/40 focus:outline-none focus:ring-1 focus:ring-brand-accent"
+        className="cg-field w-full rounded-lg border border-white/10 bg-[#111111] px-3 py-2 text-sm text-white placeholder:text-brand-primary/40 focus:outline-none focus:ring-1 focus:ring-brand-accent"
       />
       {open && !loading && (
         <div className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-lg border border-white/10 bg-[#151515] p-1 shadow-2xl">

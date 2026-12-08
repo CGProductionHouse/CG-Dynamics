@@ -54,13 +54,12 @@ test('Team Work and Morning List Import never render for staff/team roles', () =
 
 // ── 5 + 6. Desktop and mobile navigation both expose the workflow ───────────
 
-test('desktop sidebar and mobile drawer both render the full hub list including the workflow', () => {
-  // Desktop and mobile reuse the same renderNav over zoneItems, so entries in
-  // primaryNavItems surface in both. The desktop sidebar also renders on mobile
-  // through the slide-out drawer.
+test('desktop sidebar and grouped mobile drawer both retain the workflow', () => {
   assert.match(layout, /zoneItems\.map\(item => <NavigationLink/)
   assert.match(layout, /renderNav\(desktopCollapsed\)/)
-  assert.match(layout, /renderNav\(false, closeMobile\)/)
+  assert.match(layout, /mobileNavigationGroups\(currentRole, menuSearch\)/)
+  assert.match(layout, /mobileGroups\.map\(group/)
+  assert.match(layout, /group\.items\.map\(item => <NavigationLink[^\n]+onClick=\{closeMobile\}/)
   assert.match(adminNav, /label: 'Team Work'/)
   assert.match(adminNav, /label: 'Morning List Import'/)
 })
@@ -78,7 +77,11 @@ test('Team Work and Morning List Import reach managers via the More drawer, not 
   // The drawer renders every role-visible zone item, so managers see the work
   // entries there (More -> entry = two taps). The bottom bar stays untouched.
   assert.match(layout, /zoneItems\.map\(item => <NavigationLink/)
-  assert.match(layout, /renderNav\(false, closeMobile\)/)
+  assert.match(layout, /mobileNavigationGroups\(currentRole, menuSearch\)/)
+  // Mobile keeps one Team Work destination; Morning List Import remains inside
+  // that real page and through Work, rather than duplicating the mobile menu.
+  assert.match(work, /\/admin\/command-centre#morning-import/)
+  assert.match(commandCentre, /id="morning-import"/)
   assert.match(adminNav, /label: 'Team Work'/)
   assert.match(adminNav, /label: 'Morning List Import'/)
   assert.match(adminNav, /to: '\/admin\/command-centre', label: 'Team Work'[\s\S]{0,120}access: 'manager'/)

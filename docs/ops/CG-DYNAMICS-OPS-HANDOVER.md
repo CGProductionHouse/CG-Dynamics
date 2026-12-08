@@ -1,3 +1,389 @@
+## 8 December, 12:53 SAST — Repetitive approval-only heartbeat removed
+
+Hourly automation26f83f4e-0eff-4c36-a648-2c8bece0f3ee was deleted after repeated
+unchanged approval-only wake-ups. The existing Agent Two task/ownership, prepared
+009b6da7/ff47fd39 release and all acceptance/release gates remain intact. This is
+not mission completion or abandonment. Resume the same task directly on CA's exact
+frontend/budget approval; no duplicate task or assumed authorization. No deployment,
+spending or repeated tests. The frozen artifact is unchanged.
+
+## 8 December, 01:38 SAST — Calendar UI packet ready; frontend release gated
+
+Same PR #1009 / native task626d7233 / Agent Two. Frozen source009b6da7 removes
+legacy Assistant startup/composer, simplifies Calendar filters/duplicate notices
+and aligns the preserved workbook with the neutral staff theme. Full combined
+core f92461e0: 4,513 pass / 17 explicit skips / all 27 browser fixtures; immutable
+QA-only resume chain retained. The strictly scoped CSS follow-up passes 114
+focused repeats, build/lint/diff, four workbook widths, staff/Hub regressions and
+pixel-identical client benchmarks. This is local evidence, not hosted/phone acceptance.
+
+Production-configured private prebuilt SHA256
+`ff47fd39e3a9c1a738489b1ecefac0ed20bdee5eeb67c872553986f73516a091`
+(79,811,261 bytes / 333 files) prepared from009b6da7; compiled anonymous smoke passes.
+Original serving54ab workbook/Agent functionality and preview-function closure
+preserved; no old SQL/MCP106 replay. Live remains Fep93pik READY; rollback retained.
+NO frontend upload/promotion. Exact frontend/#679 budget/reserve approval remains:
+last verified 5.08/20 USD / 14.92 remaining is delayed evidence; prior16.70 reserve
+is not waived. One company-tab attempt returned Debugger unattached; no retry loop.
+
+Own reportd636e7b7/task packet marker read back, blocked on release authority.
+Already-live Calendar migrations200223/200307 and MCP109 must not be repeated.
+Next: fresh usage/serving, one exact prebuilt stage, legitimate staff/client/Agent
+checks, same-deployment promotion only after exact CA authority and passing checks.
+Real staff sends, hosted roles/assignments, physical phone/push/cross-device gates
+remain open. No Microsoft/config/permission/spend changes; #990/#995 owners retained.
+Exact Google Control Centre target unavailable; no guessed write. Evidence is in
+CALENDAR-JANUARY-READINESS-2026-12-07.md. Documentation follow-up does not change
+the frozen009b6da7 release artifact.
+## 7 December, 23:56 SAST — Combined acceptance correction
+
+Same Calendar PR1009/task/Agent Two. Frozen combined headdece6680 full suite:
+4,530 total/4,509 pass/4 fail/17 explicit skips; retained failed receipt, not
+accepted. Four compatibility failures corrected: duplicate-panel copy, guarded
+old Assistant→Hub alias, valid hashed preview-logo fixture and cg2→cg3 source
+alignment to already-live MCP109. Saved hosted file equals corrected helper;
+no backend redeploy.69 affected checks now pass with disposable SQL, zero skips;
+build/diff pass. Fresh full combined acceptance is next. Existing cg2 links and
+preview privacy checks retained. First targeted run missing synthetic env failed
+setup and is retained, not misreported. Current live frontend still Fep93pik;
+no Vercel operation or real staff sends. Company usage5.08/20USD,14.92 remaining;
+0/15 on-demand Pause protection unchanged. Existing16.70 reserve/#679 exact
+frontend-release gate remains unresolved. Details in the same January record.
+
+## Same candidate — remove the legacy floating chat from the actual shell
+
+The plus overlay in CA's screenshot is the old composer. Removed its layout
+import/render/fullscreen hiding/extra padding; retained shared Hub day provider
+and deferred notifications. No legacy backend/connector/data or broad #995 patch.
+Actual shell browser now uses no composer stub and checks after background startup:
+no chat launcher, notifications refreshed, navigation reachable.1440/390 and36
+focused checks pass. First full run364ff7a3 interrupted only its identified QA
+driver tree to include this last correction; incomplete receipt retained, no
+pass claimed. Fresh frozen combined acceptance next. Logs stream to private
+files to avoid parent-process buffering; exit/totals/hash/stable-tree guards intact.
+
+## 7 December, 23:10 SAST — Real phone launch gap reproduced; combined UI candidate
+
+Same Calendar PR #1009/task/Agent Two. CA's real phone still shows the old serving
+UI. Found manifest and generic-push fallback explicitly launching legacy chat.
+New role-aware installed root /, Hub fallback and guarded old-assistant→Hub alias
+cover new and existing shortcuts. Broad AI/backend retirement remains #995; no
+backend/connector/SQL from that PR pulled in. Compact Calendar disclosure and
+Review/count replace the large filter/warning blocks; actual failures and exact
+duplicate evidence/confirmation/role guards retained. Browser caught a floating
+filter intercepting People; in-flow disclosure fixes it, no forced clicks/skips.
+
+Source combines already-serving54ab with Calendar and the recovered workbook's
+four UI files/test, preserving original Agent controls and both doc histories.
+No historical workbook SQL/MCP106 replay, dependency/auth/Microsoft/live changes.
+Existing serving website/preview-logo closure retained; Git deployments OFF.
+Calendar's four browser modes pass1440/375; full staff-shell/Work/People/Calendar/
+client-style-isolation pass1440/390;26startup/push checks pass. Three historical
+Nolan test failures corrected without reverting current features;8affected checks
+pass. Lint0errors/warnings. Final build/frozen full combined acceptance next;
+do not reuse pre-combination4,406-pass receipt as this candidate's full verdict.
+New exact signed-in/phone acceptance and #679 release gate remain. Live still
+Fep93pik READY, immediate rollback preserved. No upload/promotion or real sends.
+Current report117d49bb on same native claim/task. Private logs/review under the
+existing calendar-readiness-20261207 artifacts; no duplicate project/checklist.
+
+## 7 December, 22:34 SAST — Workbook Agent source recovered and compared
+
+Same Agent Two/task/PR #1009. Company Chrome recovered long enough to download
+original Studio preflight ZIP (SHA
+`364e50a6f5017f3c3eb8a8e9cb737245edce19c89f7595765885ab04443bb7fb`).
+Its frontend patch cleanly applies to54ab in a disposable index; private recovered
+tree955224c0 builds and six ownership/render tests pass. Supplied release archive
+hash still matches CA's93e1b21b approval. Recovered workbook lazy JS is identical
+after normalising only asset filename hashes; its CSS is byte-identical to that
+exact archive.126/133 total JS/CSS payloads match after that normalisation, one
+remaining difference is verified public fixture URL only. All six other payloads
+match TypeScript ASTs after normalising local bindings and known public fixture
+configuration; public properties/exports preserved and six diagnostic guards pass.
+Raw byte identity/full combined or hosted acceptance is not claimed. Details in
+existing January record/private source receipt.
+This recovers workbook Agent source; it does not prove full combined or hosted
+acceptance. No repo runtime/other-lane edits, production SQL, backend replay,
+Vercel, staff sends, credentials/settings or Microsoft changes. Next isolated
+increment: combine Calendar with recovered serving workbook source in isolation,
+preserving #990 and all release gates.
+Do not apply the historical SQL/MCP106 bundled in the recovered source package.
+
+## 7 December, 22:18 SAST — Calendar backend released; frontend integration held
+
+Same Agent Two (`dynamics-codex-ca-msi`), task
+`626d7233-9c23-498a-9597-15cd29a932b7`, PR #1009. Timed Day/Work week/Week and
+exact-ID People/overlap review now pass isolated desktop/phone acceptance alongside
+Month/Agenda, Planner and the neutral staff interface. Runtime `e171e7c3`;
+complete same-runtime acceptance receipt `bbff1da3`: 4,406 pass/0 fail/17 explicit
+skips, seven mandatory PostgreSQL groups and all 27 browsers. QA-only final
+assertion correction retained verified successful earlier logs; not a blanket
+second suite rerun. Details and remaining role/device gates are in the existing
+`CALENDAR-JANUARY-READINESS-2026-12-07.md`; local synthetic QA dist must not upload.
+
+CA explicitly approved the two Calendar SQL migrations and MCP108 overlay after
+acceptance. **COMPLETE, DO NOT REPLAY:** actual official history versions
+`20261207200223_calendar_event_people` and
+`20261207200307_calendar_people_notifications` (original reviewed labels085503 /
+120237, unchanged SQL hashes). Local filenames aligned to actual applied IDs.
+MCP **109 ACTIVE**, SHA
+`5e6100eec6b2ca9000a706d3c9d43bef35192bb68320a1ec68abf4683fbce871`:
+80 files independently matched, 74 unrelated hosted files unchanged, settings /
+auth / permissions / secrets retained. Existing notification queue wiring enabled;
+zero assignment rows/receipts/new Calendar notices; no staff test sends/backfill.
+Live My Day membership read succeeds. Company ChatGPT app refreshed once; actual
+UI lists both new assignment tools and updated My Day (71 total actions). Personal
+app refresh, live assignment write and receiving-device delivery remain unverified.
+RLS/ACL and isolated role/idempotency tests pass; expected advisor notices for the
+private deny-all receipt table and two guarded public wrappers are documented.
+
+**No frontend/Vercel release authorised by that approval.** Retain current serving
+workbook and rollback; #679 reserve/explicit staged release gate remains. Recovered
+original Agent-source review ZIP SHA
+`7ab23ae3c866bbff7a12462b2e06915fe4b44c544861a9196188616aee7d0503` contains
+patches for isolated3edfacca and PR990dd998fba. It does not yet establish the full
+serving overlay; Calendar branch lacks NolanOverview, so do not apply it directly
+or replace current workbook with older main. Next independent step is recover /
+reconcile the listed Studio source patch/preflight package into an isolated
+combined source candidate, preserving #990/#991/other owners. Browser transport
+failed during source navigation; company sessions/pinned tabs were preserved.
+No Microsoft/provider/content changes. Own native report
+`d879bcb5-7dc2-4208-89ab-61d04556be1e`, Active22:18/next23:18 SAST; exact task and
+original claim. Google Control Centre exact target remains unresolved; no guessed
+tracker write or unattended-wake claim.
+
+## Historical: 7 December — Calendar control acceptance and release budget check
+
+Same Agent Two/task/PR #1009; runtime `caeec47d1306fb3f57d717f138acd9c71fc90831`.
+CA requested actual button testing, not visual-only acceptance. Actual company
+Teams Calendar and signed-in live Dynamics were inspected read-only. Local
+regressions reproduced and fixed: phone day panel lacked a selected-date Add
+event action; clearing the month admitted invalid state; open day panels retained
+stale event snapshots after a successful background refresh; Event Type, Location,
+Status and Notes labels did not label their controls. Day details now use the
+existing Calendar styling/imported icon, named close, keyboard focus/escape,
+empty state and role-guarded selected-date creation. No new calendar authority.
+
+221 focused checks pass, zero failures/skips, including isolated SQL. Expanded
+Calendar control tests pass1440/375, full Calendar/Planner save/role/retry tests
+pass1440/375 and actual shell/client-benchmark tests pass1440/390. Build and
+app-bearing bundle pass; changed-page lint has zero errors/warnings. Coverage
+and explicit unverified controls are in the existing January readiness record.
+This is not all-app/all-button, real-send, hosted role or physical-phone acceptance.
+
+Read-only release check: live alias still serves READY
+`dpl_Fep93pikMhxDvWW8FLxgnUgFX1zC`. Company Vercel UI current cycle18Nov–18Dec
+shows5.06/20USD included used, leaving14.94USD below the prior16.70USD serving
+reserve. Existing All Metered Resources budget is0/15USD on-demand after credit,
+notifications50/75/100 and Pause projects100%; no changes. Usage is delayed.
+Full-cycle/weekly catalogue reads exceeded its size limit; CLI59.1.3 could not
+parse the JSONL response. One daily slice is not a cycle total; use the UI receipt.
+No deployment/preview/upload/promotion or billing/hosting change is authorised by
+this check. Recover the exact live workbook source overlay before a combined
+release; the pure Git merge preflight only found two documentation conflicts,
+which does not prove the externally supplied prebuilt workbook's source overlay.
+Never upload the synthetic-loopback QA dist or substitute old main/54ab wholesale.
+
+Both new Calendar migration history entries remain absent in a fresh read and
+their reviewed hashes unchanged. Real staff/device/notification acceptance and
+exact SQL/backend/frontend release gates remain. Own native report
+`2a93e234-7e14-474e-bdf3-70e8db9a36fa`, Active,19:45 SAST/next20:40 SAST;
+original claim/session retained. No unattended wake is proved. Further safe local
+work remains: timed Day/workweek and crew/conflict acceptance in this same lane.
+
+## 7 December — Neutral staff palette and wider app consistency
+
+CA accepted the Calendar direction but rejected the solid green Planner/task
+surfaces. Same #712/task/PR #1009, **Nolan Agent 2 Codex — CA MSI**, runtime
+`015bf2aa9eba774be6a780b9a1e670f120c21522`. Replaced those fills with neutral
+charcoal; teal remains an accent. Extended the existing shared headings, controls,
+tables and cards across Hub, Work, Content, Clients, Client Schedule, Reports,
+Performance, Marketing, Users, System and Integrations. User/admin changes are
+presentation only: no account/invitation/auth/role or operational logic change.
+Existing routes, models, staff habits, source/approval/privacy rules retained.
+
+Private `neutral-review/app-review.html` has15 actual desktop/phone screen pairs,
+screen selection, clear sample-data notices and Team Board inside the normal app
+shell. Final221 focused checks pass with zero failures/skips, including actual
+existing Calendar ACL/replay SQL. Actual Calendar/Planner save/role/retry/draft,
+full Client Schedule views and28 synthetic provider-state cases pass. Existing
+workspace fixtures now render real shared UI. Client overview PNGs remain byte
+identical1440/390; nested-preview style isolation passes. Build/app graph/diff
+pass; lint0errors/6existing task/report warnings. Chromium viewport acceptance
+does not establish physical Safari, hosted staff or real provider/push acceptance.
+
+Native report `a767f737-eb2e-4398-a0eb-165fa1791b31`, Active, recorded19:11 SAST,
+next20:00 SAST, plus same-task note saved; final readback is recorded in the PR.
+Same original claim/session; no duplicate task/agent or verified remote wake.
+Only owner-authorised own workbook writes occurred live. No feature release,
+business-data/Calendar SQL, Vercel, Microsoft, permissions/settings or real sends.
+Both Calendar migrations/hashes unchanged and unapplied. Never deploy local QA
+dist (synthetic loopback values) or older main wholesale. Preserve current live
+overlays and #1005/#1006/#990/#991. Exact current-overlay release, reviewed SQL
+and genuine staff/device gates remain. Continue timed Calendar views/crew/conflict
+acceptance in this same task. No guessed Google Control Centre write.
+
+## 7 December — Client-portal-led staff appearance, same Calendar lane
+
+CA explicitly requested the approved client portal as the staff visual benchmark.
+**Nolan Agent 2 Codex — CA MSI**, same #712/task/PR #1009, verified runtime
+`a2c20f695cccbac317cb83842ea38e13ad1c1089`. Shared staff shell, icons, cards,
+pill actions and headings now follow the portal; deeper actual-screen work covers
+Calendar/People, My Day, daily-task forms and canonical Planner Team Board/people
+picker. Monday-first operational month. Existing routes, IDs, task/event models,
+role/save/retry/status/privacy rules and Microsoft/Client Schedule separation stay.
+24 unchanged pinned Lucide SVGs/licences; no new package dependency. Client
+descendants are excluded even in staff preview;1440/390 overview PNGs are byte
+identical before/after after the existing logo fallback settles.
+
+Final364 scoped tests:363pass/0fail/1unchanged optional Client Schedule Docker
+skip. Actual Calendar/Planner SQL ran. Chromium Calendar/Planner1440/375 and
+shell/People/My Day/task1440/390 checks pass, including native save/role/retry,
+navigation, phone fields and client-style isolation. Build/app-bearing graph and
+diff pass; scoped lint0errors/5existing TaskDetailDrawer warnings. Local build uses
+synthetic loopback QA values: **never deploy this dist or older main wholesale**.
+Private before/after review lives in `calendar-readiness-20261207/design/review.html`;
+same readiness receipt carries filenames, limitations, bundle and migration hashes.
+This does not claim every bespoke route, Safari/device or hosted staff acceptance.
+
+Native Agent report `3aa9f078-2984-4d11-8034-8b37c40fc4c7`, recorded16:58 SAST,
+Active/next review17:30 SAST, and same task note independently read back. Original
+claim/identity retained; no duplicate agent/task. Actual remote wake unverified.
+Only the expressly requested own workbook progress/task writes were made live.
+No Calendar release/SQL, real notification, Vercel or Microsoft/settings/permission
+change. Both Calendar migrations remain unapplied with unchanged hashes. Preserve
+#1005/#1006/#990/#991 and current live Website/workbook overlays. Exact current-app
+integration, SQL/backend/frontend release and real staff/event/device test gates
+remain. Next safe work: bounded bespoke staff-screen review, then timed Day/Work
+week/conflicts in this same lane. Google Control Centre destination still unknown;
+no guessed tracker write. Do not mark the full interface or January cutover done.
+
+## 7 December — Calendar notification and visible-page freshness increment
+
+**Nolan Agent 2 Codex — CA MSI**, same task/#712/PR #1009, verified runtime
+`fae989b7ee0f2f2b814286f802351330b733e2b1`. Reproduced mount-only My Day
+missing remote assignment, then added read-only visible/online refresh and a
+bounded60-second visible-page fallback. One in-flight read, coalesced lifecycle
+events, old-profile result rejection, explicit stale/partial coverage and no
+draft replacement. Calendar's enabled dated-task layer uses its existing reader;
+recurrence writes are not rerun. Exact event links resolve current event/month,
+validate identity/source and defer/re-read instead of replacing another draft.
+
+New SOURCE-ONLY migration `20261207120237_calendar_people_notifications.sql`
+adds private canonical staff delta/event-change notification triggers, reusing
+existing notifications RLS and Web Push outbox. No backfill/new transport/cron/
+grant. Generic lock-screen copy; no client/name/title/time/location/private-note
+payload. Native current recipients only; no Microsoft/Content Run fanout.
+Original assignment migration/hash unchanged; both Calendar migrations remain
+unapplied. Isolated SQL proves retries/reorders do not duplicate notices, own
+recipient isolation, active-device outbox and atomic rollback on queue failure.
+Queued is not sent/delivered. Actual existing worker URL/service-worker handlers
+retain exact event in simulation; no real notification or worker dispatch.
+
+Final scoped270 tests:269pass/0fail/1unchanged optional Client Schedule Docker
+fixture skipped. All new Calendar SQL tests executed. Actual My Day/Calendar
+375/1440px fixtures, build/app-bearing chunks, scoped lint/diff pass. Initial
+environment-only failures and corrected optional type-field build failure are
+recorded in the same readiness receipt; no blanket all-suite/live acceptance.
+Final app entry `index-BD4h6Dns.js` links actual Calendar and MyWorkPage chunks.
+No Vercel, hosted Calendar release, provider/Microsoft/config/permission changes.
+
+Same workbook/native Agent reporting continues with exact revision/evidence/next
+action/check-in. Other safe local steps remain: worker retry/role evidence audit
+without touching #991's owned runtime, crew/role integration and timed views/
+conflicts. Real hosted role/ChatGPT/cross-device/push/cutover acceptance and both
+SQL/backend/frontend releases retain their exact approval gates. Preserve live
+workbook/Website and #1005 overlays; never deploy this older main wholesale.
+
+## 7 December — CA confirms Nolan Agent 2 Codex MSI identity and progress reporting
+
+Canonical roster/chat name is **Nolan Agent 2 Codex — CA MSI**. Existing key
+`dynamics-codex-ca-msi`, Calendar task `626d7233-9c23-498a-9597-15cd29a932b7`,
+PR #1009 and MSI session remain unchanged. Roster corrected in place; fresh
+independent readback confirms nine agents, one exact label and one original claim.
+Native workbook report `d724593c-040f-4c85-a9f3-6a005270884c` is Active,
+recorded 13:24 SAST, next review 14:00 SAST. Same-task connector comment records
+the exact session/worktree/PR and continuation target for Nolan Cloud.
+Update this native Agent report after each material increment/blocker and before
+handoff, alongside the existing task and GitHub continuity. Task comments alone
+are not native Agent progress. Remote wake execution remains unverified; do not
+claim an unattended worker or start a duplicate. No Calendar feature release,
+new automation, permissions, Microsoft or Vercel changes.
+
+## 7 December — Calendar recipient readback closes multi-person My Day gap
+
+Same agent/task/#712/PR #1009. Reproduced actual My Day dropping a two-person
+native event, then added canonical-ID recipient reads shared by UI and MCP.
+Company context stays separate from personal work/counts/capacity; legacy names
+are labelled, read failures show incomplete coverage. ChatGPT My Day keeps the
+company event field plus explicit assigned events/basis/read-status. SAST overlap
+and stable bounded reads preserve source/status/privacy guards. Original SQL
+hash unchanged; no new schema/scope/dependency/notification or live release.
+
+Existing tests now include exact SQL assignment → staff recipient readback,
+actual SDK/handler queries and desktop/phone component failure/ownership cases.
+Final268/268 focused tests/zero skips, strict helper typecheck, scoped lint,
+production build/emitted app bundle checks pass. Actual My Day fixtures pass
+375/390/430/1440px including failure truth; Calendar regression1440/375px passes.
+Readback includes actual isolated SQL membership → staff recipient integration.
+See the Recipient readback section of the same receipt/PR for exact head/proofs. Preserve #1005 hosted connector overlay, #1006 Studio bookings,
+#991 publishing, #990 workbook and staff Planner/Microsoft authorities. Push
+notifications, cross-device refresh, Content Run crew, timed views and cutover
+acceptance remain separate next steps. No Vercel/Microsoft/provider operations.
+
+## 7 December follow-up — Calendar UI referenced against actual company Teams
+
+CA requires familiar Teams patterns for staff adoption. Actually opened the
+company Teams Web Calendar (profile info@cgproductionhouse.com), view menu and
+untouched New event form. Verified Today/date navigation, Day/Work week/Week/
+Month choices, people immediately under title, time/location and scheduling pane.
+Closed the blank form; no event/invite/setting/Microsoft write. Native CUA worked
+after making the window visible despite browser DOM timeouts; no sign-in/reset.
+
+Same #712/task/PR #1009: local bounded follow-up uses New event, explicit Month/
+Agenda labels, grouped date navigation, and People under Title before schedule
+fields with linked accessible input labels. The existing `calendar` view state,
+roles, separate-save guards, app styling and protected authorities stay intact.
+Day/work-week/person free-busy and physical Teams mobile remain outstanding.
+Final follow-up150/150 focused tests,1440/375px actual-page fixtures and January
+SAST checks pass; fresh build/bundle/scoped lint/diff pass. Phone/desktop synthetic
+proofs and actual Teams reference/limits are in the existing readiness receipt.
+The live workbook was refreshed and exact agent/task/In progress read back;
+no new native Agent report was submitted. Normal connector task receipt follows.
+No live
+Calendar feature, Vercel, provider, Microsoft or permission changes authorised
+or performed by this reference inspection.
+
+## 7 December — Nolan Dynamics Codex MSI owns January Calendar readiness (#712)
+
+CA assigned this existing MSI session to native CG Calendar / ChatGPT readiness
+for the January Teams transition. Real company Work → Nolan registration and
+Active claim are saved/read back: agent `dynamics-codex-ca-msi`, task
+`626d7233-9c23-498a-9597-15cd29a932b7`, claim
+`d4116a2b-a575-4a95-9b58-0b76fcc72e78`. Due 31 December is a readiness target;
+it does not authorise a global Microsoft cutover. Existing roster/work preserved.
+
+Draft [PR #1009](https://github.com/CGProductionHouse/CG-Dynamics/pull/1009),
+tested feature source `64de890a`, isolated branch
+`codex/calendar-january-readiness-20261207` on main `b524a9f9`:
+first local increment adds exact multi-person native-event assignments, guarded
+revision/idempotent receipts and matching MCP read/write actions. It also fixes
+the reproduced January 09:00 SAST draft becoming the previous date in a foreign
+browser timezone. Final 150 focused tests pass (including actual isolated SQL); actual 1440/375px
+browser and January time checks, build/bundle, scoped lint and helper typecheck
+pass. Separate environment/connector rerun127/127 passes. Initial broad4362 run
+had23 failures: five affected assertions corrected; sixteen env failures pass in
+the rerun; two unchanged baseline navigation assertions remain. No blanket green
+full-suite claim. The assignment migration, MCP and frontend remain UNRELEASED.
+No Vercel, live calendar schema, Microsoft sync/apply or provider/settings change.
+
+Keep #1006 Studio room bookings, #991 publishing, #990 workbook and the existing
+Planner/Microsoft staff lane separate. No monthly_deliverables feed in CG Calendar.
+Do not deploy this older main wholesale over the live workbook/Website overlay.
+Read [the readiness receipt](CALENDAR-JANUARY-READINESS-2026-12-07.md) for exact
+scope, checks, remaining January gates and the next coherent increment. The
+Google Control Centre destination is unidentified; no guessed tracker was written.
+
 ## 16 November — authorised brand panel merge reconciliation (#984)
 
 Owner requested #984 into main before #999 into the existing PR910 branch.
@@ -133,6 +519,115 @@ notified to continue January; no saved January row claimed at release acceptance
 Other agent work untouched; no Vercel. Google Control Centre target unavailable;
 no guessed tracker write.
 
+
+## Recovered serving-source history (historical release receipts)
+
+## 2 December — redesigned Website Performance live
+
+Owner authorised the post-maintenance release of the existing artifact.
+Production now serves dpl_B8QomUoYHiYYHoQGsxQmpuhtJtLw from
+8043ad046c912463d4a8c0c9db7a5ac6521320c4. The rollback is
+dpl_F2gSrdabhG9yURdaRFzVJE4gfvPY. The promotion reused the READY
+prebuilt deployment. Current credit was verified against the serving reserve.
+The login, client web deep link, staff preview and Nolan workflow served
+the approved bundle. The guideline negative route retained 404 and noindex.
+
+Company Chrome verified signed-in staff Client View with dated traffic for
+Piek Group, All Around PVC, Emmanuel Funerals and Red Oak. Piek showed
+separate page views, organic search, most-viewed page and a saved enquiry
+over 2 November through 1 December. The live 390px viewport had no horizontal
+overflow. Exact client-role browser acceptance remains separate from staff
+preview. The seven known live custom-domain homepages returned HTTP 200 before
+and after promotion.
+
+Builder staff coverage shows 12 registered sites. Four deliver live traffic,
+four require reporting setup and four require a confirmed public domain.
+See Website Growth #27 for each next action. The existing #1007 snapshot
+publication migration is separately governed.
+
+## 2 December — Website Performance release staged during Supabase maintenance
+
+Owner approved the exact presentation candidate at
+8043ad046c912463d4a8c0c9db7a5ac6521320c4. The production-target prebuilt
+dpl_B8QomUoYHiYYHoQGsxQmpuhtJtLw is READY. Source asset
+/assets/index-CNkXsqJE.js matched the local artifact digest
+c38265b3b2799c86cff8777361cc594fe023895a246f7f762f47985e9b08aaab.
+One stage upload used the local build. Protected login, client and staff
+deep links, Nolan workflow entry, JS bytes and the guideline route's expected
+404/noindex response passed. The 47-check release rerun used disposable local
+Supabase configuration and passed, in addition to the candidate's prior tests.
+
+The production alias briefly served the staged build. Fresh company Chrome
+profile loading failed, so the previous deployment dpl_F2gSrdabhG9yURdaRFzVJE4gfvPY
+was restored and read back. The same sign-in failure reproduced on its prior
+bundle. The production Supabase project reported RESTARTING and recorded 503
+and 520 from /rest/v1/profiles. CA confirmed active maintenance. Recovery is
+owned by the existing supervisor lane. Public Dynamics routes and the four
+pilot websites returned 200 before and after the release and rollback.
+
+Recovery check at 11:16 SAST: Supabase reported ACTIVE_HEALTHY. Fresh
+company staff sessions rendered dated Website Performance for Piek Group,
+All Around PVC, Emmanuel Funerals and Red Oak on the restored deployment.
+The staged app renders its sign-in page. Hosted role acceptance of the new
+presentation is pending. The maintenance rollback used this release window.
+
+Current-cycle Vercel headroom and the serving reserve were verified before the release. Keep the READY artifact.
+After backend recovery, verify a fresh signed-in staff profile and exact-client
+Website Performance before the next #679 release decision. Reuse this stage
+with refreshed credit evidence and the pinned rollback. The website-snapshot
+migration in #1007 is governed separately.
+
+## 2 December — Website Performance presentation candidate
+
+The existing Website Performance release branch now shares one results layout
+across the signed-in client tab, staff client preview and published website
+history. Recent traffic shows the busiest recorded day. The seven-day view
+highlights an increase only when both seven-day windows have complete observed
+data. Enquiry counts use the existing exact-client lead RPC for the same dates.
+Published website history distinguishes contact actions and form events and
+highlights measured top pages and organic search. The staff operations panel
+retains its diagnostics.
+
+Local browser fixtures covered 375, 390, 430 and 1440 pixels, keyboard
+controls, date changes, missing and measured-zero states, history and staff
+refresh. Existing production staff previews returned dated traffic for Piek
+Group, All Around PVC, Emmanuel Funerals and Red Oak. Piek also showed its
+separate saved enquiry count. The new presentation is for review on the source
+branch. The #679 release gate and separate #1007 migration remain in effect.
+
+## 1 December — November client closeout
+
+Completed a production roster review for November strategy, login, report and website readiness. Verified live traffic for the existing exact website bindings and attached the closed November snapshots to the corresponding drafts. Reviewed and published eligible November strategies using the canonical approval workflow. The per-client evidence and separate website summaries are in the private operations handover.
+
+Keep the full monthly reports in review until the completed-month provider sync verifies 30 November and staff check the exact client, strategy and source dates. The recorded Meta coverage ended on 29 November during this pass. Retain the domain, identity and approval prerequisites for unlinked sites. [Client release checkpoint](https://github.com/CGProductionHouse/CG-Dynamics/issues/668#issuecomment-7303057413) · [Website Growth checkpoint](https://github.com/CGProductionHouse/cg-website-editor/issues/27#issuecomment-7303057404)
+
+## 1 December — Piek Group strategies and Website Performance live
+
+The client portal Performance tab in staff preview (`/admin/client-portal-preview?client=<id>&area=performance`) is now on production `dpl_F2gSrdabhG9yURdaRFzVJE4gfvPY` from `2f1411cb5861e65b699ae02483c9a73cd8f56a58`. In the live company session, Plan → Performance for Piek rendered 1–30 November with 503 page views, 231 summed daily visitor counts and one saved enquiry. September stays available under Monthly reports. This is a third route, separate from the staff report picker and the signed-in client page below. [Exact-route release receipt](https://github.com/CGProductionHouse/CG-Dynamics/issues/679#issuecomment-7302195471)
+
+The staff Client Preview shown by the owner (`/admin/client-dashboard`) is fixed on production `dpl_8ufgS3CdtHXTfXcpkczB8ETWZqVU` from `af3da358a42d39046920d60c67c9ad8b3a66eec2`. Piek's plain Client Preview link opens December Strategy, with November and January selectable. Reports retains the historical snapshots and old report links. Company Chrome verified all three months in the exact screen. The previous release below remains ready as rollback. [Corrective release receipt](https://github.com/CGProductionHouse/CG-Dynamics/issues/679#issuecomment-7301419122)
+
+The owner requested the three existing Piek Group strategies in its client portal. The canonical workflow published November 2026 v6, December 2026 v3 and January 2027 v2. Live read-only staff preview verified the exact client and all three published plans. The previous month is selectable, and Plan still opens on the current Johannesburg month. Client Performance for a mapped website opens on recent traffic. Monthly snapshots remain in report history.
+
+The live alias serves `dpl_9spvaQw8nb8ndgDRB5trEjQfbCQ5` from `fec61d420ab5fe183df23e2625f28e992ea3b8d3`. The previous serving deployment `dpl_2j955bHe9gHXyTdyNdZA2ostBwUw` remains the rollback. Signed disposable client acceptance at 375px and 1440px passed for Strategy and Website traffic. A live login with Piek's own account remains unverified.
+
+Staff Performance reports 12 Builder sites. Piek, All Around PVC, Emmanuel and Red Oak have exact Dynamics identities. Bouwer Coetzee, Get Together, Imbewu and Raadzaal need reporting setup review. CG ARCC, CG Commerce Demo, JFJ and Wiseman need verified production domains before reporting activation. Continue the existing Website Growth #27 and Dynamics #405 lanes with exact identity and observed provider data. Treat identity match as eligibility for a lookup.
+
+- [Production release receipt](https://github.com/CGProductionHouse/CG-Dynamics/issues/679#issuecomment-7300835987)
+- [Canonical publication receipt](https://github.com/CGProductionHouse/CG-Dynamics/issues/731#issuecomment-7300695767)
+
+## 18 November — workbook-only isolation, LOCAL ONLY
+
+Existing PR #990 integrated preview includes held frontend work (#1001, #984).
+Separate local release branch starts from exact live 89b2083 and carries only
+workbook/read dependencies; no push, deployment, SQL, provider or spending action.
+Needs You remains inactive and its write implementation is excluded. Existing
+source screens remain editable through their normal authorization. Read
+NOLAN-ISOLATED-RELEASE-2026-11-18.md for scope, tests and genuine release blockers.
+Other worktrees and the authenticated preview session are preserved.
+Zero-spend instruction prevents assuming new hosted build/upload is free.
+
+
 ## 16 November — client opening crop corrective release LIVE
 
 CA's new screenshot confirms #993 reached the phone but the opening view still
@@ -148,6 +643,10 @@ match exact local bytes, routes200/invalid capability404. No cloud app build or
 DB/provider/account change. Prior dpl_B8eMyLViZqYRNxae4cR9HXqLhwhB retained.
 Physical iPhone acceptance remains unverified; do not claim HTTP checks prove it.
 Exact Google Control Centre target remains unavailable; no guessed tracker write.
+
+Historical preflight note, superseded by the live receipt above:
+Physical iPhone acceptance remains unverified; do not send CA through a fresh-tab
+loop or claim source/HTTP checks prove it. Corrective release receipt follows when live.
 
 ## 16 November — approved mobile staff/client viewport release LIVE
 

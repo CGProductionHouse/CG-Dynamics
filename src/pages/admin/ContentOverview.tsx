@@ -50,7 +50,7 @@ function personMatches(run: ContentRun, document: ContentGuidelineDocument | nul
 
 function Section({ eyebrow, title, count, children }: { eyebrow: string; title: string; count: number; children: React.ReactNode }) {
   return (
-    <section className="min-w-0 rounded-xl border border-white/10 bg-white/[0.025] p-3 sm:p-4">
+    <section className="cg-section min-w-0 rounded-xl border border-white/10 bg-white/[0.025] p-3 sm:p-4">
       <div className="mb-3 flex items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold text-brand-primary/65">{eyebrow}</p>
@@ -178,7 +178,7 @@ export default function ContentOverview({ clients, staff, runs, documents, onOpe
 
   return (
     <div className="mt-4 space-y-4">
-      <section className="rounded-xl border border-white/10 bg-white/[0.025] p-3 sm:p-4" aria-label="Content filters">
+      <section className="cg-section rounded-xl border border-white/10 bg-white/[0.025] p-3 sm:p-4" aria-label="Content filters">
         <button type="button" className="flex min-h-10 w-full items-center justify-between text-sm font-semibold text-white sm:hidden" aria-expanded={filtersOpen} aria-controls="content-overview-filters" onClick={() => setFiltersOpen(value => !value)}>
           <span>Filters{activeFilterCount > 0 ? ` · ${activeFilterCount} active` : ''}</span><span aria-hidden="true">{filtersOpen ? '−' : '+'}</span>
         </button>

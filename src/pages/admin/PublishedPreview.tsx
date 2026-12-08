@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { listClients, type Client } from '../../lib/db/clients'
@@ -18,6 +18,7 @@ import { PublicationConfirmation } from '../../components/ui/PublicationConfirma
 import { ClientDashboardShell, ClientReportView, type MonthlyStrategyPresentation } from '../client/ClientReportView'
 import { ClientMonthAhead } from '../../components/client/ClientMonthAhead'
 import { ClientPackageSummary } from '../../components/client/ClientPackageSummary'
+import { ClientPortalContext } from '../../components/client/ClientPortalContext'
 import { EmptyState } from '../../components/ui/States'
 import {
   loadGoogleAdsDashboard,
@@ -37,10 +38,15 @@ import type { ReportStatsPost } from '../../lib/reportStats'
 import { actionMonthForReport } from '../../lib/clientPortal'
 import { getMonthlyStrategy } from '../../lib/monthlyStrategy'
 import { readStrategyData } from '../../lib/strategyEngine'
-import { isStaffRole } from '../../lib/roles'
+import { isManagerRole, isStaffRole } from '../../lib/roles'
+import { cgManagedWebsiteForClient } from '../../lib/cgWebsiteFleet'
+import { portalPreviewPath } from '../../lib/clientPortalPreviewPolicy'
+import { lazyRoute } from '../../lib/lazyRoute'
 import { loadStaffSetupPreview } from '../../features/client-onboarding/api'
 import { ClientSetupContent } from '../../features/client-onboarding/ClientSetupPage'
 import type { ClientOnboardingState } from '../../features/client-onboarding/types'
+
+const ClientPlanPage = lazyRoute(() => import('../client/ClientPlanPage'))
 
 function errorMessage(_error: unknown, fallback: string) {
   return fallback
@@ -51,7 +57,7 @@ function reportLabel(report: Report) {
 }
 
 type DashboardMode = 'client' | 'staff' | 'editor'
-type PreviewSurface = 'dashboard' | 'setup'
+type PreviewSurface = 'strategy' | 'dashboard' | 'setup'
 type ReportPublication = { reportId: string; clientId: string; month: string; previousStatus: Report['status']; status: Report['status'] }
 
 function statusLabel(status: Report['status']) {
@@ -63,15 +69,19 @@ export default function PublishedPreview() {
   const { profile } = useAuth()
   const isAdmin = profile?.role === 'admin'
   const isStaff = isStaffRole(profile?.role)
+  const canPreviewPortal = isManagerRole(profile?.role)
   const [searchParams, setSearchParams] = useSearchParams()
   const [initialReportId] = useState(searchParams.get('reportId') ?? '')
   const [initialClientId] = useState(searchParams.get('client') ?? '')
   const [initialMonth] = useState(searchParams.get('month') ?? '')
-  const [surface, setSurface] = useState<PreviewSurface>(searchParams.get('view') === 'setup' ? 'setup' : 'dashboard')
+  const [initialView] = useState(searchParams.get('view'))
+  const [surface, setSurface] = useState<PreviewSurface>(() => initialView === 'setup' ? 'setup'
+    : canPreviewPortal && (initialView === 'strategy' || (!initialView && !initialReportId && !initialMonth && cgManagedWebsiteForClient(initialClientId)))
+      ? 'strategy' : 'dashboard')
   const [clients, setClients] = useState<Client[]>([])
   const [reports, setReports] = useState<Report[]>([])
   const [selectedClientId, setSelectedClientId] = useState('')
-  const [selectedReportId, setSelectedReportId] = useState(initialReportId)
+  const [requestedReportId, setSelectedReportId] = useState(initialReportId)
   const [report, setReport] = useState<ReportWithPosts | null>(null)
   const [manualMetrics, setManualMetrics] = useState<ManualPlatformMetric[]>([])
   const [previousReport, setPreviousReport] = useState<ReportWithPosts | null>(null)
@@ -98,6 +108,13 @@ export default function PublishedPreview() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [publication, setPublication] = useState<ReportPublication | null>(null)
+
+  const clientReports = useMemo(() => {
+    return selectMonthlyReports(reports.filter(report => report.client_id === selectedClientId))
+  }, [reports, selectedClientId])
+  const latestClientReport = clientReports.find(item => item.status === 'published') ?? clientReports[0]
+  const selectedReportId = requestedReportId || (searchParams.get('view') === 'reports' ? latestClientReport?.id ?? '' : '')
+
   const currentReportScope = useRef('')
   useEffect(() => { currentReportScope.current = `${selectedClientId}:${selectedReportId}` }, [selectedClientId, selectedReportId])
   const scope = `${selectedClientId}:${selectedReportId}:${mode}:${surface}:${profile?.role}`
@@ -106,13 +123,6 @@ export default function PublishedPreview() {
     setPublicationScope(scope)
     setPublication(null)
   }
-
-  // The "View as client" dropdown mirrors what a client can actually see: one
-  // report per completed calendar month, deduped. Partial/current-month and
-  // duplicate reports are filtered out here.
-  const clientReports = useMemo(() => {
-    return selectMonthlyReports(reports.filter(report => report.client_id === selectedClientId))
-  }, [reports, selectedClientId])
 
   const reportOptions = useMemo(() => {
     const selected = reports.find(report => report.id === selectedReportId)
@@ -124,6 +134,10 @@ export default function PublishedPreview() {
     () => clients.find(client => client.id === selectedClientId) ?? null,
     [clients, selectedClientId]
   )
+  const planParams = new URLSearchParams({ tab: searchParams.get('tab') ?? 'strategy' })
+  const planMonth = searchParams.get('month')
+  if (planMonth) planParams.set('month', planMonth)
+  const portalPath = surface === 'strategy' ? `/client/plan?${planParams}` : '/client'
   const loadedRef = useRef(false)
   useEffect(() => {
     let active = true
@@ -148,7 +162,7 @@ export default function PublishedPreview() {
         if (!loadedRef.current) {
           loadedRef.current = true
           const queryClientId = clientsRes.data.some(client => client.id === initialClientId) ? initialClientId : ''
-          if (surface === 'setup') {
+          if (surface !== 'dashboard') {
             setSelectedClientId(queryClientId || clientsRes.data[0]?.id || '')
             setSelectedReportId('')
             return
@@ -185,6 +199,16 @@ export default function PublishedPreview() {
   }, [initialClientId, initialMonth, initialReportId, surface])
 
   useEffect(() => {
+    if (surface !== 'strategy' || !selectedClientId || searchParams.get('view') === 'strategy') return
+    setSearchParams(current => {
+      const params = new URLSearchParams(current)
+      params.set('client', selectedClientId)
+      params.set('view', 'strategy')
+      return params
+    }, { replace: true })
+  }, [searchParams, selectedClientId, setSearchParams, surface])
+
+  useEffect(() => {
     let active = true
 
     if (surface !== 'dashboard' || !selectedReportId) {
@@ -216,7 +240,11 @@ export default function PublishedPreview() {
           return
         }
         setReport(data)
-        setSearchParams({ client: data?.client_id ?? selectedClientId, reportId: selectedReportId }, { replace: true })
+        setSearchParams(current => {
+          const params = new URLSearchParams({ client: data?.client_id ?? selectedClientId, reportId: selectedReportId })
+          if (current.get('view') === 'reports') params.set('view', 'reports')
+          return params
+        }, { replace: true })
         if (data) {
           const currentMonth = getReportMonthFromPeriod(data)
           const previousMonth = previousReportMonth(currentMonth)
@@ -302,9 +330,12 @@ export default function PublishedPreview() {
     const eligible = selectMonthlyReports(reports.filter(report => report.client_id === clientId))
     const nextReport = eligible.find(report => report.status === 'published') ?? eligible[0]
     setSelectedReportId(nextReport?.id ?? '')
-    setSearchParams(surface === 'setup'
-      ? { client: clientId, view: 'setup' }
-      : { client: clientId, ...(nextReport ? { reportId: nextReport.id } : {}) }, { replace: true })
+    const nextSurface = surface === 'dashboard' && mode === 'client' && !searchParams.has('view')
+      && canPreviewPortal && cgManagedWebsiteForClient(clientId) ? 'strategy' : surface
+    setSurface(nextSurface)
+    setSearchParams(nextSurface === 'dashboard'
+      ? { client: clientId, ...(searchParams.get('view') === 'reports' ? { view: 'reports' } : {}), ...(nextReport ? { reportId: nextReport.id } : {}) }
+      : { client: clientId, view: nextSurface }, { replace: true })
     if (!nextReport) {
       setReport(null)
       setManualMetrics([])
@@ -325,9 +356,11 @@ export default function PublishedPreview() {
   function selectSurface(nextSurface: PreviewSurface) {
     setSurface(nextSurface)
     setMode('client')
-    setSearchParams(nextSurface === 'setup'
-      ? { client: selectedClientId, view: 'setup' }
-      : { client: selectedClientId, ...(selectedReportId ? { reportId: selectedReportId } : {}) }, { replace: true })
+    setError(null)
+    setSuccess(null)
+    setSearchParams(nextSurface === 'dashboard'
+      ? { client: selectedClientId, view: 'reports', ...(selectedReportId ? { reportId: selectedReportId } : {}) }
+      : { client: selectedClientId, view: nextSurface }, { replace: true })
   }
 
   async function handleContentExcluded(post: ReportStatsPost, excluded: boolean) {
@@ -414,7 +447,6 @@ export default function PublishedPreview() {
     <div className="w-full p-4 sm:p-6 lg:p-8">
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-white sm:text-3xl">Client Preview</h1>
-        <p className="mt-2 text-sm text-brand-primary">See the selected client's dashboard or permanent Setup view.</p>
       </div>
 
       {error && <Message tone="error" text={error} />}
@@ -438,14 +470,15 @@ export default function PublishedPreview() {
 
           <div>
             <span className="mb-1.5 block text-sm font-medium text-brand-accent">Preview</span>
-            <div className="grid grid-cols-2 rounded-lg border border-brand-muted bg-brand-bg p-1">
-              <button type="button" onClick={() => selectSurface('dashboard')} className={`min-h-11 rounded-md px-3 text-sm font-semibold transition ${surface === 'dashboard' ? 'bg-brand-accent text-black' : 'text-brand-primary hover:text-white'}`}>Dashboard</button>
-              <button type="button" onClick={() => selectSurface('setup')} className={`min-h-11 rounded-md px-3 text-sm font-semibold transition ${surface === 'setup' ? 'bg-brand-accent text-black' : 'text-brand-primary hover:text-white'}`}>Setup</button>
+            <div className={`grid rounded-lg border border-brand-muted bg-brand-bg p-1 ${canPreviewPortal ? 'grid-cols-3' : 'grid-cols-2'}`} role="group" aria-label="Client preview section">
+              {canPreviewPortal && <button type="button" aria-pressed={surface === 'strategy'} onClick={() => selectSurface('strategy')} className={`min-h-11 rounded-md px-2 text-sm font-semibold transition ${surface === 'strategy' ? 'bg-brand-accent text-black' : 'text-brand-primary hover:text-white'}`}>Strategy</button>}
+              <button type="button" aria-pressed={surface === 'dashboard'} onClick={() => selectSurface('dashboard')} className={`min-h-11 rounded-md px-2 text-sm font-semibold transition ${surface === 'dashboard' ? 'bg-brand-accent text-black' : 'text-brand-primary hover:text-white'}`}>Reports</button>
+              <button type="button" aria-pressed={surface === 'setup'} onClick={() => selectSurface('setup')} className={`min-h-11 rounded-md px-2 text-sm font-semibold transition ${surface === 'setup' ? 'bg-brand-accent text-black' : 'text-brand-primary hover:text-white'}`}>Setup</button>
             </div>
           </div>
 
           {surface === 'dashboard' && <label className="block">
-            <span className="block text-sm font-medium text-brand-accent mb-1.5">Report period</span>
+            <span className="block text-sm font-medium text-brand-accent mb-1.5">Monthly report history</span>
             <select
               value={selectedReportId}
               onChange={event => setSelectedReportId(event.target.value)}
@@ -482,9 +515,17 @@ export default function PublishedPreview() {
         </div>
       </section>
 
-      {selectedClientId && (profile?.role === 'admin' || profile?.role === 'manager') && <Link to={`/admin/client-portal-preview?client=${encodeURIComponent(selectedClientId)}&area=overview`} className="mb-6 inline-flex min-h-11 items-center rounded-full border border-teal-300/25 bg-teal-300/[0.07] px-5 py-2 text-sm font-bold text-teal-200">Open selected client portal preview ↗</Link>}
+      {selectedClient?.active && canPreviewPortal && <Link to={portalPreviewPath(selectedClient.id, portalPath)} className="mb-6 inline-flex min-h-11 items-center rounded-full border border-teal-300/25 bg-teal-300/[0.07] px-5 py-2 text-sm font-bold text-teal-200">Open full client portal preview</Link>}
 
-      {surface === 'setup' ? (
+      {surface === 'strategy' && canPreviewPortal ? (
+        loading || (selectedClient?.active && searchParams.get('view') !== 'strategy') ? <p className="text-sm text-brand-primary">Loading client preview…</p>
+          : selectedClient?.active ? <ClientPortalContext.Provider value={{ client: selectedClient, previewClientId: selectedClient.id }}>
+            <Suspense fallback={<p className="text-sm text-brand-primary">Loading strategy…</p>}>
+              <ClientPlanPage key={selectedClient.id} />
+            </Suspense>
+          </ClientPortalContext.Provider>
+            : <EmptyState title="Choose an active client" message="Select a client above to preview their plan." compact />
+      ) : surface === 'setup' ? (
         setupLoading ? (
           <p className="text-sm text-brand-primary">Loading Setup preview...</p>
         ) : setup && setupClientId === selectedClientId ? (

@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 
-execFileSync(process.execPath, ['scripts/build-client-portal-reconciliation.mjs'], { stdio: 'pipe' })
-const matrix = JSON.parse(readFileSync('artifacts/client-portal-access/issue-519/active-client-access-matrix.json', 'utf8'))
+const output = mkdtempSync(join(tmpdir(), 'cg-reconciliation-fixture-'))
+execFileSync(process.execPath, ['scripts/build-client-portal-reconciliation.mjs', '--output-dir', output], { stdio: 'pipe' })
+const matrix = JSON.parse(readFileSync(join(output, 'active-client-access-matrix.json'), 'utf8'))
 
 test('reconciles the exact 57-client production fleet without writes or credentials', () => {
   assert.equal(matrix.mode, 'read_only_reconciliation')

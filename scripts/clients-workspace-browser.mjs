@@ -1,3 +1,4 @@
+import { staffWorkspaceVisual } from './lib/staff-workspace-visual.mjs'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -18,6 +19,9 @@ const fixture = {
   load(id) {
     if (id === '\0virtual:clients-data') return `
       import React from 'react';
+      export { CopyClientLoginButton } from '/src/components/clients/CopyClientLoginButton.tsx';
+      export { mobilePackageSummary } from '/src/lib/mobilePackageSummary.ts';
+      export { WorkspaceIcon } from '/src/components/ui/WorkspaceIcon.tsx';
       export const useAuth = () => ({profile:{id:'admin-1',role:'admin'}});
       export const PremiumCard = ({children}) => React.createElement('div',{className:'rounded-xl border border-white/10 p-3'},children);
       export const ActionButton = ({children,onClick,disabled}) => React.createElement('button',{type:'button',onClick,disabled},children);
@@ -60,15 +64,22 @@ const fixture = {
     })
   },
 }
-const server = await createServer({ configFile: false, plugins: [fixture, react()], cacheDir: join(tmpdir(), 'cg-clients-workspace-cache'), optimizeDeps: { noDiscovery: true, include: ['react', 'react-dom/client', 'react/jsx-dev-runtime', 'react-router-dom'] }, server: { host: '127.0.0.1', port: 53998, strictPort: true, hmr: false } })
+const server = await createServer({ configFile: false, plugins: [staffWorkspaceVisual(fixture, { authData: 'virtual:clients-data' }), react()], cacheDir: join(tmpdir(), 'cg-clients-workspace-cache'), optimizeDeps: { noDiscovery: true, include: ['react', 'react-dom/client', 'react/jsx-dev-runtime', 'react-router-dom'] }, server: { host: '127.0.0.1', port: 53998, strictPort: true, hmr: false } })
 let browser
 try {
   await server.listen()
-  browser = await chromium.launch({ headless: true })
+  browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined})
   for (const width of [1440, 375]) {
     const page = await browser.newPage({ viewport: { width, height: 850 } })
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url())
+      if (url.origin === new URL(server.resolvedUrls.local[0]).origin && route.request().method() === 'GET') return route.continue()
+      if (url.origin === 'http://127.0.0.1:1' && route.request().method() === 'GET') return route.fulfill({json:[]})
+      errors.push('Workspace fixture refused non-local or write request')
+      return route.abort()
+    })
     const errors = []
-    page.on('pageerror', error => errors.push(error.message))
+    page.on('pageerror', error => { errors.push(error.message); console.error('Fixture runtime:',error.message) })
     await page.goto('http://127.0.0.1:53998/__clients-workspace')
     await page.getByText('Showing 3 of 4').waitFor()
     assert.ok(await anyVisible(page.getByText('Exact Client Alpha')))
@@ -76,9 +87,10 @@ try {
     await page.getByText('Showing 1 of 4').waitFor()
     assert.ok(await anyVisible(page.getByText('Exact Client Beta')))
     assert.equal(await page.getByText('Exact Client Alpha').count(), 0)
-    await page.locator('summary:visible').filter({ hasText: 'More actions' }).first().click()
+    await page.getByRole('button', {name:'Actions for Exact Client Beta',exact:true}).click()
     assert.ok(await anyVisible(page.getByRole('link', { name: 'Setup preview' })))
     assert.ok(await anyVisible(page.getByRole('link', { name: 'Meta / Sync' })))
+    await page.getByRole('button', {name:'Close Exact Client Beta',exact:true}).click()
     await page.screenshot({ path: join(tmpdir(), `cg-clients-workspace-${width}.png`), fullPage: true })
     await page.getByRole('searchbox', { name: 'Search clients' }).fill('no-match')
     assert.ok(await anyVisible(page.getByText('No matching clients')))

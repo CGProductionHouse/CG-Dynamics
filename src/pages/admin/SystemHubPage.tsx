@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { PageContainer, PageHeader } from '../../components/layout/PageShell'
+import { WorkspaceIcon } from '../../components/ui/WorkspaceIcon'
 import { CARD_PADDING } from '../../lib/layout'
 
 // ── System (admin diagnostics hub) ───────────────────────────────────────────
@@ -44,9 +45,9 @@ export default function SystemHubPage() {
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TOOLS.map(tool => (
-          <Link key={tool.to} to={tool.to} className={`block rounded-2xl border border-white/10 bg-white/[0.02] ${CARD_PADDING} transition-colors hover:border-brand-teal/40`}>
+          <Link key={tool.to} to={tool.to} className={`cg-card block rounded-2xl border border-white/10 bg-white/[0.02] ${CARD_PADDING} transition-colors hover:border-brand-teal/40`}>
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-teal/10 text-sm font-black text-brand-teal">{tool.marker}</span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-teal/10 text-brand-teal"><WorkspaceIcon name="chart" /></span>
               <div className="min-w-0">
                 <h2 className="text-base font-black text-white">{tool.title}</h2>
                 <p className="mt-1 text-sm leading-relaxed text-brand-primary/70">{tool.description}</p>

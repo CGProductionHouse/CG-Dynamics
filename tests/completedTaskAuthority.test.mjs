@@ -152,8 +152,9 @@ test('planner activeOnly list excludes only genuine completion (done/completed)'
 
 test('native task list activeOnly excludes only genuine completion', () => {
   const fn = commandCentre.slice(commandCentre.indexOf('export async function listTasks'))
-  assert.match(fn.slice(0, 300), /not\('status', 'in', '\(done,completed\)'\)/)
-  assert.ok(!/moved_to_tomorrow/.test(fn.slice(0, 300)), 'moved_to_tomorrow must flow through for today-axis filtering')
+  const nativeQuery = fn.slice(0, fn.indexOf('const [nativeResult'))
+  assert.match(nativeQuery, /not\('status', 'in', '\(done,completed\)'\)/)
+  assert.ok(!/moved_to_tomorrow/.test(nativeQuery), 'moved_to_tomorrow must flow through for today-axis filtering')
 })
 
 test('workforce MyDay filters through isActiveForToday, not a local set', () => {

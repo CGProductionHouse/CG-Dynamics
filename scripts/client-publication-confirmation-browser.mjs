@@ -40,7 +40,11 @@ const fixture = {
       window.fixtureReports=clients.map((c,i)=>({id:'report-'+i,client_id:c.id,platform:null,status:'draft',period_start:window.fixtureCurrent?'2026-11-01':'2026-10-01',period_end:window.fixtureCurrent?'2026-11-30':'2026-10-31',report_title:c.name+' report',published_at:null,posts:[]}));
       window.fixtureWrites=[];window.fixtureVersion=5;window.fixtureStrategyStatus='approved';
       export function useAuth(){const role=useSyncExternalStore(cb=>{window.addEventListener('fixture-role',cb);return()=>window.removeEventListener('fixture-role',cb)},()=>window.fixtureRole,()=>window.fixtureRole);return{profile:{id:'fixture-admin',role}}}
-      export{isStaffRole}from'/src/lib/roles.ts';
+      export{isStaffRole,isManagerRole}from'/src/lib/roles.ts';
+      export{ClientPortalContext}from'/src/components/client/ClientPortalContext.ts';
+      export{cgManagedWebsiteForClient}from'/src/lib/cgWebsiteFleet.ts';
+      export{portalPreviewPath}from'/src/lib/clientPortalPreviewPolicy.ts';
+      export{lazyRoute}from'/src/lib/lazyRoute.ts';
       export const listClients=async()=>({data:copy(clients),error:null});
       export const getClient=async id=>({data:copy(clients.find(c=>c.id===id)),error:null});
       export const listReports=async()=>({data:copy(window.fixtureReports),error:null});
@@ -83,7 +87,7 @@ const server = await createServer({ configFile: false, plugins: [fixture, react(
   server: { host: '127.0.0.1', port: 53971, strictPort: true, hmr: false } })
 let browser
 try {
-  await server.listen(); browser = await chromium.launch({ headless: true })
+  await server.listen(); browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined })
   for (const width of [375,390,430,1440]) for (const kind of ['report','strategy']) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     const errors = [], nativeDialogs = []
@@ -94,7 +98,10 @@ try {
     await page.route('**/*', route => { assert.equal(new URL(route.request().url()).origin,origin,'No external network');return route.continue() })
     const url=kind==='report'?`${origin}/admin/published?client=${clientA}&reportId=report-0`:`${origin}/admin/monthly-strategy?client=${clientA}&month=2026-11`
     await page.goto(url)
-    if(kind==='report')await page.getByRole('button',{name:'Editor',exact:true}).click()
+    if(kind==='report') {
+      try { await page.getByRole('button',{name:'Editor',exact:true}).click({timeout:8000}) }
+      catch (error) { console.error(JSON.stringify({kind,errors,body:await page.locator('body').innerText()}));throw error }
+    }
     const trigger=()=>page.getByRole('button',{name:kind==='report'?'Publish':'Publish to client',exact:true})
     try { await trigger().waitFor({timeout:8000}) } catch (error) { console.error(JSON.stringify({kind,errors,body:await page.locator('body').innerText()}));throw error }
     await trigger().click()

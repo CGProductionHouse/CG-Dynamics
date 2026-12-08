@@ -1,4 +1,4 @@
-const DEFAULT_PATH = '/admin/assistant'
+const DEFAULT_PATH = '/admin/cg-hub'
 const ALLOWED_PREFIXES = ['/admin/', '/dashboard']
 
 function safePath(value) {

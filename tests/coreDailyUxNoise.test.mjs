@@ -126,5 +126,8 @@ test('task drawer keeps the unsaved warning and request state without redundant 
   assert.match(taskDrawer, /Discard/)
   assert.match(taskDrawer, /Request state:/)
   assert.doesNotMatch(taskDrawer, /What would you like to do/)
-  assert.doesNotMatch(taskDrawer, /task\.source &&/)
+  const history = taskDrawer.match(/<details[^>]*>[\s\S]*?<summary[^>]*>Task history<\/summary>[\s\S]*?<\/details>/)?.[0]
+  assert.ok(history, 'provenance stays available in collapsed task history')
+  assert.match(history, /task\.source &&/)
+  assert.doesNotMatch(taskDrawer.replace(history, ''), /task\.source &&/, 'provenance does not crowd the main editing flow')
 })

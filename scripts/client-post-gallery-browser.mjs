@@ -40,12 +40,12 @@ const fixture = {
   },
 }
 const server = await createServer({ configFile: false, plugins: [fixture, react()], cacheDir: join(tmpdir(), 'cg-post-gallery-vite-cache'),
-  optimizeDeps: { noDiscovery: true, include: ['react','react-dom/client','react/jsx-dev-runtime'] },
+  optimizeDeps: { noDiscovery: true, include: ['react','react-dom/client','react/jsx-dev-runtime','react-router-dom'] },
   define: { 'import.meta.env.VITE_SUPABASE_URL': JSON.stringify('http://127.0.0.1:1'), 'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify('local-public-fixture') },
   server: { host: '127.0.0.1', port: 53972, strictPort: true, hmr: false } })
 let browser
 try {
-  await server.listen(); browser = await chromium.launch({ headless: true })
+  await server.listen(); browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined })
   if (example) {
     const directory=process.env.CG_POST_GALLERY_VISUAL_DIR
     assert.ok(directory,'Explicit local screenshot directory required');mkdirSync(directory,{recursive:true})

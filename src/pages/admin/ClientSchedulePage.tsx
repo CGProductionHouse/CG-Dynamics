@@ -363,7 +363,7 @@ export default function ClientSchedulePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <div className="cg-workspace-heading mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-white">Client Schedule</h1>
           <p className="mt-1 text-sm text-brand-primary/65">
@@ -388,7 +388,7 @@ export default function ClientSchedulePage() {
         </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="cg-switcher mb-4 flex flex-wrap gap-2">
         {(Object.keys(VIEW_LABELS) as ScheduleView[]).map(option => (
           <button key={option} type="button" aria-pressed={view === option} onClick={() => setView(option)} className={`rounded-lg px-3 py-2 text-xs font-bold transition-colors ${view === option ? 'bg-brand-accent text-black' : 'border border-white/10 text-brand-primary/70 hover:text-white'}`}>
             {VIEW_LABELS[option]}
@@ -417,7 +417,7 @@ export default function ClientSchedulePage() {
 
       {view !== 'calendar' && view !== 'year' && (
         <>
-          <div className="mb-4 flex flex-wrap gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] p-1">
+          <div className="cg-switcher mb-4 flex flex-wrap gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] p-1">
             {([
               ['needs-action', `Needs Action ${counts.needsAction}`],
               ...(pastDateItems.length > 0 || mode === 'past-dated' ? ([['past-dated', `Past dates ${pastDateItems.length}`]] as const) : []),

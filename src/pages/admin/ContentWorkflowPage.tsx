@@ -433,6 +433,7 @@ export default function ContentWorkflowPage({ defaultTab = 'overview' }: { defau
   const tabButton = (value: ContentTab, label: string, count: number) => (
     <button
       type="button"
+      aria-pressed={tab === value}
       onClick={() => switchTab(value)}
       className={`min-h-10 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${tab === value ? 'border-brand-teal/50 bg-brand-teal/10 text-brand-teal' : 'border-white/10 text-white/60 hover:text-white'}`}
     >
@@ -456,7 +457,7 @@ export default function ContentWorkflowPage({ defaultTab = 'overview' }: { defau
         />
       )}
 
-      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-4">
+      <header className="cg-workspace-heading flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-4">
         <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Content</h1>
         <div className="flex flex-wrap gap-2">
           <Link to="/admin/content-reviews" className="inline-flex min-h-11 items-center rounded-lg border border-brand-teal/30 px-3 text-sm font-bold text-brand-teal">Review content</Link>

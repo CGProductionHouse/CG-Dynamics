@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { WorkspaceIcon } from './ui/WorkspaceIcon'
 
 export type PlannerPerson = {
   id: string
@@ -37,7 +38,7 @@ function PersonAvatar({ person, size = 'md' }: { person: PlannerPerson; size?: '
 
   return (
     <span
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-brand-accent/15 font-bold text-brand-accent ${sizeClass}`}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-brand-teal/10 font-bold text-brand-teal ${sizeClass}`}
       title={`${person.full_name}, ${person.role}${person.is_active ? '' : ', inactive'}`}
       aria-hidden="true"
     >
@@ -88,7 +89,7 @@ export function PlannerPeoplePicker({
   people,
   value,
   onChange,
-  label = 'Assignees',
+  label = 'Assigned to',
   placeholder = 'Search active people',
   disabled = false,
   readOnly = false,
@@ -153,7 +154,7 @@ export function PlannerPeoplePicker({
 
   return (
     <div
-      className={`relative ${className}`}
+      className={`planner-people-picker relative ${className}`}
       onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
       }}
@@ -184,7 +185,7 @@ export function PlannerPeoplePicker({
                 aria-label={`Remove ${person.full_name}`}
                 title={`Remove ${person.full_name}`}
               >
-                &times;
+                <WorkspaceIcon name="close" />
               </button>
             )}
           </span>

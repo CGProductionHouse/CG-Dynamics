@@ -41,7 +41,7 @@ const server = await createServer({ configFile: false, plugins: [fixture, react(
 const areas = ['overview', 'plan', 'performance', 'approvals', 'brand-hub', 'leads']
 const labels = ['Overview', 'Plan', 'Performance', 'Approvals', 'Brand Hub', 'Leads']
 const readRpcs = new Set(['client_published_reports', 'client_published_report_posts', 'client_portal_visibility_contract_version', 'client_portal_month_ahead_posts_v2', 'client_portal_month_ahead_events', 'get_my_client_service_entitlements', 'website_lead_inbox', 'website_lead_metrics'])
-async function checkEmptyPerformance(page, width) {
+async function checkEmptyPerformance(page, width, clientTraffic = false) {
   const services = page.getByRole('tablist', { name: 'Performance services', exact: true })
   await services.waitFor({ timeout: 3000 })
   const labels = ['Overview', 'Facebook', 'Instagram', 'TikTok', 'LinkedIn', 'Google', 'Website Performance', 'Email marketing']
@@ -56,6 +56,10 @@ async function checkEmptyPerformance(page, width) {
     else if (name === 'Facebook' || name === 'Instagram') {
       assert.match(await panel.innerText(), /standard in CG social packages/)
       assert.equal(await panel.getByRole('link').count(), 0, 'Standard social access is never sold again')
+    } else if (name === 'Website Performance' && clientTraffic) {
+      await panel.getByRole('heading', { name: 'Website Performance', exact: true }).waitFor()
+      assert.doesNotMatch(await panel.innerText(), /Discuss your current package|Avg\. daily visitors|Page views/, 'The already-serving website surface keeps unavailable observations absent instead of showing an offer or invented figures')
+      assert.equal(await panel.getByRole('link').count(), 0)
     } else {
       assert.match(await panel.innerText(), /Discuss your current package or explore adding this service/)
       assert.doesNotMatch(await panel.innerText(), /Explore adding this service to your monthly package/)
@@ -71,7 +75,7 @@ async function checkEmptyPerformance(page, width) {
 let browser
 try {
   await server.listen()
-  browser = await chromium.launch({ headless: true })
+  browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined })
   for (const width of [1440, 375, 390, 430]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 } })
     const errors = []; const reads = []; let failing = false, missingList = null, malformedApprovals = false, clientReportMode = 'missing'
@@ -118,7 +122,12 @@ try {
         assert.ok([clientA, clientB].includes(payload.clientId))
         return route.fulfill({ status: 503, json: { ok: false, error: 'Local library unavailable' } })
       }
-      assert.equal(request.method(), 'GET', 'No table writes')
+      if (url.pathname === '/functions/v1/website-performance-report') {
+        assert.equal(request.method(), 'POST')
+        assert.deepEqual(request.postDataJSON(), { action: 'recent_traffic' }, 'Only the existing server-pinned read action; no client override or save')
+        return route.fulfill({ status: 503, json: { message: 'Local recent traffic unavailable' } })
+      }
+      assert.equal(request.method(), 'GET', `No table writes: ${url.pathname}`)
       assert.ok(['clients', 'reports', 'monthly_client_strategies', 'content_review_versions'].includes(url.pathname.split('/').at(-1)), `Only expected table reads: ${url.pathname}`)
       if (url.pathname.endsWith('/clients')) return route.fulfill({ json: [{ id: clientA, name: 'Synthetic client A', active: true, logo_url: null }, { id: clientB, name: 'Synthetic client B', active: true, logo_url: null }] })
       assert.ok([`eq.${clientA}`, `eq.${clientB}`].includes(url.searchParams.get('client_id')), 'Table read must name exact client')
@@ -248,7 +257,7 @@ try {
       await page.goto('http://127.0.0.1:53987/client/performance')
       await page.getByRole('heading', { name: mode === 'empty' ? 'No published report yet' : 'Performance is temporarily unavailable', exact: true }).waitFor()
       if (mode !== 'empty') assert.equal(await page.getByRole('heading', { name: 'No published report yet', exact: true }).count(), 0)
-      else await checkEmptyPerformance(page, width)
+      else await checkEmptyPerformance(page, width, true)
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     }
     if (width < 640) {

@@ -11,6 +11,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { isAdminRole, isManagerRole } from '../../lib/roles'
 import { getMicrosoftConnectionStatus } from '../../lib/microsoftImportData'
 import { PageContainer, PageHeader } from '../../components/layout/PageShell'
+import { WorkspaceIcon } from '../../components/ui/WorkspaceIcon'
 import { metaFleetFreshnessEvidence, microsoftFreshnessEvidence, type FreshnessVerdict, type MetaCheckpointInput, type MetaInventoryInput } from '../../lib/dailyDynamicsFreshness'
 import { observedConnectionState, integrationConnectionLabel, type IntegrationConnectionState } from '../../lib/integrationReadTruth'
 
@@ -208,7 +209,7 @@ export default function IntegrationsPage() {
           <div className="flex flex-col pt-1">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/20 text-sm font-bold text-sky-300">
-                M
+                <WorkspaceIcon name="users" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
@@ -244,7 +245,7 @@ export default function IntegrationsPage() {
           <div className="flex flex-col">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-pink-500/20 text-sm font-bold text-pink-300">
-                T
+                <WorkspaceIcon name="content" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
@@ -272,7 +273,7 @@ export default function IntegrationsPage() {
           <div className="flex flex-col">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-300/15 text-sm font-bold text-amber-200">
-                G
+                <WorkspaceIcon name="chart" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
@@ -296,7 +297,7 @@ export default function IntegrationsPage() {
             <div className="absolute inset-x-0 top-0 h-0.5 rounded-t-2xl bg-gradient-to-r from-sky-400 to-brand-teal" />
             <div className="flex flex-col">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-400/15 text-sm font-bold text-sky-200">MS</div>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-400/15 text-sky-200"><WorkspaceIcon name="calendar" /></div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-base font-semibold text-white">Microsoft 365</h2>

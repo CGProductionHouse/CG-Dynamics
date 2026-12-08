@@ -27,7 +27,7 @@ const server=await createServer({configFile:false,plugins:[fixture,react()],cach
 const allowedRpcs=new Set(['client_published_reports','client_monthly_strategy','client_portal_visibility_contract_version','client_portal_month_ahead_posts_v2','client_portal_month_ahead_events','client_portal_published_content_guidelines','client_content_review_queue','website_lead_metrics','website_lead_inbox','website_lead_breakdown'])
 let browser
 try{
-  await server.listen();browser=await chromium.launch({headless:true})
+  await server.listen();browser=await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined})
   for(const width of [375,390,430,1440])for(const scenario of ['journey','initial-session-race','initial-session-error','profile-recovery','profile-recovery-race']){
     const page=await browser.newPage({viewport:{width,height:900}})
     await page.clock.install({time:new Date('2026-10-18T08:00:00Z')})
@@ -67,7 +67,7 @@ try{
         return route.fulfill({json:{clientId:null,state:'available',period:{from:args.p_from,to:args.p_to,timezone:'Africa/Johannesburg'},total:0,new:0,contacted:0,qualified:0,won:0,closedLost:0,lost:0,good:0,poor:0,unreviewed:0,qualificationRate:null}})
       }
       if(name==='website_lead_inbox')assert.equal(args.p_client_id,null)
-      if(name==='client_monthly_strategy')assert.match(args.p_strategy_month,/^2026-(10|11)-01$/)
+      if(name==='client_monthly_strategy')assert.match(args.p_strategy_month,/^2026-(09|10|11)-01$/)
       return route.fulfill({json:[]})
     })
     const nav=()=>page.getByRole('navigation',{name:width<640?'Client portal mobile':'Client portal',exact:true})
@@ -122,7 +122,11 @@ try{
     await page.getByRole('heading',{name:'Your plan',exact:true}).waitFor()
     await page.getByRole('button',{name:'November 2026',exact:true}).click()
     await page.getByRole('tabpanel',{name:'Strategy',exact:true}).getByText('November 2026',{exact:true}).waitFor()
-    assert.equal(await page.getByRole('button',{name:'September 2026',exact:true}).count(),0)
+    assert.equal(await page.getByRole('button',{name:'September 2026',exact:true}).count(),1,'Preserve the already-serving previous strategy month')
+    await page.getByRole('button',{name:'September 2026',exact:true}).click()
+    await page.getByRole('tabpanel',{name:'Strategy',exact:true}).getByText('September 2026',{exact:true}).waitFor()
+    await page.getByRole('button',{name:'November 2026',exact:true}).click()
+    await page.getByRole('tabpanel',{name:'Strategy',exact:true}).getByText('November 2026',{exact:true}).waitFor()
     for(const tab of ['Calendar','Content Guidelines','Your package']){
       await page.getByRole('tab',{name:tab,exact:true}).click()
       await page.getByRole('tabpanel',{name:tab,exact:true}).waitFor()
@@ -157,7 +161,7 @@ try{
     await page.goto(`http://127.0.0.1:53997/admin/client-portal-preview?client=${clientB}&area=plan`)
     await page.getByRole('heading',{name:'Synthetic client A',exact:true}).waitFor()
     assert.equal(new URL(page.url()).pathname,'/client','Client cannot use manager preview to select another client')
-    for(const [legacy,tab,requested,canonical]of [['strategy','Strategy','2026-09','2026-10'],['content-calendar','Calendar','2026-11','2026-11'],['content-guides','Content Guidelines','2026-11','2026-11']]){
+    for(const [legacy,tab,requested,canonical]of [['strategy','Strategy','2026-09','2026-09'],['strategy','Strategy','2026-08','2026-10'],['content-calendar','Calendar','2026-11','2026-11'],['content-guides','Content Guidelines','2026-11','2026-11']]){
       await page.goto(`http://127.0.0.1:53997/client/${legacy}?month=${requested}&marker=keep-me`)
       await page.getByRole('tab',{name:tab,exact:true}).waitFor()
       await page.waitForFunction(({canonical})=>location.pathname==='/client/plan'&&new URLSearchParams(location.search).get('month')===canonical,{canonical})

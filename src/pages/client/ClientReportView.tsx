@@ -5,6 +5,8 @@ import type { Client } from '../../lib/db/clients'
 import type { ReportManualMetric } from '../../lib/db/manualMetrics'
 import BrandMark from '../../components/BrandMark'
 import { ClientLogo } from '../../components/ClientLogo'
+import { RecentWebsiteTraffic } from '../../components/website/RecentWebsiteTraffic'
+import { WebsiteDiscoveryHighlights, WebsiteResultsCard, websiteInsetClass, websiteStatClass } from '../../components/website/WebsiteResultsCard'
 import { clientFacingStrategyQualityIssues, readStrategyData, type StrategyData } from '../../lib/strategyEngine'
 import { GuidedStrategyView } from '../../components/strategy/GuidedStrategy'
 import { getReportMonthFromPeriod, isPublishedMonthToDateReport, monthDisplayLabel, normalizeReportToCalendarMonth, previousReportMonth, reportPeriodDisclosure } from '../../lib/reportPeriod'
@@ -118,6 +120,7 @@ export function ClientReportView({
   curationBusyId = null,
   monthlyStrategy = null,
   strategyReadUnavailable = false,
+  clientWebsiteTraffic = false,
   initialTab = 'overview',
   onTabChange,
 }: {
@@ -151,6 +154,8 @@ export function ClientReportView({
   monthlyStrategy?: MonthlyStrategyPresentation | null
   /** A failed canonical strategy read is not evidence that no strategy exists. */
   strategyReadUnavailable?: boolean
+  /** Only the actual client portal enables authenticated recent traffic. */
+  clientWebsiteTraffic?: boolean
   initialTab?: ReportTabKey
   onTabChange?: (tab: ReportTabKey) => void
 }) {
@@ -260,8 +265,8 @@ export function ClientReportView({
       clientName={client?.name}
     />
   ) : activeTab === 'web' ? (
-    report.website_report || managedWebsite || knownWebsiteMaintenance
-      ? <PublishedWebsitePerformance report={report.website_report ?? null} managedWebsite={managedWebsite} maintenanceIncluded={knownWebsiteMaintenance} />
+    report.website_report || managedWebsite || knownWebsiteMaintenance || (clientWebsiteTraffic && client?.id)
+      ? <PublishedWebsitePerformance report={report.website_report ?? null} managedWebsite={managedWebsite} maintenanceIncluded={knownWebsiteMaintenance} recentClientId={clientWebsiteTraffic ? client?.id : undefined} />
       : <PerformanceServiceStory service="web" clientName={client?.name} />
   ) : reportPlatforms.includes(activeTab as Platform) ? (
     <PlatformTab
@@ -328,20 +333,29 @@ export function ClientReportView({
 /** Service discovery does not depend on having a published monthly report.
  * Keep the same navigation and exact website ownership rules without fabricating
  * an empty report, metric, provider connection or package entitlement. */
-export function ClientPerformanceWithoutReport({ client, tab, onTabChange }: {
+export function ClientPerformanceWithoutReport({ client, tab, onTabChange, clientWebsiteTraffic = false, websiteReport = null, websitePanel }: {
   client: Client | null
   tab: ReportTabKey
   onTabChange: (tab: ReportTabKey) => void
+  clientWebsiteTraffic?: boolean
+  websiteReport?: RenderableReport['website_report']
+  websitePanel?: ReactNode
 }) {
   const tabsId = useId()
-  const tabs = [...PERFORMANCE_SERVICE_TABS]
+  const tabs = PERFORMANCE_SERVICE_TABS.map(item => websitePanel && item.key === 'overview' ? { ...item, label: 'Monthly reports' } : item)
   const activeTab = tabs.some(item => item.key === tab) ? tab : 'overview'
   const managedWebsite = cgManagedWebsiteForClient(client?.id)
   const maintenanceIncluded = hasCgWebsiteMaintenance(client?.id)
   const panel = activeTab === 'overview'
     ? <EmptyReportState title="No published report yet" message="Your monthly reports will appear here as soon as they are published by CG Production House." />
-    : activeTab === 'web' && (managedWebsite || maintenanceIncluded)
-      ? <PublishedWebsitePerformance report={null} managedWebsite={managedWebsite} maintenanceIncluded={maintenanceIncluded} withoutPublishedReport />
+    : activeTab === 'web' && (websiteReport || managedWebsite || maintenanceIncluded || (clientWebsiteTraffic && client?.id))
+      ? websitePanel ? <>
+          {websitePanel}
+          {websiteReport && <details className="mb-6 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-200">Published monthly website report</summary>
+            <WebsiteReportHistory report={websiteReport} />
+          </details>}
+        </> : <PublishedWebsitePerformance report={websiteReport} managedWebsite={managedWebsite} maintenanceIncluded={maintenanceIncluded} recentClientId={clientWebsiteTraffic ? client?.id : undefined} />
       : <PerformanceServiceStory service={activeTab} clientName={client?.name} />
 
   return (
@@ -360,87 +374,64 @@ export function ClientPerformanceWithoutReport({ client, tab, onTabChange }: {
   )
 }
 
-function PublishedWebsitePerformance({ report, managedWebsite, maintenanceIncluded, withoutPublishedReport = false }: { report: RenderableReport['website_report']; managedWebsite: CgManagedWebsite | null; maintenanceIncluded: boolean; withoutPublishedReport?: boolean }) {
-  if (!report) {
-    return <ProviderAvailabilityPanel
-      eyebrow="Digital experience"
-      title="Website Performance"
-      status="Unavailable"
-      description={withoutPublishedReport
-        ? `${managedWebsite ? `CG manages ${managedWebsite.canonicalHost}.` : 'Your CG-built website is maintained by CG.'} Verified website reporting is not yet published. No figures are inferred or shown as zero.`
-        : managedWebsite
-        ? `CG manages ${managedWebsite.canonicalHost}, but no approved website snapshot was published with this monthly report. Reporting setup or review is still in progress; no figures are inferred or shown as zero.`
-        : maintenanceIncluded
-          ? 'Your CG-built website is maintained by CG. Verified website reporting is not yet available for this month. No figures are inferred or shown as zero.'
-          : 'No approved website snapshot was published with this monthly report. No figures are inferred or shown as zero.'}
-    />
-  }
+function PublishedWebsitePerformance({ report, managedWebsite, maintenanceIncluded, recentClientId }: { report: RenderableReport['website_report']; managedWebsite: CgManagedWebsite | null; maintenanceIncluded: boolean; recentClientId?: string }) {
+  const fallback = managedWebsite || maintenanceIncluded
+    ? <WebsiteResultsCard title="Website Performance">
+        <p className={`py-5 text-sm text-[#42594c] ${websiteInsetClass}`}>
+          {managedWebsite ? <>CG manages {managedWebsite.canonicalHost}.</> : 'Your CG-built website is maintained by CG.'}
+        </p>
+      </WebsiteResultsCard>
+    : <SectionHeading eyebrow="Digital experience" title="Website Performance" />
+  const historical = report ? <WebsiteReportHistory report={report} /> : null
+  return recentClientId
+    ? <RecentWebsiteTraffic key={recentClientId} clientId={recentClientId} fallback={fallback}>{historical}</RecentWebsiteTraffic>
+    : historical ?? fallback
+}
 
+function WebsiteReportHistory({ report }: { report: NonNullable<RenderableReport['website_report']> }) {
   const presentation = websiteReportPresentation(report)
+  const figures = [
+    ['Page views', report.traffic.pageviews], ['Daily visitors summed', report.traffic.visitors],
+    ['Tracked contact actions', report.conversions.total], ['Tracked form events', presentation.formSubmissions],
+  ].filter((item): item is [string, number] => typeof item[1] === 'number' && Number.isSafeInteger(item[1]) && item[1] >= 0)
+  const pages = report.traffic.topPages.map((item): [string, number] => [item.label, item.pageviews])
+  const sources = report.traffic.sources.map((item): [string, number] => [item.label, item.visitors])
 
   return (
-    <section aria-label="Published website performance">
-      <SectionHeading eyebrow="Digital experience" title="Website Performance" />
-      <div className="mb-6 rounded-2xl border border-white/10 bg-white/[0.045] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="break-all text-lg font-bold text-white">{report.identity.canonicalHost}</p>
-          <span className="rounded-full border border-white/10 px-3 py-1 text-xs font-semibold text-slate-300">{presentation.stateLabel}</span>
+    <WebsiteResultsCard host={report.identity.canonicalHost} title="Monthly website results">
+      <div className={`space-y-5 py-5 sm:py-6 ${websiteInsetClass}`}>
+        <div className="text-sm text-[#42594c]">
+          {presentation.periodEnd && <p className="font-medium">{formatDate(report.period.from)} – {formatDate(presentation.periodEnd)}</p>}
+          {presentation.coverageFrom && presentation.coverageFrom !== report.period.from && <p className="mt-1">Traffic recorded from {formatDate(presentation.coverageFrom)}</p>}
+          {presentation.partial && (!presentation.coverageFrom || presentation.coverageFrom === report.period.from) && <p className="mt-1">Available measurements for this period</p>}
         </div>
-        <p className="mt-2 text-xs text-slate-400">
-          Report window: {formatDate(report.period.from)} to {presentation.periodEnd ? formatDate(presentation.periodEnd) : 'Unavailable'} · {report.period.timezone}
-        </p>
-        <p className="mt-4 text-sm leading-relaxed text-slate-300">
-          {presentation.coverageFrom ? `Tracked traffic starts ${formatDate(presentation.coverageFrom)}. ` : 'The start of measurement coverage is unavailable. '}
-          {presentation.partial ? 'These figures cover only part of the report window, not the whole month.' : 'Figures below come from the published snapshot, not a live traffic feed.'}
-        </p>
+        {figures.length > 0 && <dl className="grid gap-3 sm:grid-cols-2">
+          {figures.map(([title, value]) => <div key={title} className={websiteStatClass}>
+            <dt className="text-sm font-medium text-[#42594c]">{title}</dt>
+            <dd className="mt-1 break-words text-3xl font-semibold tracking-tight tabular-nums">{formatNumber(value)}</dd>
+          </div>)}
+        </dl>}
+        <WebsiteDiscoveryHighlights traffic={report.traffic} />
+        {(pages.length > 0 || sources.length > 0) && <div className="grid gap-4 lg:grid-cols-2">
+          <WebsiteBreakdown title="Top pages" rows={pages} />
+          <WebsiteBreakdown title="Traffic sources" rows={sources} />
+        </div>}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <WebsiteMetric title="Visitors" value={report.traffic.visitors} />
-        <WebsiteMetric title="Page views" value={report.traffic.pageviews} />
-      </div>
-      <p className="mt-3 text-sm leading-relaxed text-slate-400">Visitors measures your website audience; page views counts the pages they viewed. These are separate measures, not numbers to add together.</p>
-      <div className="mt-6 rounded-2xl border border-white/10 bg-[#071311] p-5 sm:p-6">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-300">Website activity</p>
-        <h3 className="mt-2 text-xl font-bold text-white">Contact actions</h3>
-        <div className="mt-4 grid gap-5 sm:grid-cols-2">
-          <div><p className="text-sm text-slate-300">Tracked contact actions</p><p className="mt-1 font-bold text-white">{report.conversions.total === null ? 'Measurement unavailable' : formatNumber(report.conversions.total)}</p></div>
-          <div><p className="text-sm text-slate-300">Form submissions</p><p className="mt-1 font-bold text-white">{presentation.formSubmissions === null ? 'Measurement unavailable' : formatNumber(presentation.formSubmissions)}</p></div>
-        </div>
-        <p className="mt-4 text-sm leading-relaxed text-slate-400">Clicks and form events do not confirm enquiries or sales.{(report.conversions.total === null || presentation.formSubmissions === null) && ' Missing figures are unknown, not zero.'}</p>
-      </div>
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <WebsiteBreakdown title="Top pages" rows={report.traffic.topPages.map(item => [item.label, item.pageviews])} />
-        <WebsiteBreakdown title="Traffic sources" rows={report.traffic.sources.map(item => [item.label, item.visitors])} />
-      </div>
-      {report.dataQuality.gaps.length > 0 && (
-        <details className="mt-7 rounded-2xl border border-white/10 p-5 text-sm text-slate-400">
-          <summary className="cursor-pointer font-semibold text-teal-300">Measurement details and limitations</summary>
-          <ul className="mt-4 space-y-3 leading-relaxed">{report.dataQuality.gaps.map((gap, index) => <li key={index}>{gap}</li>)}</ul>
-        </details>
-      )}
-      <p className="mt-6 text-xs leading-relaxed text-slate-400">{presentation.sourceLabel}</p>
-    </section>
+    </WebsiteResultsCard>
   )
 }
 
-function WebsiteMetric({ title, value }: { title: string; value: number | null }) {
-  return <div className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
-    <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">{title}</p>
-    <p className="mt-3 break-words text-3xl font-black text-white">{value === null ? 'Unavailable' : formatNumber(value)}</p>
-    {value === null && <p className="mt-2 text-xs text-slate-400">Unavailable in this snapshot; not zero.</p>}
-  </div>
-}
-
 function WebsiteBreakdown({ title, rows }: { title: string; rows: [string, number][] }) {
+  if (!rows.length) return null
   const maximum = Math.max(0, ...rows.map(([, value]) => value))
-  return <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.025] p-5 sm:p-6">
-    <h3 className="text-sm font-bold text-white">{title}</h3>
-    {rows.length ? <ul className="mt-3 space-y-2 text-sm text-slate-300">
+  return <div className={websiteStatClass}>
+    <h3 className="text-sm font-semibold">{title}</h3>
+    <ul className="mt-3 space-y-3 text-sm text-[#42594c]">
       {rows.slice(0, 8).map(([name, value]) => <li key={name}>
-        <div className="flex justify-between gap-4"><span className="min-w-0 break-words">{name}</span><span className="shrink-0 font-semibold text-white">{formatNumber(value)}</span></div>
-        <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/5"><div className="h-full rounded-full bg-teal-400/80" style={{ width: `${maximum > 0 ? Math.max(0, value) / maximum * 100 : 0}%` }} /></div>
+        <div className="flex justify-between gap-4"><span className="min-w-0 break-words">{name === '/' ? 'Homepage' : name}</span><span className="shrink-0 font-semibold text-[#172d24]">{formatNumber(value)}</span></div>
+        <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e6ede5]"><div className="h-full rounded-full bg-[#548c71]" style={{ width: `${maximum > 0 ? Math.max(0, value) / maximum * 100 : 0}%` }} /></div>
       </li>)}
-    </ul> : <p className="mt-3 text-sm text-slate-400">This breakdown is unavailable in the published snapshot.</p>}
+    </ul>
   </div>
 }
 
@@ -1341,32 +1332,6 @@ function GoogleAdsOverview({
       ) : (
         <GoogleAdsEmptyState state={state} hasError={state === 'error' && Boolean(error)} compact />
       )}
-    </section>
-  )
-}
-
-function ProviderAvailabilityPanel({
-  eyebrow,
-  title,
-  status,
-  description,
-}: {
-  eyebrow: string
-  title: string
-  status: 'Unavailable'
-  description: string
-}) {
-  return (
-    <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#071311]/95 p-7 shadow-[0_35px_90px_-45px_rgba(0,0,0,0.95)] sm:p-10">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_10%_0%,rgba(45,212,191,0.16),transparent_38%),radial-gradient(circle_at_92%_8%,rgba(249,115,22,0.10),transparent_34%)]" />
-      <div className="relative max-w-3xl">
-        <p className="text-xs font-black uppercase tracking-[0.24em] text-[#2dd4bf]">{eyebrow}</p>
-        <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] text-white sm:text-5xl">{title}</h2>
-        <span className="mt-6 inline-flex rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-slate-300">
-          {status}
-        </span>
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300">{description}</p>
-      </div>
     </section>
   )
 }

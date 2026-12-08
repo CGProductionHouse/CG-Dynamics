@@ -1,3 +1,4 @@
+import { staffWorkspaceVisual } from './lib/staff-workspace-visual.mjs'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -44,13 +45,13 @@ const fixture = {
     })
   },
 }
-const server = await createServer({ configFile: false, plugins: [fixture, react()], cacheDir: join(tmpdir(), 'cg-integrations-unavailable-cache'),
+const server = await createServer({ configFile: false, plugins: [staffWorkspaceVisual(fixture), react()], cacheDir: join(tmpdir(), 'cg-integrations-unavailable-cache'),
   optimizeDeps: { noDiscovery: true, include: ['react', 'react-dom/client', 'react/jsx-dev-runtime', 'react-router-dom'] },
   server: { host: '127.0.0.1', port: 53993, strictPort: true, hmr: false } })
 let browser
 try {
   await server.listen()
-  browser = await chromium.launch({ headless: true })
+  browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined})
   for (const width of [375, 390, 430, 1440]) {
     for (const scenario of ['error', 'rejected', 'malformed', 'disconnected', 'connected', 'inventory', 'zero']) {
       const page = await browser.newPage({ viewport: { width, height: 900 } })
@@ -81,6 +82,7 @@ try {
       assert.equal(await page.evaluate(() => window.fixtureWrites), 0)
       assert.deepEqual(errors, [])
       if (scenario === 'error') await page.screenshot({ path: join(tmpdir(), `cg-integrations-unavailable-${width}.png`), fullPage: true })
+      if (scenario === 'connected') await page.screenshot({ path: join(tmpdir(), `cg-integrations-workspace-${width}.png`), fullPage: true })
       await page.close()
       console.log(`PASS actual Integrations ${width}px ${scenario}; unavailable/disconnected/count/freshness truth, no errors/overflow/writes`)
     }

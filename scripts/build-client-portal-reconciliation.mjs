@@ -4,7 +4,9 @@ import { join, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const CLIENT_INDEX = join(ROOT, 'artifacts/client-strategy-dossiers/issue-513/index.json')
-const OUTPUT_DIR = join(ROOT, 'artifacts/client-portal-access/issue-519')
+const args = process.argv.slice(2)
+if (args.length && (args.length !== 2 || args[0] !== '--output-dir' || !args[1])) throw new Error('Use --output-dir <local directory> or no arguments')
+const OUTPUT_DIR = args.length ? resolve(args[1]) : join(ROOT, 'artifacts/client-portal-access/issue-519')
 
 const EXCLUDED = new Set([
   'Agri-Secure', 'Bloem Vascular', 'Econofoods', 'First Technology Central', 'Ipopeng Office Supplies',

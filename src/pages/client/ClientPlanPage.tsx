@@ -42,7 +42,7 @@ export default function ClientPlanPage() {
   const month = tab === 'strategy'
     ? selectClientStrategyMonth(requestedMonth)
     : requestedMonth && MONTH_PATTERN.test(requestedMonth) ? requestedMonth : currentMonth()
-  const [strategyCurrentMonth, strategyNextMonth] = clientStrategyMonths()
+  const strategyMonths = clientStrategyMonths()
 
   useEffect(() => {
     if (requestedMonth === month) return
@@ -87,9 +87,9 @@ export default function ClientPlanPage() {
           {tab !== 'package' && <div className="shrink-0 rounded-2xl border border-white/10 bg-black/20 p-2 backdrop-blur">
             <p className="px-3 pt-1 text-[0.65rem] font-black uppercase tracking-[0.2em] text-slate-500">Working month</p>
             {tab === 'strategy' ? (
-              <div className="mt-2 flex items-center gap-1" aria-label="Strategy months">
-                {[strategyCurrentMonth, strategyNextMonth].map(strategyOption => (
-                  <button key={strategyOption} type="button" aria-pressed={month === strategyOption} onClick={() => updatePlan({ month: strategyOption })} className={`min-h-11 rounded-xl px-3 text-sm font-bold transition ${month === strategyOption ? 'bg-white text-[#06110f]' : 'text-slate-400 hover:bg-white/[0.07] hover:text-white'}`}>{monthDisplayLabel(strategyOption)}</button>
+              <div className="mt-2 grid grid-cols-3 gap-1" aria-label="Strategy months" role="group">
+                {strategyMonths.map(strategyOption => (
+                  <button key={strategyOption} type="button" aria-pressed={month === strategyOption} onClick={() => updatePlan({ month: strategyOption })} className={`min-h-11 rounded-xl px-2 text-xs font-bold leading-tight transition sm:px-3 sm:text-sm ${month === strategyOption ? 'bg-white text-[#06110f]' : 'text-slate-400 hover:bg-white/[0.07] hover:text-white'}`}>{monthDisplayLabel(strategyOption)}</button>
                 ))}
               </div>
             ) : (

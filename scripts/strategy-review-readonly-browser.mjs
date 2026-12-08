@@ -49,7 +49,7 @@ const server = await createServer({ configFile: false, plugins: [fixture, react(
 let browser
 try {
   await server.listen()
-  browser = await chromium.launch({ headless: true })
+  browser = await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined })
   for (const width of [375, 390, 430, 1440]) {
     for (const kind of process.argv[2] ? [process.argv[2]] : ['dirty', 'bad', 'clock', 'generated', 'clear']) {
       assert.ok(['dirty', 'bad', 'clock', 'generated', 'clear'].includes(kind))

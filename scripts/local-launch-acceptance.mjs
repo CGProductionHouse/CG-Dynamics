@@ -1,11 +1,12 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync, openSync, closeSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 export const browserFixtures = Object.freeze([
+  'company-calendar-readiness-browser.mjs', 'planner-views-browser.mjs', 'staff-design-browser.mjs',
   'client-bundle-readonly-browser.mjs',
   'client-app-journey-browser.mjs',
   'client-workspace-recovery-browser.mjs',
@@ -36,6 +37,8 @@ export function fixtureEnvironment(ambient) {
     if (ambient[key]) env[key] = ambient[key]
   }
   if (ambient.CG_PLAYWRIGHT_MODULE) env.CG_PLAYWRIGHT_MODULE = ambient.CG_PLAYWRIGHT_MODULE
+  if (ambient.CG_PLAYWRIGHT_CHANNEL) env.CG_PLAYWRIGHT_CHANNEL = ambient.CG_PLAYWRIGHT_CHANNEL
+  if (ambient.CG_LOCAL_PGLITE_MODULE) env.CG_LOCAL_PGLITE_MODULE = ambient.CG_LOCAL_PGLITE_MODULE
   env.VITE_SUPABASE_URL = 'http://127.0.0.1:1'
   env.VITE_SUPABASE_PUBLISHABLE_KEY = 'local-public-fixture'
   env.CG_RUN_LOCAL_DB = '1'
@@ -49,7 +52,7 @@ export function acceptancePlan(testFiles) {
     { name: 'full-supported-suite', args: ['--test', '--test-concurrency=1', '--test-reporter=tap', ...files.map(name => `tests/${name}`)] },
     { name: 'typescript', args: ['node_modules/typescript/bin/tsc', '-b'] },
     { name: 'vite-local-build', args: ['node_modules/vite/bin/vite.js', 'build'] },
-    ...browserFixtures.map(name => ({ name, args: [`scripts/${name}`] })),
+    ...browserFixtures.map(name => ({ name, args: [`scripts/${name}`, ...(name === 'company-calendar-readiness-browser.mjs' ? ['--all'] : [])] })),
   ]
 }
 
@@ -84,10 +87,13 @@ function run() {
   if (git(['status', '--porcelain'])) throw new Error('Commit the exact local candidate before acceptance')
   const env = fixtureEnvironment(process.env)
   if (!env.CG_PLAYWRIGHT_MODULE) throw new Error('Approved existing local Playwright module is required')
+  const openssl = spawnSync('openssl', ['version'], { env, encoding: 'utf8', timeout: 10000 })
+  if (openssl.error || openssl.status !== 0) throw new Error('Existing OpenSSL must be available on this run\'s PATH for certificate fixtures; no installation or trust-store change is needed')
   const receipt = {
     schema: 'cg-local-launch-acceptance/v1', started_at: new Date().toISOString(),
     source_sha: git(['rev-parse', 'HEAD']), source_tree: git(['rev-parse', 'HEAD^{tree}']),
     lock_sha256: digest(readFileSync('package-lock.json')), steps: [],
+    local_tools: { openssl: openssl.stdout.trim(), browser_channel: env.CG_PLAYWRIGHT_CHANNEL ?? 'bundled Chromium' },
     excluded: [{ test: 'sesSetupScript.test.mjs', reason: 'Existing unsupported Windows Bash fixture; NOT passed' }],
     evidence_kind: 'synthetic_local_actual_components_and_disposable_sql',
     production_acceptance: 'NOT_RUN', semantic_strategy_acceptance: 'NOT_ESTABLISHED',
@@ -99,10 +105,15 @@ function run() {
   try {
     for (const step of plan) {
       console.log(`LOCAL ${step.name}`)
-      const result = spawnSync(process.execPath, step.args, { env, encoding: 'utf8', timeout: 900000, maxBuffer: 64 * 1024 * 1024 })
-      const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`
+      const stepEnv = { ...env, NODE_OPTIONS: step.name === 'typescript' ? '--max-old-space-size=1536' : '--max-old-space-size=768' }
       const log = join(tmpdir(), `cg-local-launch-${receipt.source_sha.slice(0, 12)}-${step.name}.log`)
-      writeFileSync(log, output)
+      // Keep a readable live log and avoid buffering a long suite in MSI memory.
+      const fd = openSync(log, 'w')
+      let result
+      try {
+        result = spawnSync(process.execPath, step.args, { env: stepEnv, stdio: ['ignore', fd, fd], timeout: step.name === 'full-supported-suite' ? 1800000 : 900000 })
+      } finally { closeSync(fd) }
+      const output = readFileSync(log, 'utf8')
       const item = { name: step.name, exit: result.status, log, log_sha256: digest(output) }
       receipt.steps.push(item)
       if (result.error || result.status !== 0) throw new Error(`Local acceptance stopped at ${step.name}; inspect local log`)

@@ -14,6 +14,11 @@ test('fixture subprocesses never inherit production credentials or config', () =
   assert.deepEqual(env, { PATH: 'local-path', CG_PLAYWRIGHT_MODULE: 'local-module', VITE_SUPABASE_URL: 'http://127.0.0.1:1', VITE_SUPABASE_PUBLISHABLE_KEY: 'local-public-fixture', CG_RUN_LOCAL_DB: '1' })
   assert.doesNotMatch(JSON.stringify(env), /DO_NOT_COPY|production\.invalid|CG_APPLY/)
 })
+test('local browser and disposable SQL selectors are forwarded while ambient execution hooks are excluded',()=>{
+  const env=fixtureEnvironment({CG_PLAYWRIGHT_MODULE:'local-module',CG_PLAYWRIGHT_CHANNEL:'chrome',CG_LOCAL_PGLITE_MODULE:'local-pglite',NODE_OPTIONS:'--import=unexpected.mjs',SUPABASE_DB_URL:'DO_NOT_COPY'})
+  assert.equal(env.CG_PLAYWRIGHT_CHANNEL,'chrome');assert.equal(env.CG_LOCAL_PGLITE_MODULE,'local-pglite')
+  assert.equal(env.NODE_OPTIONS,undefined);assert.equal(env.SUPABASE_DB_URL,undefined)
+})
 
 test('fixed local plan reuses actual fixtures and excludes unsupported fixture honestly', () => {
   const plan = acceptancePlan(['z.test.mjs', '../apply.test.mjs', 'a.test.mjs', 'sesSetupScript.test.mjs', 'provider-apply.mjs'])
@@ -43,6 +48,11 @@ test('client launch acceptance includes every high-risk client journey and unava
     'meta-connection-readiness-browser.mjs',
     'client-publication-confirmation-browser.mjs',
   ]) assert.ok(browserFixtures.includes(fixture), `Missing client acceptance: ${fixture}`)
+})
+test('full local acceptance includes staff workflow checks and every Calendar mode',()=>{
+  const plan=acceptancePlan(['a.test.mjs'])
+  for(const name of ['company-calendar-readiness-browser.mjs','planner-views-browser.mjs','staff-design-browser.mjs'])assert.ok(browserFixtures.includes(name))
+  assert.ok(plan.find(step=>step.name==='company-calendar-readiness-browser.mjs').args.includes('--all'))
 })
 
 test('test totals never convert skipped, cancelled or incomplete checks into passed', () => {

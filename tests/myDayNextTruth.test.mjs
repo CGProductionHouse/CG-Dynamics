@@ -16,7 +16,7 @@ const event = (id, start, end, extra = {}) => ({ id, title: id,
   start_at: `2026-10-07T${start}:00+02:00`, end_at: `2026-10-07T${end}:00+02:00`,
   all_day: false, status: 'scheduled', event_type: 'meeting', client_name: null,
   assigned_to_name: 'Fixture Admin', ...extra })
-const data = events => ({ tasks: [], clients: [], deliverables: [], events })
+const data = events => ({ tasks: [], clients: [], deliverables: [], events, calendarAssignments: {state:'available',memberships:[],error:null} })
 const now = new Date('2026-10-07T16:30:00+02:00')
 
 test('elapsed morning event is never NEXT; after-hours event keeps its own calendar identity', async () => {

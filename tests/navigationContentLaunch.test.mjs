@@ -74,8 +74,8 @@ test('/admin/invites redirects to /admin/users?tab=invites', () => {
   assert.match(app, /path="\/admin\/invites" element=\{<Navigate to="\/admin\/users\?tab=invites" replace \/>\}/)
 })
 
-test('Assistant route preserved at /admin/assistant', () => {
-  assert.match(app, /path="\/admin\/assistant" element=\{<AssistantPage \/>\}/)
+test('existing Assistant shortcuts lead to the staff Hub', () => {
+  assert.match(app, /path="\/admin\/assistant" element=\{<Navigate to="\/admin\/cg-hub" replace \/>\}/)
 })
 
 test('Integrations routes are manager-gated under RequireManager', () => {
@@ -197,7 +197,7 @@ test('AdminLayout has mobile drawer and quick nav bar', () => {
 
 test('AdminLayout has collapsible desktop sidebar', () => {
   assert.match(layout, /desktopCollapsed/)
-  assert.match(layout, /w-20.*w-60/)
+  assert.match(layout, /desktopCollapsed \? 'w-20' : 'w-64'/)
 })
 
 // ── Content Overview ────────────────────────────────────────────────────────

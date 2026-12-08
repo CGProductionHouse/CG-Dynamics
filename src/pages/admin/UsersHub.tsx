@@ -23,10 +23,13 @@ export default function UsersHub() {
 
   return (
     <PageContainer width="content" gap={false}>
-      <div className="mb-4 border-b border-white/10 pb-3">
-        <h1 className="text-3xl font-bold tracking-tight text-white">Users</h1>
-        <p className="mt-1 text-sm text-brand-primary/65">Team access, client logins and invitations.</p>
-        <div className="mt-4 flex flex-wrap gap-1 rounded-xl border border-white/10 bg-white/[0.025] p-1" aria-label="User management area">
+      <div className="cg-workspace-heading mb-4 border-b border-white/10 pb-3">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-white">Users</h1>
+          <p className="mt-1 text-sm text-brand-primary/65">Team access, client logins and invitations.</p>
+        </div>
+      </div>
+      <div className="cg-switcher mb-4 flex flex-wrap gap-1 rounded-xl border border-white/10 bg-white/[0.025] p-1" aria-label="User management area">
           {tabs.map(item => (
             <button
               key={item.key}
@@ -42,9 +45,7 @@ export default function UsersHub() {
               {item.label}
             </button>
           ))}
-        </div>
       </div>
-
       {tab === 'users' && <UsersAdmin embedded />}
       {tab === 'invites' && <InvitesAdmin embedded />}
       {tab === 'client-access' && <ClientAccessAdmin />}

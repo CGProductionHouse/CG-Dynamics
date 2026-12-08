@@ -18,7 +18,7 @@ const fixture={name:'389-resolution-fixture',enforce:'pre',resolveId(id){if(id==
 const server=await createServer({configFile:false,plugins:[react(),fixture],cacheDir:join(tmpdir(),'cg-389-resolution-vite'),optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-dev-runtime','react-router-dom']},define:{'import.meta.env.VITE_SUPABASE_URL':JSON.stringify('http://127.0.0.1:1'),'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY':JSON.stringify('local-fixture-public-key')},server:{host:'127.0.0.1',port:53990,strictPort:true,hmr:false}})
 let browser
 try {
-  await server.listen();browser=await chromium.launch({headless:true})
+  await server.listen();browser=await chromium.launch({headless:true,channel:process.env.CG_PLAYWRIGHT_CHANNEL||undefined})
   for(const[name,width,height]of[['desktop',1440,1000],['mobile-375',375,844],['mobile-390',390,844],['mobile-430',430,900]]) {
     const page=await browser.newPage({viewport:{width,height}}),writes=[],errors=[]
     let scenario='normal',readCount=0,clients=resolutionFixtures()
