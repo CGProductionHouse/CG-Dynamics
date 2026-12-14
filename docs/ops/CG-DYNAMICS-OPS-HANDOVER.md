@@ -1,3 +1,30 @@
+## 14 December — Shared device health reports and Cloud exception review
+
+CA requested morning Performance Health Check reporting for the machine agents.
+Existing workbook now visibly has four exact device lanes plus fleet task
+`127e46b7-7e38-4cda-bd55-666d74c64376`. Franco's existing health history is reused;
+Katana, Studio KG and Studio Main records are linked. Katana/MSI Katana resolve
+to one verified host; do not create a second machine without identity evidence.
+Actual four-device daily receipts, Franco/KG native events and four saved
+reporting configurations were independently read back. Report healthy days too;
+missing/failed checks stay unverified, and unresolved old attention persists.
+The real company Nolan Cloud Dot acknowledged and saved its own fleet review
+using the existing morning workflow, without another supervisor automation.
+
+Franco C: 27.8 GiB/1.49% at 10:56 SAST is critical. Main's native 11:15:52
+report confirms E: 457.35 GiB/4.91% and G: 80.80 GiB/0.87% critical, with F:
+193.57 GiB/5.20% warning. Existing Main owner picked up the one queued request,
+saved/read back its report and integrated health in the same 08:15/sign-in job.
+Cloud independently incorporated Main's actual reading at 11:19. No cleanup,
+install, reboot, Dynamics runtime release or Vercel action. Exact transfer
+headroom/reserve verification stays with the existing storage owner.
+First scheduled delivery/Cloud readback after 15 December's 07:00/07:20/08:15/08:30
+checks remains the acceptance gate. Other lanes and client-login state untouched.
+[Exact records, evidence and remaining acceptance](DEVICE-HEALTH-WORKBOOK-2026-12-14.md).
+Build and documentation diff check pass; no application source edit. Fresh
+native-sheet search still establishes no exact legacy Control Centre target;
+no guessed write. Requested Nolan workbook and GitHub carry this receipt.
+
 ## 7 December — Agent 1 client-login workbook continuity
 
 CA confirmed **Nolan Agent 1 Codex — CA MSI**. Native Codex metadata verifies
