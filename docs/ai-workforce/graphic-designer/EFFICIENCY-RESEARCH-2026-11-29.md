@@ -1,5 +1,34 @@
 # PICASSO efficiency and tool verification — 29 November 2026
 
+## 14 December 2026 | Photographic poster review
+
+The installed workstation photography skill and the design PR served different
+purposes. A local Picasso Posters entry now routes to the shared
+[photo direction exercise](../../../.agents/skills/cg-graphic-designer/references/photo-direction.md).
+This is an MSI installation. It does not establish access from company ChatGPT.
+The exercise supersedes older still-poster guidance on generated decoration,
+illustrated substitutes and code imports. Keep the historical experiments as history.
+
+Read the latest owner reference board, the five-frame walkthrough, original
+carousel images and existing approval register. Active design jobs belong to
+their assigned agents. There is no new reference collection or approvals queue.
+Inspect the live register for other jobs using a reference before choosing it.
+
+The Canva connector read a saved private page by ID and returned its live text,
+dimensions and a thumbnail locator. A read-only surround scan of its retained
+2160 × 2700 export flagged both lines. At phone size the white type was visibly
+interrupted by reflective trim. Recompose before reuse. The tool measures
+adjacent pixel bands, cannot see every obstruction and cannot clear a poster.
+The delivery guard requires an explicit contrast observation alongside image
+integration, series difference, source evidence and reuse checks. It enforces
+exact byte matches within supplied history, not perceptual equivalence.
+
+Adobe Stock search returned eight free-tier photo results with the generation
+flag explicitly false for an example physical prop. No licensing, purchase,
+download or image suitability decision followed. No client media was provided
+to Adobe. Stock is for genuinely generic subject matter only. Original
+photography, brand rights and live editable typography remain separate checks.
+
 ## 3 December validation — native craft and visual comparisons
 
 The earlier import path returned editable Canva elements and real Canva PNGs.

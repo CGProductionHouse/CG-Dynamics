@@ -182,11 +182,13 @@ test('technically complete poster holds when its subject is substituted or the f
   assert.match(s.evaluateDesignReview(review,original,now).problems.join(' '),/concept: fail blocks readiness/)
 })
 
-test('graphic-led brief requires separate actual positive and negative visual evidence', () => {
+test('old graphic permission cannot bypass real photography and visual comparisons for posters', () => {
   const context = { ...ctx(),briefVisual:'graphic_allowed' }
   const review = makeReview(context)
   const concept = review.checks.find(check => check.id === 'concept')
   concept.visualTreatment = 'original_graphic'
+  assert.match(s.evaluateDesignReview(review,context,now).problems.join(' '), /real photography/)
+  concept.visualTreatment = 'real_source'
   assert.equal(s.evaluateDesignReview(review,context,now).status,'checklist_complete')
   const [first,approved,rejected] = concept.evidence
   for (const evidence of [

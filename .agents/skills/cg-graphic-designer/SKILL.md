@@ -5,6 +5,12 @@ description: Plan, audit, create, amend or review CG Production House posters an
 
 # CG Graphic Designer
 
+For Picasso stills, start with [the photo art-direction exercise](references/photo-direction.md).
+It supersedes older permissions for generated decoration, illustrated objects,
+code layouts or blank one-size templates. No generated images, hand-drawn or
+programmed illustration substitutes. Use authentic photography, exact brand
+assets and editable Canva composition. Keep photo finishing separate.
+
 Start with the official [PICASSO design system](../../../docs/ai-workforce/graphic-designer/PICASSO-DESIGN-SYSTEM.md)
 and portable `picasso-standard.v1.json`. They supply the shared, format-aware
 evidence checklist; this skill supplies implementation techniques and observed
@@ -89,9 +95,9 @@ Keep the promise visible in each option and vary how the imagery supports it.
 Record why the selected route serves the brief and one remaining weakness.
 [Worked concept comparison](../../../docs/ai-workforce/graphic-designer/FOUNDATIONS-CONCEPT-STUDY.md)
 
-When adapting to a different aspect ratio, lay out the headline, illustration
+When adapting to a different aspect ratio, lay out the headline, photograph
 and action for that canvas and inspect the export at intended display size.
-Keep the illustration in proportion and adjust its framing and annotations
+Keep the photograph in proportion and adjust its framing and annotations
 where the smaller reading area calls for it.
 [Worked format comparison](../../../docs/ai-workforce/graphic-designer/FOUNDATIONS-FORMAT-STUDY.md)
 
@@ -140,9 +146,8 @@ the same sample-card composition. Inspect real competitor/reference visuals and
 the exact client's professional/customer evidence. Translate useful principles
 (spatial context, light, material detail, audience relevance) without copying
 photography, slogans or unsupported capabilities. Judge the adjacent batch for
-different stories and visual mechanisms. An abstract generated illustration may
-support one concept where authorised; it is never evidence of a real client
-project, showroom, available material or partnership. Historical professional
+different stories and visual mechanisms. Use an authenticated client source
+to show a real project, showroom, available material or partnership. Historical professional
 visits do not establish a current event, accreditation or recurring programme.
 
 Check queued presenter notes as well as actual art before committing a new
@@ -550,7 +555,7 @@ Owner rejected the next revision for continued flatness, logo plates and unused 
 - Judge expression and action in the actual crop. For an upbeat service brief, reject a passive/down-looking source when a verified positive, active alternative exists. Inspect eyes, mouth, hands, tool and interaction at HD. Do not invent smiles or infer a person's identity or mood from automated face scores. Human review remains required.
 - Put date/price/type bounding boxes fully inside their intended colour fields, including native text height after import. Preview the real export. A geometric check does not replace checking the rendered glyphs and reading order.
 - If an approved lockup fixes a mark in one corner, use an exact approved independent mark or a source-faithful crop with a private provenance receipt to vary placement. Preserve complete geometry, aspect and legibility; do not redraw or generate the logo. Keep historical versions intact.
-- Generated decorative assets may be useful when the owner authorises them. Keep the asset separate from real photo/logo/text layers and record the tool, prompt, source inputs and cost. Do not submit private client photos to generation or invent people, products, venues, signage or factual service depictions. The Piek bubble graphic is decoration, not evidence of an actual wash bay.
+- Use a real photograph for each physical prop. Exact existing brand graphics, light, framing and live type can direct attention. Keep them separate. A previous decorative experiment gives no permission to generate artwork.
 - An extra owner-requested concept is separate from the confirmed package. Verify exact branch spelling/service from the current first-party site; distinguish forecourt hours from car-wash hours. Never invent an offer, wash opening time, schedule row or package increase. Run the same photo/branch/shoot/concept checks on extras and retain unresolved repetitions for review.
 - Match the photograph's actual focal subject to the service. A branch having a car wash does not make a KAUAI-led facade a successful car-wash photograph. Inspect source candidates before downloading large videos. Prefer genuine wash action, equipment or a confirmed wash-area view; label a service-detail crop honestly and leave a missing wider bay view unresolved. Do not turn a tyre-pressure or unrelated forecourt scene into car-wash evidence.
 - Reduced navy and more whitespace must not strip out the client's graphic craft. A flat split photograph and date block is not an adequate replacement for rejected work. Use source-faithful silhouettes, contact shadows, purposeful fields/textures and a legible CTA together; inspect how the layers actually relate. Keep complete source edges at page bleed or mask them deliberately rather than leaving a hard floating source-frame boundary.
@@ -559,7 +564,7 @@ Owner rejected the next revision for continued flatness, logo plates and unused 
 
 ### Native Canva path without desktop takeover
 
-The private HTML import path is now exercised with actual Piek drafts. Use `scripts/poster-studio/canva-native-package.mjs` to package a private structured scene: exact kit fonts/colours, clean source derivatives, independent images, live text, rectangles and explicitly bound native logo assets. Import through the authorised Canva connector's `design_file` field. This is a native composition import, not image-to-design guessing or a flattened-poster upload. Keep accurate `data-speaker-notes` and page labels in the package; the editing connector cannot fix inherited notes or set font families afterwards.
+The earlier Piek HTML import trial is retained for technical history only. Do not use it for new stills. Start directly in Canva. Check the font family, actual editable elements, notes and page labels after each change.
 
 - Use prepared, metadata-clean review images; the packager rejects private EXIF/XMP/IPTC/text chunks, path escapes, remote image references, unverified fonts/colours and oversized input. ICC profiles stay intact. No public file hosting is needed or permitted.
 - The observed import ceiling is 10 MiB. The shared packager leaves headroom at 9.5 MB; split pages or deliberately prepare image derivatives. Never flatten a poster, quietly destroy detail or repeatedly retry an over-limit file.
@@ -626,7 +631,7 @@ For the proven WhatsApp photo route, upload one true-HD file through the browser
   before compositing over type. Do not accept geometry, layer count or a small
   thumbnail as proof that these joins are clean. Keep failed variants historically.
 
-- Preserve exact photos, people, food, products, venues and logos as deterministic source layers. Never generatively reconstruct them unless the owner explicitly requests that change.
+- Preserve exact photos, people, food, products, venues and logos as separate source layers. Never generatively reconstruct them.
 - Keep headline, support text, prices/dates, logo, photos, masks, vectors, textures, overlays and effects independently addressable with stable layer IDs.
 - Use generation only for optional non-factual decorative assets or ideation, never as the sole poster composition engine.
 - The scene JSON is versioned authority. Render locally to an editable SVG, review PNG and hash manifest. Call a PSD editable only after Photoshop reopens it and independent image/text/logo/mask layers pass inspection.

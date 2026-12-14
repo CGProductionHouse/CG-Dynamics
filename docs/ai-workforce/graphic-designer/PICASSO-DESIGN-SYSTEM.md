@@ -236,8 +236,9 @@ photo. Keep looking for a suitable original when the scene cannot be read.
    caption change requires a new review. Keep searching for a suitable source when
    the brief calls for real people or proof and the existing footage falls short.
 
-In the `concept` result for still and animated posters, set `visualTreatment` to
-`real_source` or `original_graphic`. Use three different `visual` evidence
+For stills use [the photo art-direction exercise](../../../.agents/skills/cg-graphic-designer/references/photo-direction.md).
+The `concept` result requires `visualTreatment: real_source`. Only the separate
+motion workflow retains the `original_graphic` option. Use three different `visual` evidence
 locators with roles `final_first_read`, `approved_comparison` and
 `rejected_comparison`. Bind each to the current `artifactSha256`. Provide each
 comparison's `referenceFile` inside the private review directory and its
@@ -282,7 +283,8 @@ node scripts/poster-studio/design-preflight.mjs --packet <fresh-private-packet.j
 `job.json` supplies `clientId`, `scopeKey`, `format` (`still_poster`,
 `animated_poster`, `video`), `stage` (`internal_review`, `approved_final`),
 `hasAudio` and `isPrint`. Still and animated posters also require `briefVisual`
-as `real_source_required` or `graphic_allowed`, taken from the actual brief.
+as `real_source_required` for new stills. Older `graphic_allowed` records cannot
+waive real-photo review on a still. Motion keeps its format-specific brief.
 Snapshot older than 24h requires refresh. Re-read sooner
 when facts/rules/feedback change. New receipt files use exclusive creation, never
 overwrite sources. Exit 0 means checklist declarations complete, 2 means hold,

@@ -197,6 +197,47 @@ batch and in supplied exact-scope history. Retain the audit receipt as compariso
 history. Use a stable archive locator such as a Canva design and page ID.
 
 Give each new still-poster entry a job-relative `productionProof` JSON file.
+Use a stable, scoped `jobId` in the manifest entry (client, campaign, month and item).
+Keep it through revisions. DP01 alone can refer to many different jobs.
+For new attachments the production proof also needs these fields, even on service ads.
+Keep all actual evidence in the private job.
+
+```json
+{
+  "photoOnly": true,
+  "photos": [{
+    "file": "original.jpg", "sha256": "<64 lowercase hex characters>",
+    "origin": "original", "generated": false, "locator": "<asset ID>",
+    "rights": "<actual release or licence record>", "depicts": "<what is visible>",
+    "reuse": {
+      "live": {"result": "clear", "evidence": "<live comparison record>"},
+      "queued": {"result": "clear", "evidence": "<schedule comparison record>"},
+      "approvals": {"result": "clear", "evidence": "<review comparison record>"}
+    }
+  }],
+  "phoneReview": {
+    "typeClear": true, "contrastEvidence": "<specific letter and background check>",
+    "integration": "<what the type and image do together>",
+    "differenceFromSeries": "<how this varies the adjacent composition>"
+  }
+}
+```
+
+Replace all example values. Include every depicted photographic source, including
+each identified product's original. Deduplicate masks from the same original.
+For `origin: licensed_stock` also supply `creator`, `licenseEvidence` and
+`use: generic`. Retain licence proof independently. A search result is insufficient.
+Run against actual recent history. An older receipt lacking photo hashes still
+requires visual checks. Successful checks cannot establish honesty or coverage.
+
+For potential white text collisions on an upright sRGB proof use Python 3.11+
+and Pillow, e.g. `python scripts/poster-studio/type-surround.py export.png --line 80 160 720 90 --ink ffffff --ratio 3`.
+Give tight visible ink x, y, width, height in export pixels. Repeat the line
+argument for the same ink. The read-only report highlights contiguous x ranges
+of low contrast in strips above and below the ink. It can miss detail inside
+letters and flag nearby decorations. Inspect the real artwork either way.
+The 3:1 example is a triage setting, never a typography certification.
+
 Include `schemaVersion: 1`, the exact `designId`, `pageId`, `artworkSha256`
 and canonical `captionSha256`, `authoring: "canva_native"`, and short
 `layerEvidence` and `imageHeadlineRelationship` records from the real editor

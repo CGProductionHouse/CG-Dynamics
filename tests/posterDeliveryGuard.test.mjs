@@ -16,7 +16,7 @@ function fixture(t) {
   const caption = 'A fresh January idea.\n\nAsk us about your project.'
   writeFileSync(join(root, 'poster.png'), png)
   writeFileSync(join(root, 'caption.txt'), caption)
-  const entry = { poster: 'DP01', pageId: 'page-one', png: 'poster.png', sha256: sha(png),
+  const entry = { jobId: 'Jan-DP01', poster: 'DP01', pageId: 'page-one', png: 'poster.png', sha256: sha(png),
     dimensions: [1, 1], caption: 'caption.txt', captionSha256: sha(caption), creativeReceipt: 'creative-receipt.json',
     productionProof: 'production-proof.json' }
   const manifest = { clientId: 'synthetic-client', scopeKey: 'group', designId: 'synthetic-design', recipient: 'Internal review',
@@ -41,7 +41,13 @@ function fixture(t) {
       format: 'still_poster', stage: 'internal_review', artifactSha256: entry.sha256, captionSha256: sha(caption) } }
   const writeReceipt = () => writeFileSync(join(root, entry.creativeReceipt), JSON.stringify(receipt))
   writeReceipt()
+  writeFileSync(join(root, 'source.jpg'), 'fixture image')
   const proof = { schemaVersion: 1, designId: manifest.designId, pageId: entry.pageId, artworkSha256: entry.sha256,
+    photoOnly: true, photos: [{ file: 'source.jpg', sha256: sha('fixture image'), origin: 'original',
+      generated: false, locator: 'studio frame 7', depicts: 'employee working', rights: 'studio release',
+      reuse: Object.fromEntries(['live','queued','approvals'].map(key => [key,{ result: 'clear', evidence: key + ' comparison' }])) }],
+    phoneReview: { typeClear: true, contrastEvidence: 'Highlights end below the last line.',
+      integration: 'Subject overlaps the last word.', differenceFromSeries: 'Diagonal framing instead of a centred scene.' },
     captionSha256: entry.captionSha256, authoring: 'canva_native', layerEvidence: 'Canva Position layers',
     imageHeadlineRelationship: 'Action in the photo supports the service headline',
     productReview: { kind: 'no_product_specific_claims', items: [] } }
@@ -130,6 +136,50 @@ test('an HTML composition imported into editable Canva layers still fails the na
   assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /exact Canva design, page/)
 })
 
+test('no-claim posters still need real cleared photo evidence and legible integrated type', t => {
+  const { root, manifest, proof, writeProof } = fixture(t)
+  const baseline = structuredClone(proof)
+  for (const change of [
+    p => { delete p.photoOnly }, p => { p.photos = [] },
+    p => { p.photos[0].origin = 'illustration' }, p => { p.photos[0].generated = true },
+    p => { p.photos[0].rights = '' }, p => { p.photos[0].sha256 = sha('wrong') },
+    p => { p.photos[0].reuse.queued.result = 'unknown' }, p => { delete p.photos[0].reuse.live },
+    p => { p.photos[0].reuse.approvals.evidence = '' },
+    p => { p.phoneReview.typeClear = false }, p => { p.phoneReview.integration = '' },
+    p => { p.phoneReview.differenceFromSeries = '' },
+  ]) {
+    Object.assign(proof, structuredClone(baseline))
+    change(proof)
+    writeProof()
+    assert.equal(auditDelivery(manifest, root).holdCount, 1)
+  }
+})
+
+test('stock needs licence evidence and cannot portray client staff', t => {
+  const { root, manifest, proof, writeProof } = fixture(t)
+  const photo = proof.photos[0]
+  Object.assign(photo, {origin:'licensed_stock', creator:'Fixture Studio', use:'generic', depicts:'paper scissors'})
+  writeProof()
+  assert.equal(auditDelivery(manifest, root).holdCount, 1)
+  photo.licenseEvidence = 'fixture CC0 receipt'
+  writeProof()
+  assert.equal(auditDelivery(manifest, root).unrecordedCount, 1)
+  photo.use = 'our_staff'
+  writeProof()
+  assert.equal(auditDelivery(manifest, root).holdCount, 1)
+})
+
+test('source hashes follow stable jobs across recipients and repeated monthly DP numbers', t => {
+  const { root, manifest } = fixture(t)
+  const history = auditDelivery(manifest, root)
+  assert.equal(history.entries[0].jobId, 'Jan-DP01')
+  history.recipient = 'Other internal group'
+  assert.equal(auditDelivery(manifest, root, [history]).unrecordedCount, 1)
+  history.entries[0].jobId = 'Dec-DP01'
+  delete history.entries[0].approvedComparison
+  assert.match(auditDelivery(manifest, root, [history]).entries[0].findings.join(), /same photograph/)
+})
+
 test('a product comparison needs identified matching variants and the exact reviewed crops', t => {
   const { root, manifest, proof, writeProof } = fixture(t)
   function item(id, productFamilyId, cropFile) {
@@ -137,6 +187,7 @@ test('a product comparison needs identified matching variants and the exact revi
     const sourceFile = 'original-' + cropFile
     const source = 'original ' + id
     writeFileSync(join(root, sourceFile), source)
+    proof.photos.push({ ...proof.photos[0], file: sourceFile, sha256: sha(source) })
     return { claim: id, claimedId: id, verifiedId: id, productFamilyId, cropFile, cropSha256: sha(id),
       sourceFile, sourceSha256: sha(source), authorityKind: 'client_confirmation', authorityLocator: 'Client product brief' }
   }
@@ -157,7 +208,7 @@ test('a product comparison needs identified matching variants and the exact revi
   writeFileSync(join(root, b.cropFile), 'different crop')
   assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /product crop/)
   writeFileSync(join(root, b.sourceFile), 'source of a different product')
-  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /identified original/)
+  assert.match(auditDelivery(manifest, root).entries[0].findings.join(), /exact source bytes/)
 })
 
 test('an artwork rejection survives a different caption, page, recipient and passing creative receipt', t => {

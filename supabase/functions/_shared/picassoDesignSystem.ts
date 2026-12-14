@@ -148,6 +148,7 @@ function conceptReviewProblem(check: DesignReviewCheck, evidence: DesignReviewEv
   if (ctx.briefVisual !== 'real_source_required' && ctx.briefVisual !== 'graphic_allowed') return 'record the visual source required by the brief.'
   if (check.visualTreatment !== 'real_source' && check.visualTreatment !== 'original_graphic') return 'record what carries the visual idea in the exact export.'
   if (ctx.briefVisual === 'real_source_required' && check.visualTreatment !== 'real_source') return 'the brief requires a real source. An illustrative substitute cannot pass.'
+  if (ctx.format === 'still_poster' && check.visualTreatment !== 'real_source') return 'still posters require real photography even on older graphic-led briefs.'
 
   const comparisons = CREATIVE_EVIDENCE_ROLES.map(role => evidence.filter(item => item.role === role))
   if (comparisons.some(items => items.length !== 1) || new Set(comparisons.flat().map(item => item.locator.trim())).size !== CREATIVE_EVIDENCE_ROLES.length) {

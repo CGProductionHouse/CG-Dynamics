@@ -87,6 +87,37 @@ function checkCreativeReceipt(entry, manifest, root, feedback, now) {
   return { locator: approved.locator, sha256: approved.referenceSha256 }
 }
 
+// Recheck the source even on service ads that make no product-specific claims.
+// These are review records. No image recognition or rights inference happens here.
+function checkPhotography(proof, root) {
+  if (proof.photoOnly !== true || !Array.isArray(proof.photos) || !proof.photos.length) {
+    throw new Error('Account for all photographs and exclude generated or illustrated substitutes')
+  }
+  const sources = new Set()
+  for (const photo of proof.photos) {
+    if (!['original', 'licensed_stock'].includes(photo?.origin) || photo.generated !== false ||
+        !hasText(photo.locator) || !hasText(photo.rights) || !hasText(photo.depicts) ||
+        !hash(photo.sha256) || photo.sha256 === proof.artworkSha256 ||
+        digest(localBytes(root, photo.file)) !== photo.sha256) {
+      throw new Error('Verify real photo origin, exact source bytes, rights and depicted subject')
+    }
+    if (photo.origin === 'licensed_stock' &&
+        (photo.use !== 'generic' || !hasText(photo.creator) || !hasText(photo.licenseEvidence))) {
+      throw new Error('Licensed stock requires creator and licence evidence and may only depict a generic subject')
+    }
+    if (!['live', 'queued', 'approvals'].every(channel => {
+      const check = photo.reuse?.[channel]
+      return check?.result === 'clear' && hasText(check.evidence)
+    })) throw new Error('Check the photo, crop and adjacent frames against live, queued and approvals history')
+    sources.add(photo.sha256)
+  }
+  if (proof.phoneReview?.typeClear !== true || !hasText(proof.phoneReview?.contrastEvidence) ||
+      !hasText(proof.phoneReview?.integration) || !hasText(proof.phoneReview?.differenceFromSeries)) {
+    throw new Error('Reopen the phone-size export for text collisions, image integration and series variety')
+  }
+  return sources
+}
+
 function checkProductionProof(entry, manifest, root) {
   const expected = [manifest.designId, entry.pageId, entry.sha256, entry.captionSha256]
   if (!hasText(entry.productionProof)) throw new Error('Attach the native Canva production proof before opening an approval attachment')
@@ -98,8 +129,9 @@ function checkProductionProof(entry, manifest, root) {
   if (proof.authoring !== 'canva_native' || !hasText(proof.layerEvidence) || !hasText(proof.imageHeadlineRelationship)) {
     throw new Error('Verify the composition was built in Canva and record its editable layers and image–headline relationship')
   }
+  const sources = checkPhotography(proof, root)
   const product = proof.productReview
-  if (product?.kind === 'no_product_specific_claims' && Array.isArray(product.items) && product.items.length === 0) return
+  if (product?.kind === 'no_product_specific_claims' && Array.isArray(product.items) && product.items.length === 0) return sources
   if (!['identified_products', 'product_variant_comparison'].includes(product?.kind) ||
       !Array.isArray(product.items) || !product.items.length) {
     throw new Error('Inventory product identities implied by the artwork and caption')
@@ -110,7 +142,7 @@ function checkProductionProof(entry, manifest, root) {
         !hasText(item.authorityLocator) || !hash(item.sourceSha256)) {
       throw new Error('Every pictured product claim must match an identified original and independent client or label evidence')
     }
-    if (!hasText(item.sourceFile) || digest(localBytes(root, item.sourceFile)) !== item.sourceSha256) {
+    if (!sources.has(item.sourceSha256) || !hasText(item.sourceFile) || digest(localBytes(root, item.sourceFile)) !== item.sourceSha256) {
       throw new Error('Retain and verify the identified original behind the pictured product')
     }
     if (!hash(item.cropSha256) || digest(localBytes(root, item.cropFile)) !== item.cropSha256) {
@@ -125,6 +157,7 @@ function checkProductionProof(entry, manifest, root) {
       throw new Error('A variant comparison requires distinct verified crops of comparable variants of the same product')
     }
   }
+  return sources
 }
 
 /** Read-only approval handoff audit. Caller-supplied evidence is not send authority. */
@@ -154,6 +187,7 @@ export function auditDelivery(manifest, root, histories = []) {
   const seenPages = new Set()
   const seenPayloads = new Set()
   const approvedReferences = new Set()
+  const usedPhotos = new Set()
   const comparisonHistory = [manifest, ...histories].filter(item =>
     item.clientId === manifest.clientId && item.scopeKey === manifest.scopeKey)
     .flatMap(item => item.entries)
@@ -197,16 +231,24 @@ export function auditDelivery(manifest, root, histories = []) {
     const transportChecksPassed = findings.length === 0
     const needsCreativeReview = transportChecksPassed && !messageIds.length
     let approvedComparison
+    let photoHashes
     if (needsCreativeReview) {
       try {
         if (feedbackProblem) throw new Error(feedbackProblem)
         const reference = checkCreativeReceipt(entry, manifest, root, feedback, now)
-        checkProductionProof(entry, manifest, root)
-        const reusedBenchmark = comparisonHistory.some(old => old.sha256 !== entry.sha256 &&
+        const sources = checkProductionProof(entry, manifest, root)
+        if (!hasText(entry.jobId)) throw new Error('Supply the stable poster job ID across revisions')
+        const reusedBenchmark = comparisonHistory.some(old => old.jobId !== entry.jobId &&
           (old.approvedComparison?.locator === reference.locator || old.approvedComparison?.sha256 === reference.sha256))
         if (reusedBenchmark || approvedReferences.has(reference.locator) || approvedReferences.has(reference.sha256)) {
           throw new Error('Use a different approved benchmark for this poster')
         }
+        if ([...sources].some(hash => usedPhotos.has(hash) || comparisonHistory.some(old =>
+          old.jobId !== entry.jobId && Array.isArray(old.photoHashes) && old.photoHashes.includes(hash)))) {
+          throw new Error('A different poster already used the same photograph')
+        }
+        photoHashes = [...sources]
+        for (const hash of sources) usedPhotos.add(hash)
         approvedReferences.add(reference.locator)
         approvedReferences.add(reference.sha256)
         approvedComparison = reference
@@ -217,6 +259,8 @@ export function auditDelivery(manifest, root, histories = []) {
     return {
       poster: entry.poster, pageId: entry.pageId, sha256: entry.sha256,
       ...(approvedComparison && { approvedComparison }),
+      ...(hasText(entry.jobId) && { jobId: entry.jobId }),
+      ...(photoHashes && { photoHashes }),
       captionSha256: entry.captionSha256,
       transportChecksPassed,
       creativeReceiptVerified: needsCreativeReview && !findings.length,
