@@ -115,6 +115,8 @@ export function brandBriefText(input: {
   colours: BrandColour[]
   fonts: string[]
   toneVoice: string | null
+  visualDirection?: string | null
+  logoNotes?: string | null
   canvaKitId: string | null
   rules: ClientBrandRule[]
 }): string {
@@ -124,6 +126,8 @@ export function brandBriefText(input: {
   if (input.colours.length) lines.push(`Colours: ${formatColourList(input.colours)}`)
   if (input.fonts.length) lines.push(`Fonts: ${input.fonts.join(', ')}`)
   if (input.toneVoice) lines.push(`Voice: ${input.toneVoice}`)
+  if (input.visualDirection) lines.push(`Visual direction: ${input.visualDirection}`)
+  if (input.logoNotes) lines.push(`Logos: ${input.logoNotes}`)
   for (const rule of input.rules) {
     lines.push(`${rule.priority === 'must' ? 'MUST' : 'SHOULD'} (${rule.client_id ? 'client' : 'house'}, ${categoryLabel(rule.category)}): ${rule.rule}`)
   }

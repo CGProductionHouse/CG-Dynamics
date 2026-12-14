@@ -36,7 +36,11 @@ const LABEL = 'block text-[11px] font-black uppercase tracking-[0.12em] text-whi
 
 type Status = 'loading' | 'ready' | 'missing' | 'error'
 
-export function ClientBrandPanel({ clientId, clientName }: { clientId: string | null; clientName: string }) {
+export function ClientBrandPanel({ clientId, clientName, onProfileSaved }: {
+  clientId: string | null
+  clientName: string
+  onProfileSaved?: (profile: ClientBrandProfile) => void
+}) {
   const { profile: me } = useAuth()
   const isManager = isManagerRole(me?.role)
   const [status, setStatus] = useState<Status>('loading')
@@ -72,6 +76,8 @@ export function ClientBrandPanel({ clientId, clientName }: { clientId: string | 
       colours: brand?.colours ?? [],
       fonts: brand?.fonts ?? [],
       toneVoice: brand?.tone_voice ?? null,
+      visualDirection: brand?.visual_direction,
+      logoNotes: brand?.logo_notes,
       canvaKitId: brand?.canva_brand_kit_id ?? null,
       rules,
     })
@@ -114,7 +120,11 @@ export function ClientBrandPanel({ clientId, clientName }: { clientId: string | 
               clientId={clientId}
               brand={brand}
               onCancel={() => setEditingProfile(false)}
-              onSaved={saved => { setBrand(saved); setEditingProfile(false) }}
+              onSaved={saved => {
+                setBrand(saved)
+                setEditingProfile(false)
+                onProfileSaved?.(saved)
+              }}
             />
           ) : (
             <ProfileView brand={brand} isManager={isManager} onEdit={() => setEditingProfile(true)} />

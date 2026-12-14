@@ -60,18 +60,23 @@ test('client view shows its own and house rules, musts first, retired hidden', (
   assert.deepEqual(r.rulesForClient(rules, 'c1').map(rule => rule.id), ['4', '3', '2', '1'])
 })
 
-test('brand brief text lists the kit, colours, fonts, voice and labelled rules', () => {
+test('brand brief text preserves the visual direction and logo notes alongside the kit, fonts and rules', () => {
   const text = r.brandBriefText({
     clientName: 'Piek Group',
     colours: [{ hex: '#25334e' }],
     fonts: ['Lastica', 'Barlow'],
-    toneVoice: null,
+    toneVoice: 'Short and specific.',
+    visualDirection: 'Preserve the existing foreground and background treatment.',
+    logoNotes: 'Use the approved light mark on dark fields.',
     canvaKitId: 'kAGn0NB0i8s',
     rules: [{ id: '1', client_id: null, priority: 'must', category: 'copy', rule: 'No full stops', source: null, created_at: '', retired_at: null }],
   })
   assert.match(text, /^Brand rules: Piek Group/)
   assert.match(text, /canva\.com\/brand\/kAGn0NB0i8s/)
   assert.match(text, /Fonts: Lastica, Barlow/)
+  assert.match(text, /Voice: Short and specific\./)
+  assert.match(text, /Visual direction: Preserve the existing foreground and background treatment\./)
+  assert.match(text, /Logos: Use the approved light mark on dark fields\./)
   assert.match(text, /MUST \(house, On-screen copy\): No full stops/)
 })
 
