@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Picture first • Studio library</title>
+<style>
+*{box-sizing:border-box}body{--paper:#f8f5ed;--ink:#112f32;--soft:#516464;--line:#d5d7cd;--orange:#9b4420;--flash:#ffb974;margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}button,.btn,input,textarea{font:inherit;color:inherit}button,.btn{padding:9px 14px;border:1px solid #bcc7c2;border-radius:6px;background:transparent;font-size:14px;font-weight:600;cursor:pointer}button:hover,.btn:hover{background:#eae7de}button:disabled{opacity:.5;cursor:default}:focus-visible,.btn:focus-within{outline:3px solid #e67b38;outline-offset:3px}
+.cover{background:#0a2f37;color:#fff}header,main,footer{width:min(1400px,93%);margin:auto}header,.row,nav,.modes,.step{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding:17px 0}.tag,.kicker,.num{font-size:11px;letter-spacing:.16em;font-weight:750;text-transform:uppercase}.tag{display:inline-flex;align-items:center;gap:11px}.tag:before{content:"";width:14px;height:14px;background:var(--flash);border-radius:50%}.top{color:#cae0de;font-size:13px}h1,h2,h3,p{margin:0}h1{font:normal clamp(38px,5vw,66px)/1.05 Georgia,serif;letter-spacing:-.05em}h1 span,.kicker{color:var(--orange)}.title{padding:22px 0 20px}.title p{color:var(--soft);max-width:440px;font-size:15px}.toolbar{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0;margin-bottom:18px}button[aria-pressed=true],.dark,button.dark:hover{color:white;background:var(--ink);border-color:var(--ink)}.btn{display:inline-block;position:relative}.btn input{position:absolute;width:1px;height:1px;opacity:0;left:0}
+.layout{display:grid;grid-template-columns:minmax(170px,19%) minmax(0,1fr) minmax(280px,32%);gap:clamp(14px,2.3vw,35px);align-items:start}
+#list{display:grid;gap:2px}.tile{display:flex;align-items:center;gap:12px;font-size:14px;text-align:left;width:100%;border:0;padding:8px}.tile[aria-current=true]{background:#e4e8df;box-shadow:inset 3px 0 var(--orange)}.tile img{width:40px;height:48px;object-fit:contain;background:#122223;border-radius:2px}.tile span{display:block}.num{font-size:10px;color:var(--soft);margin-bottom:2px}
+.viewer{display:grid;place-items:center;min-width:0}.stage{background:#20282a;position:relative;width:100%;min-height:460px;border-radius:9px;display:flex;justify-content:center;align-items:center;padding:21px 18px;background-image:radial-gradient(ellipse at top,#3c4646,#102225)}.photo{position:relative;max-width:100%;width:fit-content;margin:auto}.poster{display:block;width:auto;max-width:100%;max-height:62vh;height:auto;box-shadow:0 11px 24px #0006}
+.pin{background:#fff;color:#112f32;width:30px;height:30px;font-size:14px;padding:0;border-radius:50%;border:2px solid #123135;box-shadow:0 0 0 3px #fff9,0 3px 9px #0007;position:absolute;transform:translate(-50%,-50%);z-index:2}
+.pin[aria-pressed=true]{color:#102225;background:var(--flash);border-color:#112f32;box-shadow:0 0 0 5px #ffb97466,0 3px 9px #0009}.credits{width:100%;font-size:12px;color:var(--soft);margin-top:10px}.credits button{padding:5px 9px;font-size:12px}.credits a,a{color:#135962}.kicker{margin:4px 0 9px}h2{font:normal clamp(30px,3.2vw,42px)/1.08 Georgia,serif;letter-spacing:-.035em;margin-bottom:10px}.idea{font-size:17px}.tabs{margin:20px 0 16px;display:grid;gap:5px}.step{display:grid;grid-template-columns:26px 1fr;gap:10px;text-align:left;padding:9px 10px;line-height:1.4}.step b{display:grid;place-items:center;aspect-ratio:1;border:1px solid currentColor;border-radius:50%;font-size:12px}.step[aria-pressed=true] b{color:var(--flash)}.step span{font-weight:400;font-size:15px;grid-column:2}.direction{border-left:3px solid #be6b32;padding:1px 0 1px 13px;color:#763614;font-size:14px}.prompt{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}.prompt p{font:italic 20px/1.35 Georgia,serif}.small,.foot,footer{font-size:13px;color:var(--soft)}.foot{margin-top:16px}.foot summary{cursor:pointer;text-decoration:underline}footer{margin:24px auto 16px;border-top:1px solid var(--line);padding-top:15px}#msg{color:var(--orange);font-size:14px;margin-bottom:12px;overflow-wrap:anywhere}#msg:empty{display:none}
+.test .layout{grid-template-columns:minmax(0,1fr) minmax(265px,30%)}.test #list,.test #learn,.test .pin,.test #toggle,body:not(.test) #practice,body:not(.test) #alternate{display:none}
+.test .stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:center;min-height:450px}.test .photo{width:100%;max-width:360px}.test .poster{width:100%;max-height:none}.test .label{display:block;color:#eceee6;text-align:center;padding:10px 0 0;font-size:13px;overflow-wrap:anywhere}body:not(.test) .label{display:none}.test .waiting{display:grid;place-items:center;min-height:300px;color:#c1d2d2;border:1px dashed #8da4a4;padding:20px;text-align:center}.testing #reference,.testing #alternate .label,.testing .credits,.testing #practice,.hidden #reference,.hidden #candidate{visibility:hidden}.testing .stage,.hidden .stage{grid-template-columns:1fr}.testing #reference,.hidden #reference,.hidden #alternate{display:none}.hidden .stage:after{content:"What stayed with you?";color:white;font:italic 28px Georgia,serif}
+textarea{display:block;resize:vertical;width:100%;border:1px solid #bec6c0;border-radius:5px;padding:9px;background:#fffcf6;margin:6px 0 12px;font-size:16px}#practice label{display:block;font-size:14px;font-weight:600;margin-top:12px}#practice p{margin:10px 0}#student{margin-top:15px}#student button{margin:2px 0}.wide .layout{grid-template-columns:minmax(170px,19%) minmax(0,1fr)}.wide #learn{grid-column:2}.wide #learn .tabs{grid-template-columns:repeat(3,1fr);align-items:start}.wide .poster{max-height:70vh}.wide.test .layout{grid-template-columns:minmax(0,1fr)}.wide.test .stage{grid-template-columns:minmax(0,1fr);min-height:250px}.wide.test .photo{max-width:780px}.wide.test #alternate{max-width:360px}
+[hidden]{display:none!important}
+@media(max-width:1040px){.layout,.wide .layout{grid-template-columns:minmax(0,1fr) minmax(260px,40%)}#list{display:flex;grid-column:1/-1;overflow-x:auto;padding-bottom:6px}.tile{flex:0 0 auto;width:auto;padding:5px 12px}.tile img{width:29px;height:37px}.title{gap:15px}.wide #learn,.wide .viewer{grid-column:1/-1}.test .layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.layout,.wide .layout,.wide #learn .tabs{grid-template-columns:minmax(0,1fr)}header{padding:12px 0}.top{font-size:11px}.title{padding:16px 0 14px;gap:8px}.title p{font-size:14px}.toolbar{gap:8px;margin-bottom:9px}.toolbar button,.toolbar .btn{padding:8px 10px}.stage{min-height:200px;padding:16px}.poster{max-height:56vh}.tile{font-size:13px}.test .stage{grid-template-columns:minmax(0,1fr);min-height:230px}.test #alternate{grid-row:1}.test .photo{max-width:360px}h2{font-size:34px}.credits{gap:7px}.pin{width:27px;height:27px}.tag{letter-spacing:.12em}.top{display:none}}
+@media(max-width:1040px){#list{flex-wrap:nowrap;scroll-snap-type:x proximity}.tile{scroll-snap-align:start}.tile div{white-space:nowrap}}
+.pin:hover,.pin:focus-visible{opacity:.3}.pin:focus-visible{outline:3px solid white}
+</style></head>
+<body><div class="cover"><header><span class="tag" id="brand"></span><span class="top">Studio library &nbsp; / &nbsp; Private reference material</span></header></div>
+<main><div class="row title"><h1>Picture first<span>.</span></h1><p>Study a design choice, then test your own work at phone width. All images stay in this browser.</p></div>
+<div class="row toolbar"><div class="modes"><button id="study" aria-pressed="true">Study</button><button id="compare" aria-pressed="false">Compare</button><label class="btn">Open local proof<input id="upload" type="file" accept="image/png,image/jpeg,image/webp"></label></div><nav><button id="prev" aria-label="Previous reference">←</button><span id="indicator" class="small"></span><button id="next" aria-label="Next reference">→</button></nav></div>
+<div id="msg" role="status"></div>
+<div class="layout"><nav id="list" aria-label="Reference index"></nav>
+<section class="viewer" aria-label="Images"><div class="stage">
+<div class="photo" id="reference"><img class="poster" id="art" alt=""><div id="spots"></div><span class="label">Designer reference</span></div>
+<div class="photo" id="alternate"><div id="blank" class="waiting">Open a local proof to compare</div><img class="poster" id="candidate" alt="Your local proof" hidden><span class="label" id="filename"></span></div>
+</div><div class="row credits"><span id="dimensions"></span><button id="toggle">Hide points</button><a id="source" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Original in Drive ↗</a></div></section>
+<section id="learn"><div class="kicker" id="index"></div><h2 id="name"></h2><p class="idea" id="idea"></p><div class="tabs" id="tabs"></div><p class="direction" id="avoid"></p><div class="prompt"><div class="kicker">Try this on your proof</div><p id="challenge"></p></div></section>
+<section id="practice"><div class="kicker">Compare the decision</div><h2 id="compareName"></h2><p id="question"></p><p class="small" id="caution"></p>
+<div id="student" hidden><button id="flash" class="dark">Show proof for 3 seconds</button><p class="small">Use this as a recall exercise. A fresh viewer gives stronger evidence.</p>
+<label>What did you read first?<textarea id="recall" rows="2" maxlength="900"></textarea></label>
+<label>Which detail connects picture and words?<textarea id="hinge" rows="2" maxlength="900"></textarea></label>
+<label>What will you change or protect?<textarea id="change" rows="2" maxlength="900"></textarea></label>
+<button id="reveal" hidden>Show both again</button> <button id="save">Save critique</button></div></section></div>
+<details class="foot"><summary>Reference history and limits</summary><p id="history"></p><p>Check the live register for the exact job before reserving a reference. A recorded comparison cannot authorise a design, clear a photograph or approve a release.</p></details>
+</main><footer>Internal study only. Use the current brand pack. Open the source link only with your authorised Drive account. Notes remain local unless you save a copy.</footer>
+<script type="application/json" id="book">__BOOK_JSON__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('book').textContent),cards=data.cards,$=s=>document.getElementById(s),body=document.body;
+let pos=0,shown=true,selected=0,file=null,timer=null,dirty=false,loading=false;
+const card=()=>cards[pos],num=n=>String(n).padStart(2,'0'),msg=t=>$('msg').textContent=t;
+const el=(t,s,cls)=>{let e=document.createElement(t);if(s)e.textContent=s;if(cls)e.className=cls;return e};
+const fields=['recall','hinge','change'],img=c=>'data:image/png;base64,'+c.png;
+$('brand').textContent=data.title;document.title='Picture first | '+data.title;
+function resetTest(){clearTimeout(timer);body.classList.remove('testing','hidden');$('reveal').hidden=true;$('flash').disabled=false}
+function mode(test){resetTest();body.classList.toggle('test',test);$('compare').setAttribute('aria-pressed',String(test));$('study').setAttribute('aria-pressed',String(!test));msg('')}
+function select(i){selected=i;[...$('spots').children].forEach((p,j)=>p.setAttribute('aria-pressed',String(i===j)));[...$('tabs').children].forEach((p,j)=>{p.setAttribute('aria-pressed',String(i===j));p.lastChild.hidden=i!==j})}
+function clearNotes(){fields.forEach(k=>$(k).value='');dirty=false}
+function go(i){
+ if(loading)return;
+ if(dirty){msg('Save the current critique or clear the three fields before switching references.');return}
+ resetTest();clearNotes();pos=(i+cards.length)%cards.length;msg('');
+ const c=card();body.classList.toggle('wide',c.width/c.height>1.4);
+ $('art').src=img(c);$('art').alt=c.title+' • '+c.idea;$('name').textContent=$('compareName').textContent=c.title;
+ $('source').href='https://drive.google.com/file/d/'+c.id+'/view';
+ $('idea').textContent=c.idea;$('caution').textContent=$('avoid').textContent=c.avoid;
+ $('question').textContent=$('challenge').textContent=c.challenge;
+ $('index').textContent='Study '+num(pos+1);$('dimensions').textContent=c.width+' × '+c.height+' px';
+ $('indicator').textContent=num(pos+1)+' / '+num(cards.length);
+ $('history').textContent='Register snapshot '+data.observed+' • '+data.count+' entries, '+data.unknown+' without a complete reference identity. Selected example • '+c.history+(c.rows.length?' in rows '+c.rows.join(', '):'')+'.';
+ $('spots').replaceChildren();$('tabs').replaceChildren();
+ c.pins.forEach(([x,y,t,n],j)=>{
+ let p=el('button',String(j+1),'pin'),q=el('button','','step');
+ p.style.left=x+'%';p.style.top=y+'%';p.setAttribute('aria-label',t);q.append(el('b',String(j+1)),el('strong',t),el('span',n));
+ q.onclick=p.onclick=()=>select(j);$('spots').append(p);$('tabs').append(q)
+ });
+ [...$('list').children].forEach((e,j)=>e.setAttribute('aria-current',String(pos===j)));select(0);
+ if($('list').scrollWidth>$('list').clientWidth)$('list').scrollLeft=$('list').children[pos].offsetLeft-$('list').offsetLeft;
+}
+cards.forEach((c,j)=>{let b=el('button','','tile'),t=el('img'),s=el('div');t.src=img(c);t.alt='';s.append(el('span',num(j+1),'num'),el('span',c.title));b.append(t,s);b.onclick=()=>go(j);$('list').append(b)});
+$('toggle').onclick=()=>{shown=!shown;$('spots').hidden=!shown;$('toggle').textContent=shown?'Hide points':'Show points'};
+$('prev').onclick=()=>go(pos-1);$('next').onclick=()=>go(pos+1);$('study').onclick=()=>mode(false);$('compare').onclick=()=>mode(true);
+$('upload').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f||loading)return;
+ if(dirty)return msg('Save your critique or clear the three fields before changing files.');
+ if(!/^image\/(png|jpeg|webp)$/.test(f.type)||!f.size||f.size>32*1024*1024)return msg('Choose a PNG, JPG or WebP up to 32 MiB.');
+ let u=URL.createObjectURL(f),old=$('candidate').src;loading=true;$('student').hidden=true;resetTest();
+ try{let p=new Image();p.src=u;await p.decode();
+ const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');
+ if(cards.some(c=>c.sha256===sha))throw Error('This file is already a reference. Choose a new proof.');
+ file={name:f.name,sha256:sha,width:p.naturalWidth,height:p.naturalHeight};$('candidate').src=u;if(old)URL.revokeObjectURL(old);
+ $('candidate').hidden=false;$('blank').hidden=true;$('filename').textContent=f.name+' • '+sha.slice(0,10);clearNotes();mode(true);
+ }catch(err){URL.revokeObjectURL(u);msg(err.message.startsWith('This file')?err.message:'Could not read the selected file. Check the format and browser.')}
+ finally{loading=false;$('student').hidden=!file}
+};
+$('flash').onclick=()=>{
+ if(!file||loading)return;resetTest();body.classList.add('testing');$('flash').disabled=true;
+ $('candidate').scrollIntoView({block:'center'});
+ timer=setTimeout(()=>{body.classList.remove('testing');body.classList.add('hidden');$('flash').disabled=false;$('reveal').hidden=false;$('recall').focus()},3000)
+};
+$('reveal').onclick=resetTest;
+fields.forEach(k=>$(k).oninput=()=>{dirty=fields.some(t=>$(t).value.trim())});
+$('save').onclick=()=>{
+ if(!file||loading||fields.some(k=>!$(k).value.trim()))return msg('Choose a local proof and complete all three observations.');
+ const c=card(),entry={schema:'studio-critique/1',file,reference:{id:c.id,sha256:c.sha256,title:c.title},exercise:c.challenge,notes:Object.fromEntries(fields.map(k=>[k,$(k).value.trim()])),approval:'not assessed'};
+ let a=el('a');a.download='critique-'+file.sha256.slice(0,12)+'-'+c.sha256.slice(0,8)+'.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(entry,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ dirty=false;msg('Download requested. Check the saved file. Keep the critique private.')
+};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};go(0);
+</script></body></html>

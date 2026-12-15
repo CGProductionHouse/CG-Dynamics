@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src blob:;media-src blob:;script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none';connect-src 'none'">
+<title>CG • Review desk</title>
+<style>
+*{box-sizing:border-box}body{--ink:#f6f7f3;--dim:#b2bbbf;--lime:#d3fa88;--rule:#374347;background:#101618;color:var(--ink);margin:0;font:15px/1.45 system-ui,sans-serif}
+header,main,footer{width:min(1500px,94%);margin:auto}header,.bar,.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid var(--rule);padding:20px 0}.brand{display:flex;gap:15px;align-items:center;font-weight:700;font-size:17px}.mark{padding:7px 10px;color:#101618;background:var(--lime);border-radius:6px;letter-spacing:-1px}
+.small,summary,footer,label{color:var(--dim);font-size:13px}b,summary{color:var(--lime)}h1{font-size:clamp(26px,3vw,42px);letter-spacing:-.04em;margin:22px 0 12px}h2{font-size:17px;margin:0}
+#fields,.grid,.columns{display:grid;gap:14px;min-width:0}#fields{grid-template-columns:1fr 1fr 1fr;margin-bottom:18px}.grid{grid-template-columns:minmax(0,1fr) minmax(285px,29%);align-items:start}.columns{grid-template-columns:repeat(2,minmax(0,1fr))}.columns.solo{grid-template-columns:minmax(0,1fr)}
+.panel,.slot{min-width:0;background:#1a2326;border:1px solid var(--rule);border-radius:12px;padding:16px}.slot{padding:12px}.stage{display:grid;place-items:center;min-height:240px;background:#0a1012;margin:10px 0;border-radius:6px;overflow:auto}.frame{position:relative;max-width:100%;width:fit-content}
+img,video{display:block;width:auto;max-width:100%;max-height:65vh;cursor:crosshair}.phone .frame{max-width:min(100%,360px)}.natural .frame,.natural img{max-width:none;max-height:none}
+.pin{background:var(--lime);color:#111;position:absolute;transform:translate(-50%,-50%);padding:1px 6px;border-radius:20px;outline:2px solid #111;pointer-events:none;font-size:12px;font-weight:700}
+textarea,input,select,button,.button{background:#11191c;color:var(--ink);font:inherit;border:1px solid #536165;border-radius:7px;padding:9px 12px;max-width:100%}input,textarea{display:block;width:100%;margin-top:5px;font-size:16px}textarea{resize:vertical}button,.button,summary{cursor:pointer;font-size:14px;font-weight:600}button:hover,.button:hover,.button:focus-within{border-color:var(--lime)}:focus-visible{outline:3px solid var(--lime);outline-offset:2px}.primary{color:#102108;background:var(--lime)}
+.button input{position:absolute;width:1px;height:1px;opacity:0}button:disabled{opacity:.45;cursor:default}
+#msg{min-height:30px;color:#ffda9a;margin:8px 0}.controls{justify-content:flex-start;margin:14px 0}.panel p,footer{margin:12px 0}.item{border-top:1px solid var(--rule);margin-top:14px;padding-top:12px}.item p{white-space:pre-wrap}.item,.small,#msg{overflow-wrap:anywhere}details{margin-top:20px}footer{margin:24px auto}#at{font:14px monospace;color:var(--lime)}[hidden]{display:none!important}
+@media(max-width:950px){.grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:680px){#fields{grid-template-columns:1fr 1fr}#fields label:first-child{grid-column:1/-1}.columns{grid-template-columns:minmax(0,1fr)}.stage{min-height:150px}header{padding:12px 0}.panel{padding:13px}}
+.natural .stage{display:block}.natural .frame{margin:auto}
+</style></head><body>
+<header><div class="brand"><span class="mark">CG</span> Production House</div><span class="small">LOCAL REVIEW &nbsp; / &nbsp; No uploads or autosave</span></header>
+<main><h1>Review desk</h1>
+<div id="fields"><label>Client or project ID<input id="client" maxlength="120" placeholder="Exact Dynamics ID"></label><label>Job and page or shot<input id="job" maxlength="120" placeholder="Stable across revisions"></label><label>Revision<input id="rev" maxlength="80" placeholder="e.g. R05"></label></div>
+<div class="grid"><section>
+<div class="columns solo" id="columns">
+<div class="slot"><div class="bar"><h2>Current export</h2><label class="button">Open media<input id="file" type="file" accept="image/png,image/jpeg,image/webp,video/*"></label></div>
+<div class="stage" id="stage"><div id="frame" class="frame"><span class="small">Choose a poster, screenshot or film</span></div></div><div id="info" class="small">Use a local file up to 256 MiB. A proxy only proves the proxy.</div></div>
+<div class="slot" id="other" hidden><div class="bar"><h2>Comparison</h2><button id="hide">Hide</button></div>
+<div class="stage"><div id="benchmark" class="frame"></div></div><div id="refinfo" class="small"></div></div></div>
+<div class="controls"><label class="button">Compare with…<input type="file" id="ref" accept="image/png,image/jpeg,image/webp,video/*"></label>
+<select id="size" aria-label="Viewing scale"><option value="">Fit</option><option value="phone">360 px preview</option><option value="natural">Actual image pixels</option></select>
+<button id="match" hidden>Match time</button></div>
+<div class="small">Click a still to pin a detail. Pause a film to capture the playhead. Comparison footage has its own controls. Check timing again after any recut.</div>
+<div id="msg" role="status"></div>
+<details><summary>How to check the work</summary>
+<p>Picasso • Read at phone size, then examine edges at full size. Cover the copy. What does the picture promise? Swap the subject mentally. If the headline still works equally well, redesign the interaction.</p>
+<p>Nolan • Watch and listen through the complete local export. Pause at each distraction and name what you hear or see. Recheck both sides of the edit and the next cut after the fix.</p>
+<p>Portals • Pair the intended screen with the actual client view. Keep private data out of screenshots. Record the role, route, width and expected result. A screenshot cannot prove a submission was received.</p></details></section>
+<aside class="panel"><div class="bar"><h2>Review notes</h2><b id="count">0 open</b></div>
+<p id="at">Whole asset</p><form id="entry"><label>What should change or stay?
+<textarea id="note" rows="3" required maxlength="1800" placeholder="Name the problem, the change and what should survive."></textarea></label>
+<div class="controls"><select id="kind" aria-label="Note type"><option>Fix</option><option>Keep</option><option>Question</option></select><button class="primary" id="add">Add note</button></div></form>
+<div class="controls"><label class="button">Load notes<input type="file" id="load" accept=".json"></label><button id="save">Save JSON</button></div>
+<div class="small">Save before changing files or closing. Load a prior review on a new export to reopen every check. Keep notes with the job.</div><div id="items"></div>
+</aside></div></main><footer>Internal evidence only. Approval, release and delivery stay in CG Dynamics.</footer>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),say=s=>$('msg').textContent=s;
+let asset=null,ref=null,notes=[],pin=null,dirty=false,focus=null,viewer=null,refviewer=null;
+const ctx=()=>({client:$('client').value.trim(),job:$('job').value.trim(),revision:$('rev').value.trim()});
+const complete=()=>asset&&Object.values(ctx()).every(Boolean);
+const clock=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
+function setDirty(yes){dirty=yes;for(let id of ['client','job','rev'])$(id).readOnly=!!notes.length}
+function where(n){return n.seconds!=null?clock(n.seconds):n.point?n.point.map(v=>Math.round(v*100)+'%').join(' / '):'Whole asset'}
+function time(){ $('at').textContent=where({point:pin,seconds:viewer?.currentTime}) }
+function newEl(tag,text,cls=''){let e=document.createElement(tag);e.textContent=text;e.className=cls;return e}
+function button(label,fn){let b=newEl('button',label);b.onclick=fn;return b}
+function render(){
+ $('items').replaceChildren();document.querySelectorAll('.pin').forEach(p=>p.remove());
+ $('count').textContent=notes.filter(n=>!n.checked).length+' open';
+ notes.forEach((n,i)=>{
+  let box=newEl('div','','item'),prior=n.origin!==asset.sha256||n.revision!==ctx().revision;
+  let title=(i+1)+' · '+n.kind+' / '+where(n)+(prior?' · from '+n.revision+' (recheck position)':'');
+  let jump=button(title,()=>{if(viewer&&n.seconds!=null){viewer.pause();viewer.currentTime=Math.min(n.seconds,viewer.duration);time()}if(n.point){focus=i;render()}$('stage').scrollIntoView({block:'center'})});
+  let verify=button(n.checked?'Reopen':'Record check',()=>{
+   if(n.checked)n.checked=null;
+   else{let detail=prompt('What did you verify on this exact revision? Include the new position if it moved.');if(!detail?.trim())return;n.checked={sha256:asset.sha256,revision:ctx().revision,detail:detail.trim(),seconds:viewer?.currentTime??null,point:pin}}
+   setDirty(true);render()
+  });
+  box.append(jump);
+  const s=n.suggestion;
+  if(prior&&viewer&&s?.sha256===asset.sha256&&s.revision===ctx().revision&&Number.isFinite(s.seconds)&&s.seconds>=0&&s.seconds<asset.duration){
+   let tryTime=button('Try picture match · '+clock(s.seconds),()=>{
+    viewer.pause();viewer.currentTime=s.seconds;
+    const paired=refviewer&&ref.sha256===s.source&&Number.isFinite(s.sourceSeconds)&&s.sourceSeconds>=0&&s.sourceSeconds<ref.duration;
+    if(paired){refviewer.pause();refviewer.currentTime=s.sourceSeconds}
+    $('stage').scrollIntoView({block:'center'});time();
+    say(paired?'Both playheads are at the proposed match. Verify the action and sound.':'Possible picture match only. Load the previous export under Compare to line up both views.')
+   });
+   tryTime.className='primary';box.append(tryTime)
+  }
+  box.append(newEl('p',n.text));if(n.checked)box.append(newEl('p',n.checked.detail,'small'));box.append(verify);$('items').append(box);
+  if(n.point&&(!prior||focus===i)){let p=newEl('span',String(i+1),'pin');p.style.left=n.point[0]*100+'%';p.style.top=n.point[1]*100+'%';$('frame').append(p)}
+ });
+ time()
+}
+async function openMedia(e,second){
+ const input=e.target,f=input.files[0];input.value='';if(!f)return;
+ if(!second&&(dirty||$('note').value.trim()))return say('Save your notes and finish any draft first.');
+ if(f.size>268435456||!f.size||!(/^(image\/(jpeg|png|webp)|video\/[a-z0-9.+-]+)$/i.test(f.type)))return say('Choose a supported local image or video up to 256 MiB.');
+ let url=URL.createObjectURL(f),v=f.type.startsWith('video/'),m=document.createElement(v?'video':'img');
+ input.disabled=true;say('Reading file locally…');
+ try{
+  if(v){m.controls=true;m.playsInline=true;m.preload='metadata';m.muted=second;m.src=url;await new Promise((ok,err)=>{m.onloadedmetadata=ok;m.onerror=err})}
+  else{m.alt=second?'Comparison':'Current export';m.src=url;await m.decode()}
+  let sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');
+  let a={name:f.name,sha256,bytes:f.size,width:v?m.videoWidth:m.naturalWidth,height:v?m.videoHeight:m.naturalHeight,duration:v?m.duration:null};
+  if(!a.width||!a.height||(v&&!Number.isFinite(a.duration)))throw Error();
+  let slot=$(second?'benchmark':'frame'),old=slot.querySelector('img,video');if(old){old.pause?.();URL.revokeObjectURL(old.src)}slot.replaceChildren(m);
+  $(second?'refinfo':'info').textContent=[a.name,a.width+' × '+a.height,v?clock(a.duration):'',sha256.slice(0,12)].filter(Boolean).join('  ·  ');
+  if(second){ref=a;refviewer=v?m:null;$('columns').className='columns';$('other').hidden=false}
+  else{if(asset){$('hide').click();$('rev').value=''}asset=a;viewer=v?m:null;notes=[];pin=focus=null;setDirty(false);if(v)m.ontimeupdate=time;else m.onclick=ev=>{let r=m.getBoundingClientRect();pin=[(ev.clientX-r.left)/r.width,(ev.clientY-r.top)/r.height];time();$('note').focus()};render()}
+  $('match').hidden=!(refviewer&&viewer);say(ref?.sha256===asset?.sha256?'Identical files. Check the page and revision.':'')
+ }catch{URL.revokeObjectURL(url);say('Could not read or fingerprint the file. Try Chrome or Edge and a supported local export.')}
+ finally{input.disabled=false}
+}
+$('file').onchange=e=>openMedia(e,false);$('ref').onchange=e=>openMedia(e,true);
+$('hide').onclick=()=>{refviewer?.pause();let old=$('benchmark').querySelector('img,video');if(old)URL.revokeObjectURL(old.src);$('benchmark').replaceChildren();$('other').hidden=$('match').hidden=true;$('columns').className='columns solo';ref=refviewer=null};
+$('size').onchange=()=>document.body.className=$('size').value;
+$('match').onclick=()=>{refviewer.pause();refviewer.currentTime=Math.min(viewer.currentTime,refviewer.duration)};
+$('note').onfocus=()=>{viewer?.pause();time()};
+$('entry').onsubmit=e=>{e.preventDefault();if(!complete()||!$('note').value.trim())return say('Choose media and fill all fields.');
+ viewer?.pause();notes.push({kind:$('kind').value,text:$('note').value.trim(),seconds:viewer?.currentTime??null,point:pin,origin:asset.sha256,revision:ctx().revision,checked:null});
+ pin=null;$('note').value='';setDirty(true);render();say('Note added. Save JSON to keep it.')};
+$('save').onclick=()=>{if(!complete()||!notes.length||$('note').value.trim())return say('Add or finish the note first.');
+ let data={schema:'cg-review/1',...ctx(),asset,comparison:ref,notes};
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='review-'+ctx().revision.replace(/[^a-zA-Z0-9_-]/g,'_')+'-'+asset.sha256.slice(0,12)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);setDirty(false);say('Download requested. Confirm the file is saved before closing.')};
+$('load').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!complete()||notes.length||$('note').value.trim())return say('Load notes into a fresh export with all fields filled.');
+ try{if(f.size>5000000)throw Error();let d=JSON.parse(await f.text());
+ if(d.client!==ctx().client||d.job!==ctx().job)return say('Client or job mismatch. Check the source.');
+ const hash=h=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h),str=t=>typeof t==='string'&&t.trim().length;
+ if(d.schema!=='cg-review/1'||!hash(d.asset.sha256)||!str(d.revision)||!Array.isArray(d.notes)||!d.notes.length||d.notes.length>2000)throw Error();
+ let prior=d.asset.sha256!==asset.sha256||d.revision!==ctx().revision;
+ let imported=d.notes.map(n=>{if(!hash(n.origin)||!str(n.revision)||!str(n.text)||!['Fix','Keep','Question'].includes(n.kind)||
+ (n.seconds!=null&&(!Number.isFinite(n.seconds)||n.seconds<0))||(n.point!=null&&(!Array.isArray(n.point)||n.point.length!==2||!n.point.every(x=>Number.isFinite(x)&&x>=0&&x<=1))))throw Error();
+ return {...n,suggestion:prior?null:n.suggestion,checked:!prior&&n.checked?.sha256===asset.sha256&&n.checked.revision===d.revision&&str(n.checked.detail)?n.checked:null}});
+ notes=imported;setDirty(prior);render();say(prior?'Revision or bytes changed. Every note needs a new check.':'Loaded notes for this file.')
+ }catch{say('Invalid review file. No notes loaded.')}};
+window.onbeforeunload=e=>{if(dirty||$('note').value.trim()){e.preventDefault();e.returnValue=''}};
+</script></body></html>
