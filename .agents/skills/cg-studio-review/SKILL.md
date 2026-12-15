@@ -13,6 +13,7 @@ Open only the relevant page.
 - [Nolan and motion](references/nolan.md) covers cut decisions, reference timing, soundtrack and revision clips.
 - [Other teams and Dynamics](references/operations.md) covers account management, intake, strategy, copy, scheduling, reporting, web, portals, finance and software.
 - [Operating the local desk](references/desk.md) covers file controls, command examples and limitations.
+- [Examples and recuts](references/practice.md) covers the interactive picture studies, reference conflicts and moved video notes.
 
 ## Act on a correction
 

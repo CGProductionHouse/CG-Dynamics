@@ -2,6 +2,8 @@
 
 Use the current graphic designer skill, approved client guidance and live brand pack. Read the owner's last rejection before selecting another image. An old accepted idea may have since been withdrawn.
 
+When the brand has a private Picture first book, study one relevant example before proposing artwork. Hide the markers for the initial read, then inspect the annotated design decisions. Open the original reference and check its scope against the current register. See [examples and recuts](practice.md) for cross-job reference checks and the optional comparison exercise. Keep archive screens, platform icons, historical claims and off-brand type out of new artwork.
+
 ## Make the idea visible
 
 1. Write the viewer's question in plain language and name the **specific thing visible in the photograph** that answers it. If you cannot point at it, find a better original. A generic smile does little to prove a product comparison.

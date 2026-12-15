@@ -2,6 +2,8 @@
 
 Preserve the existing CG video story editor and the active editor's successful choices. Review the current client's best relevant finished film, original selects, constraints, audience and latest owner notes. Distinguish a reference for rhythm from licensed material. Never scrape or republish someone else's footage.
 
+If a visual note points to an earlier cut, use [the recut helper](practice.md) on the selected local versions. Try its proposed time beside the original. Confirm the exact movement or word, review the following action and check sound before recording evidence. When an event repeats or disappears, locate it by source or edit history.
+
 ## Before polishing
 
 - Write the first promise, the visual proof, and the action the viewer can take. Select an actual gesture, face, product change or result as the first meaningful image. Build a spoken edit from the strongest clean takes. Keep reaction time, natural phrasing and breaths that convey intent.

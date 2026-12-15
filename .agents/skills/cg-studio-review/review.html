@@ -67,7 +67,19 @@ function render(){
    else{let detail=prompt('What did you verify on this exact revision? Include the new position if it moved.');if(!detail?.trim())return;n.checked={sha256:asset.sha256,revision:ctx().revision,detail:detail.trim(),seconds:viewer?.currentTime??null,point:pin}}
    setDirty(true);render()
   });
-  box.append(jump,newEl('p',n.text));if(n.checked)box.append(newEl('p',n.checked.detail,'small'));box.append(verify);$('items').append(box);
+  box.append(jump);
+  const s=n.suggestion;
+  if(prior&&viewer&&s?.sha256===asset.sha256&&s.revision===ctx().revision&&Number.isFinite(s.seconds)&&s.seconds>=0&&s.seconds<asset.duration){
+   let tryTime=button('Try picture match · '+clock(s.seconds),()=>{
+    viewer.pause();viewer.currentTime=s.seconds;
+    const paired=refviewer&&ref.sha256===s.source&&Number.isFinite(s.sourceSeconds)&&s.sourceSeconds>=0&&s.sourceSeconds<ref.duration;
+    if(paired){refviewer.pause();refviewer.currentTime=s.sourceSeconds}
+    $('stage').scrollIntoView({block:'center'});time();
+    say(paired?'Both playheads are at the proposed match. Verify the action and sound.':'Possible picture match only. Load the previous export under Compare to line up both views.')
+   });
+   tryTime.className='primary';box.append(tryTime)
+  }
+  box.append(newEl('p',n.text));if(n.checked)box.append(newEl('p',n.checked.detail,'small'));box.append(verify);$('items').append(box);
   if(n.point&&(!prior||focus===i)){let p=newEl('span',String(i+1),'pin');p.style.left=n.point[0]*100+'%';p.style.top=n.point[1]*100+'%';$('frame').append(p)}
  });
  time()
@@ -112,7 +124,7 @@ $('load').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)ret
  let prior=d.asset.sha256!==asset.sha256||d.revision!==ctx().revision;
  let imported=d.notes.map(n=>{if(!hash(n.origin)||!str(n.revision)||!str(n.text)||!['Fix','Keep','Question'].includes(n.kind)||
  (n.seconds!=null&&(!Number.isFinite(n.seconds)||n.seconds<0))||(n.point!=null&&(!Array.isArray(n.point)||n.point.length!==2||!n.point.every(x=>Number.isFinite(x)&&x>=0&&x<=1))))throw Error();
- return {...n,checked:!prior&&n.checked?.sha256===asset.sha256&&n.checked.revision===d.revision&&str(n.checked.detail)?n.checked:null}});
+ return {...n,suggestion:prior?null:n.suggestion,checked:!prior&&n.checked?.sha256===asset.sha256&&n.checked.revision===d.revision&&str(n.checked.detail)?n.checked:null}});
  notes=imported;setDirty(prior);render();say(prior?'Revision or bytes changed. Every note needs a new check.':'Loaded notes for this file.')
  }catch{say('Invalid review file. No notes loaded.')}};
 window.onbeforeunload=e=>{if(dirty||$('note').value.trim()){e.preventDefault();e.returnValue=''}};

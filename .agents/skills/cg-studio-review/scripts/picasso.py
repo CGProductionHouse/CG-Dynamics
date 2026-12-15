@@ -11,7 +11,7 @@ from check import digest, require
 KEYS = ["Poster job ID", "Version", "Editable Canva URL", "Decision", "QA / evidence notes"]
 
 
-def parse(path):
+def register_table(path):
     if path.suffix.lower() == ".json":
         rows = json.loads(path.read_text(encoding="utf-8-sig"))
         if isinstance(rows, dict):
@@ -20,9 +20,13 @@ def parse(path):
         with path.open(encoding="utf-8-sig", newline="") as f:
             rows = list(csv.reader(f))
     require(isinstance(rows, list) and rows and isinstance(rows[0], list), "expected Sheet values or UTF-8 CSV")
-    header = rows[0]
+    return rows[0], rows[1:]
+
+
+def parse(path):
+    header, rows = register_table(path)
     require(all(header.count(k) == 1 for k in KEYS), "register columns missing or repeated")
-    for i, values in enumerate(rows[1:], 2):
+    for i, values in enumerate(rows, 2):
         require(isinstance(values, list), "invalid row")
         if not any(values):
             continue

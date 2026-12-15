@@ -22,7 +22,7 @@ The checker verifies consistency using local files. JSON is editable and unsigne
 
 ## Repeat the test
 
-Use Python 3.10 or newer. The CLI has no external Python dependency. The optional browser test uses an existing Node, playwright-core, Chrome, two local JPGs, and a browser-readable test movie longer than 253 seconds but under 256 MiB. Set PYTHON to the interpreter if python is unavailable. Use test media allowed on that machine. The test writes notes and screenshots to a new private scratch folder.
+Use Python 3.10 or newer. The basic checker and reference book use the standard library. The optional recut matcher uses NumPy, FFmpeg and FFprobe. See [examples and recuts](practice.md). The optional browser test uses an existing Node, playwright-core, Chrome, two local JPGs, and a browser-readable test movie longer than 253 seconds but under 256 MiB. Set PYTHON to the interpreter if python is unavailable. Use test media allowed on that machine. The test writes notes and screenshots to a new private scratch folder.
 
     node review-test.cjs PATH_TO_PLAYWRIGHT_CORE PATH_TO_CHROME first.jpg second.jpg long.mp4 NEW_FOLDER
 
