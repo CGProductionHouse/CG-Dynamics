@@ -1,0 +1,25 @@
+# Franco’s CapCut timing and revision guide
+
+Use this when inheriting a layered CapCut cut, choosing a rhythm for a first assembly or moving a section without losing sync. Start with the brief and the approved reference. Keep the original editor, project and approved exports intact.
+
+## Read the cut before changing it
+
+1. Confirm the exact Video Pipeline item, owner, feedback round, active timeline and authorised working copy. Keep an approved version locked. Inspect the original read-only. Check relative subdraft references against their project folder and absolute media paths separately. A file that exists may still be a cloud placeholder. Confirm playback of the selected sources before changing a link. Never bulk-relink by basename or move brand assets.
+2. In CapCut, zoom to frame level. Mark the first visible frame of each card, action, payoff and logo. Note the music transient, sound-effect start, outgoing tail and fade independently. Log the difference in frames between sound and picture. Check disabled tracks, clip gain, masks, nested clips, keyframes and overlays. A long underlying clip can have dozens of cuts above it.
+3. Keep continuous music in place if the brief preserves the beat. Move a story unit with its picture, masks, type, overlays and local cues. Preserve its measured lead or lag. Check both joins for a slipped frame, missing tail, double sound or camera audio that switched back on. If two blocks differ in length, map both boundaries before moving either. Recheck the next downbeat and the closing logo.
+
+## Choose a pattern by the story
+
+These are measured examples from a read-only sample of 20 December 2026 drafts on Franco’s MSI. The Nolan revision and obvious copies were excluded. Frame numbers are zero-based at 30 fps. Counts describe timeline segments. Overlays and nested edits can change what a viewer sees. Source-frame samples and a separate recap export informed the examples. This was not a full playback or an approval review.
+
+- **Fast recap with readable chapters.** In the original Econofoods recap, 39 of 52 clips on one montage track last 7–11 frames. The first 11 chapter plates and text starts share frame positions. Seven clicks lead the later plates by exactly one frame, including 509 → 510 and 601 → 602. Keep the lead only where measured. Use short shots for recognisable action, then give the viewer a readable reset. For a replacement, match gesture and direction inside the existing slot. Check that a title wheel or mask still clears the face. Preserve the separate 64-frame outro beginning at frame 1161.
+- **Compress action, then let it land.** The Red Oak recap has seven consecutive three-frame segments on its base track from frames 42–62, followed by a 21-frame shot. Pick related stages of a gesture, keep the eye on the same area and hold the outcome. Watch at normal speed. If the action becomes illegible or the luminance jumps, remove cuts or lengthen the reveal. Never copy a burst just to fill a beat.
+- **Make room for a speaker.** JFJ Video 1 uses eight short opening segments over 57 frames. Two long base clips then start at 57 and 490, aligned with separate location-audio clips. Show the work first, let the speaker carry the explanation and place relevant detail above it. Check orientation in the composed frame. Protect breaths and consonants across cutaways.
+- **Keep a still alive without distracting from it.** Hino Gooi Kole overlays a team photo for 54 frames starting at 1599. Two scale keys go from about 118% to 129%. Red Oak Video 7 instead pushes a compound from 100% to about 132% over 93 frames. Set start and end framing for the actual subject. Inspect the middle and both edges for cropped people, a drifting focal point or soft logos. Do not inherit another shot’s scale values blindly.
+- **Separate action from the brand finish.** Econofoods Video 2 layers four inserts of 9, 6, 11 and 37 frames starting at 175 over the base. The final picture and outro audio both start at 307 and last 64 frames. Audition the transition with the full mix and confirm that the brand sound plays once. Verify the current client outro rather than borrowing one from another job.
+
+## Revision check
+
+Step through the last frame before, first frame of and first frame after each replacement. Check at full speed with sound, then compare the encoded export with the accepted reference at the opening, changed joins, a later unchanged beat and the end. When the mix should stay fixed, compare waveform timing in multiple windows and listen for stray source audio. Matching timing says nothing about clipping. Run ear.py, smoothcheck.py and shotcheck.py on the actual delivery file, review flags and report unresolved peaks or missing listening checks. Preserve requested mix decisions and flag a needed repair separately.
+
+Record exact filename, revision, hash, checks, owner and next action in CG Dynamics. Distinguish an internal delivery, approval, portal filing and publication. A matching filename alone cannot establish a byte match. Keep project paths, media and private delivery links out of this shared guide.

@@ -50,6 +50,8 @@ Resolve: exact client ID and approved full business name (Tobich Optics, TBS Bro
 - Beat-led cutting to actual musical accents; source-motivated transitions; crew chatter muted; licensed music only; official logo outro unadorned with music carried over it.
 - Render the opening and the hardest scene early, inspect the moving result, fix the weakest passage before review.
 
+For CapCut work, use [Franco’s timing and revision guide](../../../../.agents/skills/cg-video-story-editor/references/franco-capcut-timing.md) in the shared PR 910 library. It covers chapter cues, rapid inserts, speaker audio, stills and the handoff to the brand outro. Measure the current cut before applying a pattern.
+
 ## 6. Tool map in a Claude session
 
 - Canonical operators: clone the PR 910 branch and use `.agents/skills/cg-video-story-editor/scripts` (`visual_treatments.py`, `cg_motion_graphics.py`, `camera_plane.py`, `ui_motion.py`, `subject_treatments.py`, `audio_review.py`, `voice_overlay.py`, `preflight_story.py`, `check_client_release.py`, `load_client_library.py`, `make_reel_cover.py`). Run the unit tests first. Python, Pillow, NumPy, OpenCV and FFmpeg are the proven route.
